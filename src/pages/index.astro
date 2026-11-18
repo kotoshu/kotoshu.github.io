@@ -92,6 +92,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="実演"
+        sense={1}
         eyebrow="See it work"
         title="The checker surfaces misspellings and offers a fix in place"
         lead="The demo runs the same engine that the editor extension and the CLI run against a full installation."
@@ -110,6 +111,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="訂正"
+        sense={2}
         eyebrow="Grammar models"
         title={'Grammar correction for ' + GRAMMAR_COUNT + ' languages, measured on held-out benchmarks'}
         lead="Each language ships one fp16 ONNX artifact, decoded from the shipped file and scored on the fixed held-out benchmark that its earlier weights measured on. The scorecard records both numbers, so every comparison names its data."
@@ -120,9 +122,10 @@ const featured = PROJECTS.filter((p) => p.featured)
             'rounded-xl border bg-[var(--color-bg)] p-6',
             g.accent ? 'border-[var(--color-accent)]' : 'border-[var(--color-border)]',
           ]}>
-            <p class="scorecard-num">{g.score}</p>
+            <p class="scorecard-lang">{g.repo.replace('grammar-', '')}</p>
+            <p class="scorecard-num mt-2">{g.score}</p>
             <p class="mt-2 text-sm font-medium text-[var(--color-text)]">{g.label}</p>
-            <p class="mt-1 text-xs leading-5 text-[var(--color-text-3)]">{g.meta}</p>
+            <p class="scorecard-meta mt-1">{g.meta}</p>
           </div>
         ))}
       </div>
@@ -140,6 +143,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="使う人"
+        sense={3}
         eyebrow="Who it serves"
         title="One engine serves five audiences"
         lead="Five audiences start from five entry points, which range from a Ruby API to a one-line GitHub Action."
@@ -169,6 +173,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="生態系"
+        sense={4}
         eyebrow="The ecosystem"
         title="The gem sits at the center of the ecosystem"
         lead="Every other surface is a thin adapter over the same engine, so the checking logic exists in one place."
@@ -204,6 +209,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="言葉"
+        sense={5}
         eyebrow="Language support"
         title={`${LANGUAGE_STATS.fullFeature} languages are fully featured, and ${LANGUAGE_STATS.dictionariesStaged} more have dictionaries staged`}
         lead="A fully featured language carries spelling with affixes, semantic reranking, and keyboard-aware suggestions; frequency ranking accompanies the languages for which Kelly data exists."
@@ -261,6 +267,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="思想"
+        sense={6}
         eyebrow="Principles"
         title="How Kotoshu is built"
       />
