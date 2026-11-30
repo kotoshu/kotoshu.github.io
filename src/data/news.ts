@@ -33,6 +33,24 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'gem-1-0-9-grammar-release',
+    date: '2026-11-29',
+    kind: 'release',
+    title: 'kotoshu 1.0.9: the grammar release',
+    summary:
+      'The gem release carries the grammar-rule tiers for fourteen languages, the rubyzip security fix, and the native platform builds — closing a seventeen-day gap between the merged fixes and RubyGems.',
+    senses: [
+      'The rubyzip constraint relaxes to >= 2.3, < 4, verified in the shipped gemspec, so Bundler resolves rubyzip 3.4.0 alongside kotoshu and the GHSA-47m2-wp7j-p9vc path-traversal flagging clears for downstream apps.',
+      'Grammar-rule tiers ship in the gem for fourteen languages — ninety-plus original rules, each verified unambiguous in clean text, with Serbian intentionally absent on documented grounds.',
+      'The release also closes a pipeline gap: the version bump now lands on a release branch with the kotoshu-ci identity, so future cuts cannot be blocked by branch protection.',
+    ],
+    links: [
+      { label: 'The release', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.9' },
+      { label: 'RubyGems', href: 'https://rubygems.org/gems/kotoshu/versions/1.0.9' },
+    ],
+  },
+
+  {
     slug: 'shelf-completion-campaign',
     date: '2026-11-28',
     kind: 'release',
