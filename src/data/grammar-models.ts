@@ -193,7 +193,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     },
     capabilities: { gec: true, spell: false, rules: true },
     perf: { ms_per_sentence: 446, rounds: 1, peak_rss_mb: 1061, platform: "arm64 workstation" },
-    note: "Urdu v3 (deberta-v3-base, fp16 pruned). Trained on a synthetic corruption pack derived from the CLE Urdu Digest Corpus 1M and CLE Urdu WordNet (Ribose⇄CLE license); released after a MEASURED Clause 16(e) run — zero verbatim corpus reproductions at the 25-word threshold over 200 held-in documents, membership AUC 0.529 / attack success 0.0%, no completion surface, zero tokenizer leakage. v2 (mdeberta) remains in repo history. Spelling dictionary planned separately (kotoshu/dictionaries ur/, compiled-package shape per Schedule C).",
+    note: "Urdu v3 (deberta-v3-base, fp16 pruned). Trained on a synthetic corruption pack derived from the CLE Urdu Digest Corpus 1M and CLE Urdu WordNet (Ribose⇄CLE license); released after a MEASURED Clause 16(e) run — zero verbatim corpus reproductions at the 25-word threshold over 200 held-in documents, membership AUC 0.529 / attack success 0.0%, no completion surface, zero tokenizer leakage. v2 (mdeberta) remains in repo history. The Urdu spelling dictionary (kotoshu/dictionaries ur/) is built from Wiktionary and contains no CLE data; the licensed corpus is credited on the About page.",
   },
   {
     repo: 'grammar-pt',
