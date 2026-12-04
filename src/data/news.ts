@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'urdu-pos-tagger-wiktionary-dictionary-1-0-11',
+    date: '2026-12-04',
+    kind: 'release',
+    title: 'Urdu: a POS tagger on the CLE tagset, a Wiktionary spelling dictionary, and kotoshu 1.0.11',
+    summary:
+      'The Urdu POS tagger is published with a 96.9% held-out score, the Urdu spelling dictionary is rebuilt from Wiktionary, and kotoshu 1.0.11 carries the model backend; 1.0.9 and 1.0.10 are withdrawn from RubyGems.',
+    senses: [
+      'The Urdu POS tagger is published at huggingface.co/kotoshu/pos-ur: a 183MB ONNX token-classification graph that assigns the 35 tags of the CLE Urdu tagset, trained on the human-reviewed 100K-word corpus and measured through the gem at 96.93% token accuracy and 0.9015 macro-F1 on 12,952 held-out tokens. From 1.0.11 the gem reads it through KOTOSHU_UR_POS_MODEL, and PosTagger, Checker and Grammar::Checker answer every covered word from the model. Before release the weights passed the memorization and extraction testing the license requires: the graph can only emit tags, membership inference scored an AUC of 0.58 against a 0.60 tolerance, and no WordNet gloss appears in the tokenizer.',
+      'The Urdu spelling dictionary is rebuilt from the English Wiktionary\'s Urdu entries: 21,004 single words under CC BY-SA 4.0, built by scripts/build_ur_wiktionary.py in kotoshu/dictionaries, with no affix flags or frequency fields. It replaces the earlier package, which had been compiled from the licensed CLE vocabulary, and kotoshu setup :ur resolves it as before. The model card, the gem\'s NOTICE and this site\'s About page carry the CLE citation the license requires for the tagset, the rules and the models.',
+      'kotoshu 1.0.11 was published on 2026-12-03 with the model backend and the attribution. Versions 1.0.9 and 1.0.10 have been withdrawn from RubyGems: each shipped a small word-to-tag list derived from licensed material that the license does not allow us to distribute, and the gem repository\'s history no longer contains it. Install 1.0.11 in their place; nothing else in those releases changes.',
+    ],
+    links: [
+      { label: 'The POS tagger', href: 'https://huggingface.co/kotoshu/pos-ur' },
+      { label: 'kotoshu 1.0.11', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.11' },
+      { label: 'The gem\'s model backend', href: 'https://github.com/kotoshu/kotoshu/pull/338' },
+    ],
+  },
+
+  {
     slug: 'gem-1-0-9-grammar-release',
     date: '2026-11-29',
     kind: 'release',
