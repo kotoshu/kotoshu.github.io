@@ -28,8 +28,8 @@ const channels: Channel[] = [
     code: 'python',
     jp: '蛇',
     name: 'Python — client + native engine',
-    note: 'kotoshu 0.1.0 over HTTP; kotoshu-native 0.1.0 embeds the Rust engine for offline checking.',
-    command: 'pip install kotoshu kotoshu-native',
+    note: 'One package: the Rust engine in-process (abi3 wheel) and the kotoshu-server client as the http extra.',
+    command: 'pip install kotoshu',
     docs: { label: 'Python client', href: '/docs/clients/python' },
   },
   {
@@ -98,7 +98,7 @@ const channels: Channel[] = [
         <InstallTabs
           client:visible
           tabs={[
-            { id: 'python', label: 'Python', hint: 'Client + native engine', command: 'pip install kotoshu kotoshu-native' },
+            { id: 'python', label: 'Python', hint: 'Client + native engine', command: 'pip install kotoshu' },
             { id: 'npm', label: 'npm', hint: 'Client + wasm engine', command: 'npm install @kotoshu/client @kotoshu/wasm' },
             { id: 'gem', label: 'Ruby', hint: 'Reference library & CLI', command: 'gem install kotoshu' },
             { id: 'cargo', label: 'Rust', hint: 'The engine crate', command: 'cargo add kotoshu' },
@@ -123,7 +123,7 @@ const channels: Channel[] = [
       </p>
       <ul class="mt-6 space-y-3 text-[15px] leading-7 text-[var(--color-text-2)]">
         <li><strong>Ruby</strong> installs the Rust engine as a precompiled native platform gem on Linux, macOS, and Windows — <code class="font-mono text-[13px] text-[var(--color-accent)]">gem install kotoshu</code> resolves it automatically on a matching machine, and the <code class="font-mono text-[13px] text-[var(--color-accent)]">auto</code> backend uses it whenever it loads. Every other platform gets the pure-Ruby gem, which is always published and needs nothing beyond Ruby itself; <code class="font-mono text-[13px] text-[var(--color-accent)]">KOTOSHU_BACKEND=native</code> or <code class="font-mono text-[13px] text-[var(--color-accent)]">=ruby</code> still forces an engine explicitly.</li>
-        <li><strong>Python</strong> embeds the Rust engine through the <code class="font-mono text-[13px] text-[var(--color-accent)]">kotoshu-native</code> wheel — a Rust FFI binding — for fully offline, in-process checking; the plain <code class="font-mono text-[13px] text-[var(--color-accent)]">kotoshu</code> package speaks HTTP instead.</li>
+        <li><strong>Python</strong> embeds the Rust engine through the <code class="font-mono text-[13px] text-[var(--color-accent)]">kotoshu</code> wheel — an abi3 Rust FFI binding — for fully offline, in-process checking; its <code class="font-mono text-[13px] text-[var(--color-accent)]">http</code> extra adds the kotoshu-server client.</li>
         <li><strong>JavaScript and the browser</strong> run the Rust engine compiled to WebAssembly (<code class="font-mono text-[13px] text-[var(--color-accent)]">@kotoshu/wasm</code>), with language packs that load a whole language in one fetch.</li>
         <li><strong>Rust</strong> uses the engine crate directly.</li>
       </ul>
@@ -132,8 +132,8 @@ const channels: Channel[] = [
         artifact installs wherever one exists for your platform — x86_64 and
         aarch64 Linux, both macOS families, and Windows — and the pure-Ruby
         implementation is the fallback everywhere else, so no install path ever
-        builds anything. Python's kotoshu-native package follows the same rule
-        with one wheel per platform and Python 3.10–3.13.
+        builds anything. Python's <code class="font-mono text-[13px] text-[var(--color-accent)]">kotoshu</code> package follows the same rule
+        with one abi3 wheel per platform for every Python from 3.10.
 
         Where the Rust engine is in-process it is roughly 10–15× faster on the suggestion sweep than
         optimized pure Ruby (English full dictionary: about 45 ms versus 661 ms average per suggestion),

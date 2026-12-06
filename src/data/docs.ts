@@ -58,8 +58,8 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     nav: 'Python',
     section: 'clients',
     description:
-      'pip install kotoshu: the Python client over the HTTP API, plus the kotoshu-native wheel for offline word-level checking with the Rust engine in-process.',
-    keywords: 'python pip pypi kotoshu-native maturin wheel native offline client check suggest detect',
+      'pip install kotoshu: the Rust engine in-process through an abi3 wheel (offline word-level checking, the default) and the kotoshu-server HTTP client as the http extra — one package.',
+    keywords: 'python pip pypi kotoshu abi3 wheel native offline client http check suggest detect',
   },
   {
     slug: 'clients/javascript',

@@ -67,14 +67,14 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'kotoshu-python',
-    name: 'kotoshu-python',
-    tagline: 'Python client',
+    name: 'kotoshu (Python)',
+    tagline: 'Engine in-process + HTTP client',
     description:
-      'Sync requests-based client with typed dataclasses — check, suggest, detect, correct. Installable from source now; PyPI release pending token refresh.',
+      'One PyPI package: the Rust engine as an abi3 wheel for offline checking, and the kotoshu-server client with typed dataclasses — check, suggest, detect, correct.',
     repo: 'https://github.com/kotoshu/kotoshu-py',
-    install: 'pip install git+https://github.com/kotoshu/kotoshu-py',
+    install: 'pip install kotoshu',
     lang: 'Python · 3.10+',
-    status: 'beta',
+    status: 'live',
     audiences: ['polyglot'],
   },
   {

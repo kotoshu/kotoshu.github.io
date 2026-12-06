@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'python-one-package-abi3',
+    date: '2026-12-06',
+    kind: 'release',
+    title: 'Python: one package — kotoshu 0.1.1 ships the engine (abi3) and the client',
+    summary:
+      'pip install kotoshu now installs the Rust engine in-process as an abi3 wheel plus the kotoshu-server client; kotoshu-native is retired by a final stub release.',
+    senses: [
+      'kotoshu 0.1.1 is one package on PyPI. The Rust engine ships inside the wheel as an abi3 extension, so one wheel per platform serves every CPython from 3.10: linux x86_64 and aarch64, macOS x86_64 and arm64, windows x64, plus the architectures of the emulated matrix. kotoshu.native.dictionary checks Hunspell files in-process, and every wheel is smoke-tested under 3.10 and 3.13 in CI before it ships.',
+      'The kotoshu-server client moves into the same package as the http extra (pip install kotoshu[http]): kotoshu.Client returns the typed results it always returned, and KOTOSHU_BACKEND=native|http|auto behaves as before. Code written against the old kotoshu-native wheel keeps working: import kotoshu_native is provided as a compatibility name.',
+      'The retired kotoshu-native name is not re-released: its 0.1.1 wheel keeps working standalone, and the kotoshu package provides the kotoshu_native import name for code migrating to it. The Python package lives in the kotoshu-py repository.',
+    ],
+    links: [
+      { label: 'kotoshu on PyPI', href: 'https://pypi.org/project/kotoshu/' },
+      { label: 'The change', href: 'https://github.com/kotoshu/kotoshu-py/pull/7' },
+      { label: 'Python docs', href: '/docs/clients/python' },
+    ],
+  },
+
+  {
     slug: 'urdu-pos-tagger-wiktionary-dictionary-1-0-11',
     date: '2026-12-04',
     kind: 'release',
