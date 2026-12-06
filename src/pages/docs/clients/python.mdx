@@ -1,10 +1,10 @@
 import DocsLayout from '~/layouts/DocsLayout.astro'
 
-<DocsLayout slug="clients/python" title="Python client" description="pip install kotoshu — the Python client over the HTTP API, plus the kotoshu-native wheel for offline word-level checking with the Rust engine in-process.">
+<DocsLayout slug="clients/python" title="Python client" description="pip install kotoshu — the Rust engine in-process (abi3 wheel) and the kotoshu-server HTTP client in one package; the same result types either way.">
 <p class="docs-lead">
-    Two packages on PyPI: `kotoshu`, the
-    client, and `kotoshu-native`, the Rust
-    engine as a maturin wheel. Same result types either way.
+    One package on PyPI: `kotoshu`. The
+    Rust engine ships inside the wheel and checks offline by default; the
+    HTTP client for kotoshu-server is an extra. Same result types either way.
   </p>
 
   
@@ -12,17 +12,42 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
 
   
 ```text
-pip install kotoshu              # the HTTP client (pure Python)
-pip install kotoshu-native       # optional: the Rust engine as a wheel (macOS arm64, more platforms coming)
+pip install kotoshu            # the engine, in-process — an abi3 wheel for every CPython from 3.10
+pip install kotoshu[http]      # + the HTTP client for kotoshu-server
 ```
 
   
-Python 3.10+. The client is a thin, dependency-light wrapper; the native wheel embeds
-[the Rust engine](/docs/clients/rust)
-for offline checking.
+Python 3.10+, one wheel per platform: linux x86_64 and aarch64 (manylinux),
+macOS x86_64 and arm64, windows x64, with further Linux architectures from the
+emulated matrix. The engine is [the Rust engine](/docs/clients/rust) behind the
+Ruby gem and the wasm build. Code written against the retired `kotoshu-native`
+wheel keeps working: `import kotoshu_native` is provided as a compatibility
+name.
 
   
-## Quick start — over HTTP
+## Quick start — offline
+
+  
+The engine runs in-process against local Hunspell files — no server, no
+network. The Kotoshu language packages live in
+[kotoshu/dictionaries](https://github.com/kotoshu/dictionaries):
+
+  
+```text
+from kotoshu.native import dictionary
+
+d = dictionary("en/spelling/index.aff", "en/spelling/index.dic")
+
+d.correct("hello")                       # True
+d.correct("helo")                        # False
+d.suggest("hlelo", max_suggestions=3)
+# [Suggestion(word="hello", distance=1, confidence=1.0, source="edit_distance"),
+#  Suggestion(word="halo",  distance=1, confidence=0.5, source="phonetic"),
+#  Suggestion(word="heel",  distance=1, confidence=0.5, source="phonetic")]
+```
+
+  
+## Over HTTP
 
   
 Point the client at a running [kotoshu-server](/docs/clients/http):
@@ -54,27 +79,6 @@ True
 ```
 
   
-## Offline — the native engine
-
-  
-With `kotoshu-native` installed, checking
-runs in-process against local Hunspell files — no server, no network:
-
-  
-```text
-from kotoshu.native import dictionary
-
-d = dictionary("en_US.aff", "en_US.dic")   # paths to Hunspell sources
-
-d.correct("hello")                       # True
-d.correct("helo")                        # False
-d.suggest("hlelo", max_suggestions=3)
-# [Suggestion(word="hello", distance=1, confidence=1.0, source="edit_distance"),
-#  Suggestion(word="halo",  distance=1, confidence=0.5, source="phonetic"),
-#  Suggestion(word="heel",  distance=1, confidence=0.5, source="phonetic")]
-```
-
-  
 ## Choosing a backend
 
   
@@ -90,7 +94,7 @@ d.suggest("hlelo", max_suggestions=3)
     <tbody>
       <tr class="border-t border-[var(--color-border)]">
         <td class="px-3 py-2.5">`auto` <span class="text-[var(--color-text-3)]">(the default)</span></td>
-        <td class="px-3 py-2.5 text-[var(--color-text-2)]">native when `kotoshu_native` imports, else HTTP</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">native when the engine's extension imports, else HTTP</td>
       </tr>
       <tr class="border-t border-[var(--color-border)]">
         <td class="px-3 py-2.5">`native`</td>
@@ -112,10 +116,10 @@ checks whole documents and detects language. Errors are typed:
 returns when a language has not been set up.
 
   <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
-    Verified 2026-09-05 — both quick starts executed against kotoshu 0.1.0 and kotoshu-native 0.1.0 on Python 3.10,
-    server from source. Registry:
+    Verified 2026-12-06 — the package installs and passes its smoke and tests on
+    Python 3.10 and 3.13 as kotoshu 0.1.1 (engine 0.4.1); the HTTP quick start was
+    verified 2026-09-05 against kotoshu-server from source. Registry:
     [kotoshu on PyPI](https://pypi.org/project/kotoshu/) ·
-    [kotoshu-native on PyPI](https://pypi.org/project/kotoshu-native/) ·
-    [kotoshu-python repo](https://github.com/kotoshu/kotoshu-python)
+    [kotoshu-py repo](https://github.com/kotoshu/kotoshu-py)
   </p>
 </DocsLayout>

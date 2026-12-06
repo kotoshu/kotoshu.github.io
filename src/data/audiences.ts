@@ -83,7 +83,7 @@ export const AUDIENCES: Audience[] = [
     who: 'Python, JavaScript/TypeScript, and Go teams — or anyone with an OpenAPI client — who want Kotoshu as a self-hosted service. Your text never leaves your network.',
     needs: [
       'Self-hostable HTTP API: /v1/check, /v1/suggest, /v1/detect',
-      'Typed SDKs on the registries: kotoshu and kotoshu-native on PyPI, @kotoshu/client and @kotoshu/wasm on npm, kotoshu-go',
+      'Typed SDKs on the registries: kotoshu on PyPI, @kotoshu/client and @kotoshu/wasm on npm, kotoshu-go',
       'OpenAPI 3.1 spec — generate clients for Rust, .NET, Java',
       'Docker image with healthcheck; Helm-friendly',
       'Languages pre-warmed on boot; add more without downtime',
@@ -92,7 +92,7 @@ export const AUDIENCES: Audience[] = [
     guide: { label: 'HTTP API guide', href: '/docs/clients/http' },
     projects: [
       { label: 'kotoshu-server', href: 'https://github.com/kotoshu/kotoshu-server' },
-      { label: 'kotoshu-python', href: 'https://github.com/kotoshu/kotoshu-py' },
+      { label: 'kotoshu on PyPI', href: 'https://pypi.org/project/kotoshu/' },
       { label: 'kotoshu-js', href: 'https://github.com/kotoshu/kotoshu-js' },
       { label: 'kotoshu-go', href: 'https://github.com/kotoshu/kotoshu-go' },
     ],

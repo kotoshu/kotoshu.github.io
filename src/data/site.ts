@@ -37,7 +37,6 @@ export const FOOTER_COLUMNS: { heading: string; links: NavItem[] }[] = [
       { label: 'kotoshu gem (Ruby)', href: 'https://github.com/kotoshu/kotoshu' },
       { label: 'kotoshu-rs (Rust engine)', href: 'https://github.com/kotoshu/kotoshu-rs' },
       { label: 'kotoshu-js (JS + wasm)', href: 'https://github.com/kotoshu/kotoshu-js' },
-      { label: 'kotoshu-python', href: 'https://github.com/kotoshu/kotoshu-python' },
       { label: 'kotoshu-go', href: 'https://github.com/kotoshu/kotoshu-go' },
       { label: 'GitHub Action', href: 'https://github.com/kotoshu/action-kotoshu' },
     ],
