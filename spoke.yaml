@@ -1,0 +1,5 @@
+id: kotoshu
+name: Kotoshu
+base: https://www.kotoshu.org
+contentDir: src/data/news.ts
+outDir: dist/news-data

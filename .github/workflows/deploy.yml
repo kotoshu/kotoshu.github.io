@@ -24,6 +24,8 @@ jobs:
         uses: withastro/action@v3
         with:
           node-version: 22
+      - name: Verify NewsML-G2 feed
+        run: test -f dist/news-data/newsml.xml
 
   deploy:
     needs: build
