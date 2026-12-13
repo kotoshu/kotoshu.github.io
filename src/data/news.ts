@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'urdu-weights-license-controlled-model-bom-published',
+    date: '2026-12-13',
+    kind: 'event',
+    title: 'Urdu weights move behind the license boundary; every model gains a published provenance record',
+    summary:
+      'The Urdu grammar-correction weights are no longer publicly downloadable, and a machine-readable provenance record for every model now ships with the source repository.',
+    senses: [
+      'The Urdu grammar-correction weights and their model card have been moved behind the Ribose–CLE license boundary as of 2026-12-11, and they are no longer publicly downloadable; the acknowledgment of the Center for Language Engineering resources remains on the About page, and the Urdu spelling dictionary in the gem continues to be built from Wiktionary and contains no licensed material.',
+      'Every published model now carries a machine-readable provenance record: the CycloneDX 1.6 ML bill of materials in the kotoshu source repository under sbom/ lists each training source with its license, its content hashes and its lineage, and the record is regenerated from the project\'s source registry by pull request whenever a source changes.',
+      'The grammar-models page now states the measured size of every shipped ONNX file rather than a catalog figure, and its Chinese·Korean entry states the status notice from that model card: the shipped checkpoint measures F0.5 0.003 and 0.022 on held-out Chinese, and a repair trained on verified data is in flight.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+      { label: 'The bill of materials', href: 'https://github.com/kotoshu/kotoshu/tree/main/sbom' },
+      { label: 'About', href: '/about' },
+    ],
+  },
+
+  {
     slug: 'python-one-package-abi3',
     date: '2026-12-06',
     kind: 'release',
