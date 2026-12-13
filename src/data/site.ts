@@ -65,4 +65,11 @@ export const FOOTER_COLUMNS: { heading: string; links: NavItem[] }[] = [
       { label: 'Security policy', href: 'https://github.com/kotoshu/kotoshu/blob/main/SECURITY.md' },
     ],
   },
+  {
+    heading: 'Legal',
+    links: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of service', href: '/terms' },
+    ],
+  },
 ]
