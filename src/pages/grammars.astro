@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import SectionHeading from '~/components/SectionHeading.astro'
-import { GRAMMAR_MODELS, GRAMMAR_PLATFORMS, GRAMMAR_PROTOCOL } from '~/data/grammar-models'
+import { GRAMMAR_MODELS, GRAMMAR_PLATFORMS, GRAMMAR_PROTOCOL, GRAMMAR_STATE_OF_THE_ART } from '~/data/grammar-models'
 import { SITE } from '~/data/site'
 
 const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
@@ -107,6 +107,58 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
         Protocols: CoNLL-14 via the official M² scorer; fr/es via the strict span scorer on
         held-out corruption benchmarks with artifact guards.
       </p>
+    </div>
+  </section>
+
+  <!-- State of the art -->
+  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-inset)]">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-14">
+      <SectionHeading
+        jp="最先端"
+        eyebrow="The published state of the art"
+        title={GRAMMAR_STATE_OF_THE_ART.title}
+        lead="A benchmark means something only next to the field's own benchmarks. This section places the project's numbers beside the public leaderboards, with every external number attributed to its source, and it names what has not been measured."
+      />
+      <div class="mt-10 grid gap-6 sm:grid-cols-2">
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--color-gold)]">CoNLL-2014 · English · official M² scorer · F0.5</p>
+          <p class="mt-3 text-sm leading-7 text-[var(--color-text-2)]">
+            This project's English model reports <span class="font-semibold text-[var(--color-text)]">{GRAMMAR_STATE_OF_THE_ART.english.ours}</span>
+            on the same test set and scorer as the leaderboard below.
+          </p>
+          <ul class="mt-4 space-y-2 text-[13px] leading-6 text-[var(--color-text-2)]">
+            {GRAMMAR_STATE_OF_THE_ART.english.leaderboard.map((row) => (
+              <li>
+                <span class="font-mono text-[var(--color-text)]">{row.score}</span> — {row.what}
+              </li>
+            ))}
+          </ul>
+          <p class="mt-4 text-[13px] leading-6 text-[var(--color-text-2)]">{GRAMMAR_STATE_OF_THE_ART.english.reading}</p>
+          <p class="mt-3 text-xs text-[var(--color-text-3)]">
+            Source: <a href={GRAMMAR_STATE_OF_THE_ART.english.source} class="hover:text-[var(--color-accent)] underline" rel="noopener">{GRAMMAR_STATE_OF_THE_ART.english.sourceLabel}</a>.
+          </p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--color-gold)]">Chinese · NLPCC-2018 · F0.5</p>
+          <p class="mt-3 text-sm leading-7 text-[var(--color-text-2)]">
+            This project's published Chinese·Korean checkpoint measures <span class="font-semibold text-[var(--color-text)]">{GRAMMAR_STATE_OF_THE_ART.chinese.ours}</span>.
+          </p>
+          <ul class="mt-4 space-y-2 text-[13px] leading-6 text-[var(--color-text-2)]">
+            {GRAMMAR_STATE_OF_THE_ART.chinese.leaderboard.map((row) => (
+              <li>
+                <span class="font-mono text-[var(--color-text)]">{row.score}</span> — {row.what}
+              </li>
+            ))}
+          </ul>
+          <p class="mt-3 text-xs text-[var(--color-text-3)]">
+            Sources: <a href={GRAMMAR_STATE_OF_THE_ART.chinese.source} class="hover:text-[var(--color-accent)] underline" rel="noopener">{GRAMMAR_STATE_OF_THE_ART.chinese.sourceLabel}</a>.
+          </p>
+          <p class="mt-4 text-[13px] leading-6 text-[var(--color-text-2)]">
+            A repair model for this line trained on verified data is in training; its numbers will appear here only after they survive the pipeline.
+          </p>
+        </div>
+      </div>
+      <p class="mt-6 text-[13px] leading-6 text-[var(--color-text-2)]">{GRAMMAR_STATE_OF_THE_ART.unmeasured}</p>
     </div>
   </section>
 

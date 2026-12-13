@@ -67,7 +67,8 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       name: 'CoNLL-14 (official M² scorer)',
       metric: 'F0.5',
       score: '0.5458',
-      comparison: '3.4× LanguageTool (0.168) on the same full set',
+      comparison:
+        '3.4× LanguageTool (0.168) on the same full set. Leaderboard context: GECToR, the same sequence-tagging architecture, reports 65.3–66.5 on this benchmark (2019) and the state of the art is 72.8 (BEA 2024) — see "Where the models stand" below.',
       protocol:
         'Official M² scorer, full test set (1,312), decodes from this exact shipped artifact through the SpmBpe serving path, 4 rounds (P 0.5985, R 0.4036). Calibrated serving surface on the same artifact: 0.5585 (MIN_CONFIDENCE 0.5 shipped in serving.json — this encoder, like Urdu, benefits from thresholding).',
     },
@@ -360,4 +361,38 @@ export const GRAMMAR_PLATFORMS = {
 export const GRAMMAR_PROTOCOL = {
   title: 'Measured, not marketed',
   body: 'Every score on this page comes from the same frozen pipeline: decodes run against the exact artifact you download, and the scorer rejects the failure modes that inflate GEC numbers — output inflation, CJK tokenization mirages, span-size mirages. Where a comparison appears, the baseline was run on the same test set. Numbers that cannot survive this pipeline are not published.',
+} as const
+
+/**
+ * Where the published models stand against the published state of the art.
+ * Every external number is attributed to its source; nothing here is
+ * estimated. The section exists so that the project's own benchmark is read
+ * next to the field's public benchmarks rather than in isolation.
+ */
+export const GRAMMAR_STATE_OF_THE_ART = {
+  title: 'Where the models stand against the published state of the art',
+  english: {
+    ours: '0.5458',
+    leaderboard: [
+      { score: '72.8', what: 'a majority-voting ensemble of seven systems (Omelianchuk et al., BEA 2024) — the state of the art on this leaderboard' },
+      { score: '71.12', what: 'GRECO, a system combination chosen by quality estimation (Qorib and Ng, EMNLP 2023)' },
+      { score: '66.5 / 65.3', what: 'GECToR, the sequence-tagging architecture this project uses (Omelianchuk et al., 2019)' },
+      { score: '54.79', what: 'a convolutional sequence-to-sequence model (Chollampatt and Ng, 2018)' },
+    ],
+    source: 'http://nlpprogress.com/english/grammatical_error_correction.html',
+    sourceLabel: 'the NLP-progress leaderboard for CoNLL-2014',
+    reading:
+      'On the one public benchmark this project reports, the English model sits at the level of the 2018 leaderboard entries and about twelve F0.5 points below the 2019 GECToR baselines of the same architecture family. The leaders are ensembles and combined systems built on large pretrained models, while this project constrains every model to a single ONNX file that runs on a CPU without a Python runtime; the constraint explains neither the whole gap nor any part of it by itself, and the gap to the same-architecture baselines is the project\'s own to close.',
+  },
+  chinese: {
+    ours: '0.196 on NLPCC (the published checkpoint is marked non-functional above)',
+    leaderboard: [
+      { score: '38.06', what: 'action-guided sequence generation on NLPCC-2018 (Li et al., AAAI 2022)' },
+      { score: '48.74', what: 'a 4-billion-parameter Chinese corrector on NaCGEC (Tian et al., 2025)' },
+    ],
+    source: 'https://ojs.aaai.org/index.php/AAAI/article/view/21345',
+    sourceLabel: 'the AAAI 2022 paper and arXiv:2511.17562',
+  },
+  unmeasured:
+    'The held-out corruption benchmarks reported for the other languages are constructed by this project and are not comparable to any public leaderboard. None of those models has been measured on the public real-learner benchmark of its language — for example the Kor-Lang8, Kor-Native and Kor-Learner sets for Korean (Yoon et al., ACL 2023) and JWTD for Japanese (Kawahara et al., 2020). Until they are, the per-language scores on this page describe performance on this project\'s own corruption packs and nothing wider.',
 } as const
