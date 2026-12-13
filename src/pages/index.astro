@@ -24,9 +24,14 @@ const FEATURED_GRAMMAR = [
   { repo: 'grammar-it', label: 'Italian · held-out', meta: 'the largest gain: +115% on the same benchmark' },
 ].map((f) => {
   const m = byRepo[f.repo]
-  return { ...f, score: m && m.benchmark.score ? m.benchmark.score : '—' }
+  return { ...f, score: m?.benchmark?.score ?? '—' }
 })
-const GRAMMAR_COUNT = GRAMMAR_MODELS.length
+// The headline counts the languages with a working, publicly distributed
+// model: the Chinese·Korean checkpoint is measured non-functional on Chinese
+// (repair pending, stated on /grammars) and the Urdu weights are license-
+// controlled as of 2026-12-11.
+const HEADLINE_EXCLUDED = new Set(['grammar-cjk', 'grammar-ur'])
+const GRAMMAR_COUNT = GRAMMAR_MODELS.filter((m) => !HEADLINE_EXCLUDED.has(m.repo)).length
 
 const featured = PROJECTS.filter((p) => p.featured)
 ---

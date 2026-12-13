@@ -16,8 +16,11 @@ export interface GrammarModel {
   native: string
   /** ISO publish date of the current weights. */
   date: string
+  /** Measured size of the shipped ONNX file, stated as shipped. */
   size: string
   status: 'published' | 'evaluation'
+  /** Present when the weights are not publicly distributed. */
+  availability?: string
   benchmark?: {
     /** Human-readable benchmark name. */
     name: string
@@ -36,6 +39,9 @@ export interface GrammarModel {
     spell: boolean
     rules: boolean
   }
+  /** Replaces the plain "yes" in the capability table when the shipped
+   *  weights do not currently deliver the capability. */
+  gec_note?: string
   /** Measured decode performance for this exact artifact, with the
    *  measurement platform named honestly (arm64 workstation or x86-64
    *  runner — the classes are not comparable and are never mixed). */
@@ -74,7 +80,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     capabilities: { gec: true, spell: false, rules: true },
     perf: { ms_per_sentence: 8193.9, rounds: 4, peak_rss_mb: 1176.9, platform: "x86-64 runner" },
     date: '2026-11-21',
-    size: '271 MB',
+    size: '284 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',
@@ -92,7 +98,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     capabilities: { gec: true, spell: false, rules: true },
     perf: { ms_per_sentence: 10684.2, rounds: 4, peak_rss_mb: 1157.2, platform: "x86-64 runner" },
     date: '2026-11-21',
-    size: '184 MB',
+    size: '279 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',
@@ -128,7 +134,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     capabilities: { gec: true, spell: false, rules: true },
     perf: { ms_per_sentence: 4303.6, rounds: 4, peak_rss_mb: 992.9, platform: "x86-64 runner" },
     date: '2026-11-21',
-    size: '213 MB',
+    size: '223 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',
@@ -137,25 +143,27 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       protocol:
         'Strict span scorer; 812 held-out single-error sentences, decoded from this exact artifact through the SpmBpe path, 1 round (P 0.99, R 0.51). Ruby product surface on the same artifact: 0.7382 (MIN_CONFIDENCE-calibrated at 0.0) — the measured serving law for this encoder.',
     },
-    note: 'deberta-v3-base rung on the same 182,031-row mix (112,567 verified corruption pack + 69,464 GLM-5.3-Flash-verified corrections): slow-spm tokenizer + per-word alignment, max_len 128, 3-round schedule. +0.40 F0.5 over the v11.1 mdeberta weights (0.4315 on the identical gate); fp16 weight storage with Cast-to-fp32 nodes, half the shipped size. v11.1 remains in the repo history. Real-learner evaluation pending a licensed corpus.',
+    note: 'deberta-v3-base rung on the same 182,175-row mix (112,567 verified corruption pack + 69,608 GLM-5.3-Flash-verified corrections from the completed v10 teacher pass): slow-spm tokenizer + per-word alignment, max_len 128, 3-round schedule. +0.40 F0.5 over the v11.1 mdeberta weights (0.4315 on the identical gate); fp16 weight storage with Cast-to-fp32 nodes. v11.1 remains in the repo history. Real-learner evaluation pending a licensed corpus.',
   },
   {
     repo: 'grammar-cjk',
-    lang: 'Chinese · Japanese · Korean',
-    native: '中文 · 日本語 · 한국어',
+    lang: 'Chinese · Korean',
+    native: '中文 · 한국어',
     capabilities: { gec: true, spell: false, rules: false },
-    perf: { ms_per_sentence: 262.1, rounds: 4, peak_rss_mb: 1177.1, platform: "x86-64 runner" },
-    date: '2026-11-17',
-    size: '464 MB',
+    date: '2026-10-22',
+    size: '221 MB',
     status: 'published',
+    gec_note: 'repair pending',
     benchmark: {
-      name: 'Held-out + real-error benchmarks',
+      name: 'Status notice in the model card (2026-10-29)',
       metric: 'F0.5 (zh-Hans / zh-Hant)',
-      score: '0.661 / 0.788',
+      score: '0.003 / 0.022',
+      comparison:
+        'Measured honestly after publication: a corpus-build bug cross-paired the training data, and a repair trained on verified data is in flight.',
       protocol:
-        'Strict span scorer with character-level CJK comparison; 254 + 253 held-out single-error sentences, precision 0.66 / 0.77. Decoded from the shipped artifact, 4 rounds, zero-confidence gate.',
+        'Measured by the project after publication, honestly: the shipped checkpoint scores F0.5 0.003 (zh-Hans) and 0.022 (zh-Hant) on held-out pairs, and 0.196 on NLPCC real errors. The training data was cross-paired by a corpus-build bug, and the earlier published gold numbers (0.996 / 1.000) were a scorer artifact. The model card states: do not rely on this checkpoint until the verified repair ships.',
     },
-    note: 'One shared model across three scripts. Real-error slices: NLPCC-zh 0.111, CSCD-zh 0.349, Korean held-out 0.129, Japanese held-out (JWTD) 0.319. This wave trades some zh-Hant held-out recall (the previous weights measured 0.852 on the same slice under the identical pipeline) for large gains on every real-error slice — Japanese +0.18, CSCD-zh +0.12.',
+    note: 'One shared mdeberta model over Simplified Chinese, Traditional Chinese and Korean (210.5 MiB int8 as measured by the card; union sentencepiece vocab of 93,526 pieces). Japanese is not part of these weights; it is planned for the repair line after its base rebuild and teacher pass. The card records the training corpus (248,115 GECToR-labeled rows), the artifact-parity gate (ORT-versus-torch row agreement 1.00), and the status notice above; Korean measurements for this checkpoint are pending in the card.',
   },
   {
     repo: 'grammar-ko',
@@ -181,9 +189,11 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     repo: 'grammar-ur',
     lang: 'Urdu',
     native: 'اردو',
-    date: '2026-11-21',
+    date: '2026-11-20',
     size: '184 MB',
     status: 'published',
+    availability:
+      'The weights and their model card are not publicly distributed; they live behind the Ribose–CLE license boundary as of 2026-12-11.',
     benchmark: {
       name: 'Held-out corruption benchmark',
       metric: 'F0.5',
@@ -193,15 +203,15 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     },
     capabilities: { gec: true, spell: false, rules: true },
     perf: { ms_per_sentence: 446, rounds: 1, peak_rss_mb: 1061, platform: "arm64 workstation" },
-    note: "Urdu v3 (deberta-v3-base, fp16 pruned). Trained on a synthetic corruption pack derived from the CLE Urdu Digest Corpus 1M and CLE Urdu WordNet (Ribose⇄CLE license); released after a MEASURED Clause 16(e) run — zero verbatim corpus reproductions at the 25-word threshold over 200 held-in documents, membership AUC 0.529 / attack success 0.0%, no completion surface, zero tokenizer leakage. v2 (mdeberta) remains in repo history. The Urdu spelling dictionary (kotoshu/dictionaries ur/) is built from Wiktionary and contains no CLE data; the licensed corpus is credited on the About page.",
+    note: "Urdu v3 (deberta-v3-base, fp16 pruned). Trained on a synthetic corruption pack derived from the CLE Urdu Digest Corpus 1M and CLE Urdu WordNet (Ribose⇄CLE license); released after a MEASURED Clause 16(e) run — zero verbatim corpus reproductions at the 25-word threshold over 200 held-in documents, membership AUC 0.529 / attack success 0.0%, no completion surface, zero tokenizer leakage. v2 (mdeberta) remains in repo history. The Urdu spelling dictionary (kotoshu/dictionaries ur/) is built from Wiktionary and contains no CLE data; the licensed corpus is credited on the About page. The weights moved behind the license boundary on 2026-12-11.",
   },
   {
     repo: 'grammar-pt',
     lang: 'Portuguese',
     native: 'Português',
     capabilities: { gec: true, spell: false, rules: true },
-    date: '2026-11-24',
-    size: '196 MB',
+    date: '2026-11-23',
+    size: '197 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',
@@ -255,7 +265,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     native: 'Italiano',
     capabilities: { gec: true, spell: false, rules: true },
     date: '2026-11-25',
-    size: '267 MB',
+    size: '284 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',
@@ -272,8 +282,8 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     lang: 'Ukrainian',
     native: 'Українська',
     capabilities: { gec: true, spell: false, rules: true },
-    date: '2026-11-24',
-    size: '190 MB',
+    date: '2026-11-23',
+    size: '184 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',
@@ -290,8 +300,8 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     lang: 'Turkish',
     native: 'Türkçe',
     capabilities: { gec: true, spell: false, rules: true },
-    date: '2026-11-24',
-    size: '192 MB',
+    date: '2026-11-23',
+    size: '194 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',
@@ -308,8 +318,8 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     lang: 'Serbian',
     native: 'Српски',
     capabilities: { gec: true, spell: false, rules: false },
-    date: '2026-11-24',
-    size: '189 MB',
+    date: '2026-11-23',
+    size: '184 MB',
     status: 'published',
     benchmark: {
       name: 'Held-out corruption benchmark',

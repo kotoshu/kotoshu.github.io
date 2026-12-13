@@ -5,7 +5,6 @@ import { GRAMMAR_MODELS, GRAMMAR_PLATFORMS, GRAMMAR_PROTOCOL } from '~/data/gram
 import { SITE } from '~/data/site'
 
 const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
-const evaluating = GRAMMAR_MODELS.filter((m) => m.status === 'evaluation')
 ---
 
 <BaseLayout title={`Grammar models — ${SITE.name}`}>
@@ -31,15 +30,22 @@ const evaluating = GRAMMAR_MODELS.filter((m) => m.status === 'evaluation')
             <div>
               <p class="text-base font-semibold text-[var(--color-text)]">
                 {m.lang}
-                <span class="jp ml-2 text-sm font-normal text-[var(--color-text-3)]" lang={m.lang === 'Chinese · Japanese · Korean' ? 'ja' : undefined}>{m.native}</span>
+                <span class="jp ml-2 text-sm font-normal text-[var(--color-text-3)]" lang={m.repo === 'grammar-cjk' ? 'zh' : undefined}>{m.native}</span>
               </p>
               <p class="scorecard-meta mt-1">
-                <a
-                  href={`${SITE.githubOrg.replace('github.com', 'huggingface.co')}/${m.repo}`}
-                  class="hover:text-[var(--color-accent)]"
-                >kotoshu/{m.repo}</a>
+                {m.availability ? (
+                  <span>kotoshu/{m.repo}</span>
+                ) : (
+                  <a
+                    href={`${SITE.githubOrg.replace('github.com', 'huggingface.co')}/${m.repo}`}
+                    class="hover:text-[var(--color-accent)]"
+                  >kotoshu/{m.repo}</a>
+                )}
                 {' · '}{m.size}{' · '}{m.date}
               </p>
+              {m.availability && (
+                <p class="mt-1 text-[12px] leading-5 text-[var(--color-text-2)]">{m.availability}</p>
+              )}
             </div>
             <div class="min-w-0">
               {m.benchmark ? (
@@ -87,7 +93,7 @@ const evaluating = GRAMMAR_MODELS.filter((m) => m.status === 'evaluation')
             {GRAMMAR_MODELS.map((m) => (
               <tr class="border-t border-[var(--color-border-1)]">
                 <td class="pr-4">{m.lang}</td>
-                <td class="pr-4">{m.capabilities?.gec === false ? '—' : m.status === 'published' ? 'yes' : 'card'}</td>
+                <td class="pr-4">{m.gec_note ?? (m.capabilities?.gec === false ? '—' : 'yes')}</td>
                 <td class="pr-4">{m.capabilities?.spell ? 'yes' : 'planned'}</td>
                 <td>{m.capabilities?.rules ? 'yes' : '—'}</td>
               </tr>
@@ -101,33 +107,6 @@ const evaluating = GRAMMAR_MODELS.filter((m) => m.status === 'evaluation')
         Protocols: CoNLL-14 via the official M² scorer; fr/es via the strict span scorer on
         held-out corruption benchmarks with artifact guards.
       </p>
-    </div>
-  </section>
-
-  <!-- In evaluation -->
-  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-inset)]">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-14">
-      <SectionHeading
-        jp="評価中"
-        eyebrow="In final evaluation"
-        title="Five more languages at the gate"
-        lead="These models are trained and packaged; their scores are being measured now. Numbers appear when they survive the pipeline — not before."
-      />
-      <div class="mt-10 grid gap-4 sm:grid-cols-2">
-        {evaluating.map((m) => (
-          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
-            <div class="flex items-center justify-between gap-3">
-              <p class="text-base font-semibold text-[var(--color-text)]">{m.lang}</p>
-              <span class="chip-evaluation rounded-full px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                evaluating
-              </span>
-            </div>
-            <p class="jp mt-1 text-sm text-[var(--color-text-3)]" lang="ja">{m.native}</p>
-            <p class="mt-3 text-[13px] leading-6 text-[var(--color-text-2)]">{m.note}</p>
-            <p class="scorecard-meta mt-3">{m.size}{' · '}{m.date}</p>
-          </div>
-        ))}
-      </div>
     </div>
   </section>
 
