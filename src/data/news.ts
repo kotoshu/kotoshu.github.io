@@ -53,6 +53,25 @@ export const NEWS: NewsEntry[] = [
   },
 
   {
+    slug: 'kotoshu-1-0-12-source-registry-and-bom',
+    date: '2026-12-12',
+    kind: 'release',
+    title: 'kotoshu 1.0.12: the source registry ships with the gem; lutaml 0.12; the BOM is published',
+    summary:
+      'The gem release carries the ratified source-registry specification at 1.0.0, run-envelope capture with a privacy gate, the corpus-recipe scripts and the restored language lanes, alongside the move to lutaml 0.12.',
+    senses: [
+      'kotoshu 1.0.12 was tagged on 2026-12-12 and published on RubyGems. The release carries the Source Registry and ML BOM Specification ratified at version 1.0.0, run-envelope capture in the training job specifications behind a privacy gate that keeps contract-restricted lines out of public records, the corpus-recipe scripts and the deberta-es, deberta-fr and deberta-ru lane configurations that the restored language states were trained from, and the published ML bill of materials under sbom/ in the repository.',
+      'The dependency on lutaml-model was replaced by lutaml at version 0.12 or newer, and the Jekyll documentation bundle was separated into its own Gemfile so the two dependency sets can no longer conflict.',
+      'The NOTICE now states that the Urdu spelling dictionary package is built from Wiktionary and is not a CLE derivative, and the release adds the Clause 16(e) extraction and memorization gate script for the Urdu POS tagger package, with aggregate metrics only.',
+    ],
+    links: [
+      { label: 'Tag v1.0.12', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.12' },
+      { label: 'RubyGems versions', href: 'https://rubygems.org/gems/kotoshu/versions' },
+      { label: 'The bill of materials', href: 'https://github.com/kotoshu/kotoshu/tree/main/sbom' },
+    ],
+  },
+
+  {
     slug: 'python-one-package-abi3',
     date: '2026-12-06',
     kind: 'release',
