@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "test": "node --test tests/newsml.test.mjs",
     "check": "astro check",
+    "check:conformance": "node scripts/site-conformance-check.mjs",
     "check:semantic": "node scripts/semantic_merge_check.mjs",
     "sync": "node scripts/sync-static.mjs",
     "astro": "astro"

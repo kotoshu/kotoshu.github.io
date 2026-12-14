@@ -22,8 +22,17 @@ const year = new Date().getFullYear()
           <em>Koto</em> (言) — word. <em>Shu</em> (修) — to fix, to cultivate.
           The fixing and embellishing of words.
         </p>
-        <p class="mt-4 text-xs text-[var(--color-text-3)]">
-          {SITE.license} · {SITE.author} · {year}
+        <p class="mt-4 text-xs leading-5 text-[var(--color-text-3)]">
+          An open source project of
+          <a href="https://www.ribose.com" class="text-[var(--color-text-2)] hover:text-[var(--color-accent)] transition-colors" rel="noopener">Ribose</a>.
+          <br />
+          &copy; {year} {SITE.author} · Code: {SITE.license} ·
+          Content: <a href="https://creativecommons.org/licenses/by/4.0/" class="text-[var(--color-text-2)] hover:text-[var(--color-accent)] transition-colors" rel="noopener">CC BY 4.0</a>
+        </p>
+        <p class="mt-2 flex items-center gap-3 text-xs text-[var(--color-text-3)]">
+          <a href="/privacy" class="hover:text-[var(--color-accent)] transition-colors">Privacy</a>
+          <span aria-hidden="true">·</span>
+          <a href="/terms" class="hover:text-[var(--color-accent)] transition-colors">Terms</a>
         </p>
       </div>
 
