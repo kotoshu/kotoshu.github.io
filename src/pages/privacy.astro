@@ -1,0 +1,86 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import VerticalAccent from '~/components/VerticalAccent.astro'
+import SectionHeading from '~/components/SectionHeading.astro'
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="Privacy policy for the Kotoshu website (www.kotoshu.org), an open source project of Ribose."
+>
+  <section class="relative overflow-hidden">
+    <div class="zen-glow" aria-hidden="true"></div>
+    <VerticalAccent text="privacy" />
+    <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-20 pb-16">
+      <SectionHeading
+        jp="規約"
+        eyebrow="Legal"
+        title="Privacy Policy"
+      />
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--color-border)]">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+      <div class="animate-in">
+        <p class="text-[15px] leading-8 text-[var(--color-text-2)]">
+          This privacy policy explains how <strong class="text-[var(--color-text)]">www.kotoshu.org</strong>
+          (the Kotoshu project website, an open source project of
+          <a href="https://www.ribose.com" class="text-[var(--color-accent)] hover:underline" rel="noopener">Ribose Inc.</a>)
+          handles information when you visit the site.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">Static site and browser storage</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          This website is a static site. It does not set tracking cookies, run
+          third-party analytics scripts, or require an account. Your browser
+          stores your light or dark theme preference locally via
+          <code class="font-mono">localStorage</code> under the
+          <code class="font-mono">kotoshu-theme</code> key; that value never
+          leaves your device.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">In-browser playground</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          The Kotoshu playground runs spell checking locally in your browser
+          using WebAssembly. Text you enter into the playground is processed
+          on your device and is not transmitted to Ribose servers. When you
+          select a language dictionary, your browser fetches the public
+          dictionary files from the project's content delivery network.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">Hosting and server logs</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          The site is hosted on GitHub Pages. Standard HTTP request logs
+          (such as IP address, user agent, and requested path) may be
+          processed by the hosting provider in accordance with the
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" class="text-[var(--color-accent)] hover:underline" rel="noopener">GitHub Privacy Statement</a>.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">External links</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          Pages on this site link to external repositories and package
+          registries (including GitHub, RubyGems, npm, PyPI, and crates.io).
+          Those services operate under their own privacy policies.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">Contact</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          Questions about this policy can be raised through the
+          <a href="https://github.com/kotoshu/kotoshu.github.io/issues" class="text-[var(--color-accent)] hover:underline" rel="noopener">site repository on GitHub</a>
+          or via <a href="https://www.ribose.com" class="text-[var(--color-accent)] hover:underline" rel="noopener">ribose.com</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

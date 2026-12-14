@@ -1,0 +1,80 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import VerticalAccent from '~/components/VerticalAccent.astro'
+import SectionHeading from '~/components/SectionHeading.astro'
+import { SITE } from '~/data/site'
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description="Terms of use and licensing for the Kotoshu website (www.kotoshu.org), an open source project of Ribose."
+>
+  <section class="relative overflow-hidden">
+    <div class="zen-glow" aria-hidden="true"></div>
+    <VerticalAccent text="terms" />
+    <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-20 pb-16">
+      <SectionHeading
+        jp="規約"
+        eyebrow="Legal"
+        title="Terms of Use"
+      />
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--color-border)]">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+      <div class="animate-in">
+        <p class="text-[15px] leading-8 text-[var(--color-text-2)]">
+          Kotoshu is an open source project of
+          <a href="https://www.ribose.com" class="text-[var(--color-accent)] hover:underline" rel="noopener">Ribose Inc.</a>
+          By accessing <strong class="text-[var(--color-text)]">www.kotoshu.org</strong>,
+          you agree to the terms described below.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">Content and software licenses</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          Unless otherwise noted, website documentation and prose are licensed
+          under
+          <a href="https://creativecommons.org/licenses/by/4.0/" class="text-[var(--color-accent)] hover:underline" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>.
+          Kotoshu source code, libraries, and site source are licensed under
+          the {SITE.license} license, as stated in each repository. Third-party
+          dictionaries, corpora, and models carry their own upstream licenses
+          documented in the project's
+          <a href="/about" class="text-[var(--color-accent)] hover:underline">acknowledgments</a>
+          and source registry.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">Acceptable use</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          You may browse, link to, and reference this site for lawful purposes.
+          You may not attempt to disrupt hosting infrastructure or misrepresent
+          the origin of modified versions of Kotoshu software or documentation.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">Disclaimer</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          This website and all associated open source software are provided
+          &ldquo;as is&rdquo;, without warranty of any kind, express or implied.
+          In no event shall Ribose Inc. or contributors be liable for any claim,
+          damages, or other liability arising from the use of this site or the
+          software.
+        </p>
+      </div>
+
+      <div class="animate-in">
+        <h2 class="display text-2xl text-[var(--color-text)]">Trademarks</h2>
+        <p class="mt-4 text-[15px] leading-8 text-[var(--color-text-2)]">
+          Kotoshu and Ribose names and marks belong to Ribose Inc. Use of
+          the marks must follow fair attribution practices and must not imply
+          official endorsement of third-party forks or services.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

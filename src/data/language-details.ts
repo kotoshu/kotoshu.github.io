@@ -671,5 +671,40 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'The fastText ONNX model is available for semantic reranking.',
     ],
   },
+  'sr-Latn': {
+    code: 'sr-Latn',
+    tagline: 'Serbian Latin',
+    sample: {
+      text: 'Čitam kniga u škloa.',
+      corrections: [
+        { from: 'kniga', to: 'knjiga' },
+        { from: 'škloa', to: 'škola' },
+      ],
+    },
+    variants: [],
+    hasModel: false,
+    notes: [
+      'Keyboard-proximity suggestions use the Croatian-QWERTZ layout for Serbian Latin.',
+      'Serbian Cyrillic is available separately under the sr code.',
+    ],
+  },
+  nn: {
+    code: 'nn',
+    tagline: 'Norwegian Nynorsk, separate cache from Bokmål',
+    sample: {
+      text: 'Takk for hygglig melding, dette er ei god løysning.',
+      corrections: [
+        { from: 'hygglig', to: 'hyggeleg' },
+        { from: 'løysning', to: 'løysing' },
+      ],
+    },
+    variants: [],
+    hasModel: true,
+    notes: [
+      'Keyboard-proximity suggestions use the Norwegian-QWERTY grid, shared with Bokmål and Danish.',
+      'The fastText ONNX model fasttext.nn.onnx is available for semantic reranking, trained from fastText cc.nn vectors.',
+      'Nynorsk (nn) and Bokmål (nb) use separate dictionaries and separate model caches.',
+    ],
+  },
 
 }
