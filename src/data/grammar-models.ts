@@ -154,17 +154,16 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     date: '2026-10-22',
     size: '221 MB',
     status: 'published',
-    gec_note: 'repair pending',
     benchmark: {
-      name: 'Status notice in the model card (2026-10-29)',
+      name: 'Held-out corruption gold (re-measured 2026-12-15)',
       metric: 'F0.5 (zh-Hans / zh-Hant)',
-      score: '0.003 / 0.022',
+      score: '0.776 / 0.869',
       comparison:
-        'Measured honestly after publication: a corpus-build bug cross-paired the training data, and a repair trained on verified data is in flight.',
+        'Real learner errors stay weak for this corruption-trained line: 0.039 on the NLPCC-style held-out slice, 0.132 on the CSCD-style slice.',
       protocol:
-        'Measured by the project after publication, honestly: the shipped checkpoint scores F0.5 0.003 (zh-Hans) and 0.022 (zh-Hant) on held-out pairs, and 0.196 on NLPCC real errors. The training data was cross-paired by a corpus-build bug, and the earlier published gold numbers (0.996 / 1.000) were a scorer artifact. The model card states: do not rely on this checkpoint until the verified repair ships.',
+        'Both earlier posted notices (0.996 / 1.000, then 0.003 / 0.022) went through a broken evaluation path: the decoder splits input on whitespace and raw Chinese has no spaces, so each sentence reached the tagger as one token and the decode made no edits. After the pipeline fix — one-to-one word segmentation before decoding — this exact artifact measures 0.776 (P 0.836, R 0.602) and 0.869 (P 0.889, R 0.795) on the held-out corruption pairs, scored with factory/gold_score.py.',
     },
-    note: 'One shared mdeberta model over Simplified Chinese, Traditional Chinese and Korean (210.5 MiB int8 as measured by the card; union sentencepiece vocab of 93,526 pieces). Japanese is not part of these weights; it is planned for the repair line after its base rebuild and teacher pass. The card records the training corpus (248,115 GECToR-labeled rows), the artifact-parity gate (ORT-versus-torch row agreement 1.00), and the status notice above; Korean measurements for this checkpoint are pending in the card.',
+    note: 'One shared mdeberta model over Simplified Chinese, Traditional Chinese and Korean (210.5 MiB int8 as measured by the card; union sentencepiece vocab of 93,526 pieces). Japanese is not part of these weights. The model card (2026-12-15) carries the re-measured table above and the history of the superseded notices. An unpublished DeBERTa candidate trained on the verified v13 mix measures lower on the corruption held-out (0.599 / 0.483) but higher on real learner errors (0.086 NLPCC-style, 0.361 CSCD-style); it is not adopted, and what ships next is the owner decision.',
   },
   {
     repo: 'grammar-ko',
@@ -385,7 +384,8 @@ export const GRAMMAR_STATE_OF_THE_ART = {
       'On the one public benchmark this project reports, the English model sits at the level of the 2018 leaderboard entries and about twelve F0.5 points below the 2019 GECToR baselines of the same architecture family. The leaders are ensembles and combined systems built on large pretrained models, while this project constrains every model to a single ONNX file that runs on a CPU without a Python runtime; the constraint explains neither the whole gap nor any part of it by itself, and the gap to the same-architecture baselines is the project\'s own to close.',
   },
   chinese: {
-    ours: '0.196 on NLPCC (the published checkpoint is marked non-functional above)',
+    ours: '0.039 on the NLPCC-style held-out slice (this project\'s slice and span scorer, not the official NLPCC-2018 test)',
+    candidate: 'an unpublished DeBERTa repair candidate measures 0.086 on the same slice and 0.361 on the CSCD-style slice',
     leaderboard: [
       { score: '38.06', what: 'action-guided sequence generation on NLPCC-2018 (Li et al., AAAI 2022)' },
       { score: '48.74', what: 'a 4-billion-parameter Chinese corrector on NaCGEC (Tian et al., 2025)' },
