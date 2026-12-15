@@ -372,6 +372,8 @@ export const GRAMMAR_STATE_OF_THE_ART = {
   title: 'Where the models stand against the published state of the art',
   english: {
     ours: '0.5458',
+    candidate:
+      'An unpublished research-only candidate trained on the cLang-8 real-learner corpus measures 0.5791 on the same test set and scorer (P 0.6302, R 0.4374) — better than the published model, still about eight points below the 2019 GECToR baselines.',
     leaderboard: [
       { score: '72.8', what: 'a majority-voting ensemble of seven systems (Omelianchuk et al., BEA 2024) — the state of the art on this leaderboard' },
       { score: '71.12', what: 'GRECO, a system combination chosen by quality estimation (Qorib and Ng, EMNLP 2023)' },
