@@ -33,6 +33,26 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'chinese-remeasured-evaluation-pipeline-fixed',
+    date: '2026-12-15',
+    kind: 'event',
+    title: 'Chinese·Korean model re-measured: the near-zero notices were an evaluation artifact',
+    summary:
+      'A broken evaluation path fed raw Chinese text to a whitespace-splitting tagger; on the fixed pipeline the published checkpoint measures F0.5 0.776 and 0.869 on the held-out corruption pairs, and real learner errors remain the line\'s gap.',
+    senses: [
+      'The evaluation pipeline decoded every Chinese sentence as a single token: the decoder splits input on whitespace and raw Chinese text carries no spaces, so the tagger could not edit anything. This path produced both earlier posted notices on the Chinese·Korean card — the 0.996 / 1.000 table of 2026-10-21 (scorer artifact) and the 0.003 / 0.022 non-functional notice of 2026-10-29, whose near-zero recall is what a decode with no edits produces.',
+      'The pipeline is fixed: Chinese slices are word-segmented one-to-one with the corpus build\'s own dictionary before decoding (the dictionary is jieba\'s word-frequency list with the part-of-speech column dropped, verified bit-exact and pinned in the source registry), and the segmenter keeps a strict one-line-per-sentence mapping so decode and gold stay aligned.',
+      'Re-measured on the fixed pipeline (2026-12-15), the published checkpoint scores F0.5 0.776 (zh-Hans) and 0.869 (zh-Hant) on the held-out corruption pairs it was trained for, with the model card carrying the full table and the history of the superseded notices. Real learner errors remain the line\'s weak point: 0.039 on the NLPCC-style held-out slice and 0.132 on the CSCD-style slice.',
+      'An unpublished DeBERTa repair candidate trained on the verified v13 mix measures 0.599 / 0.483 on the corruption held-out and 0.086 / 0.361 on the real-error slices — better where the line is weak, worse where it is strong. It is recorded in the source registry but not adopted; what ships next is the owner decision.',
+      'The same evaluation-path bug did not touch the other published benchmarks: Korean text is natively space-delimited, and the English number is scored on whitespace-tokenized CoNLL-2014 through the official M2 scorer.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+      { label: 'The corrected model card', href: 'https://huggingface.co/kotoshu/grammar-cjk' },
+    ],
+  },
+
+  {
     slug: 'urdu-weights-license-controlled-model-bom-published',
     date: '2026-12-13',
     kind: 'event',
