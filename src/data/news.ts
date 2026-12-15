@@ -33,6 +33,24 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'english-real-learner-candidate-beats-published-model',
+    date: '2026-12-15',
+    kind: 'event',
+    title: 'A real-learner-trained English candidate measures 0.5791 on CoNLL-2014, above the published model',
+    summary:
+      'Training on the cLang-8 real-learner corpus lifts the project\'s English F0.5 from 0.5458 to 0.5791 on the official M² scorer; the candidate is research-only and not adopted.',
+    senses: [
+      'The training corpus is cLang-8: the official pairing of the homed Lang-8 raw corpus with the gT5 target sentences produced 2,372,119 pairs — the row count the upstream README documents — and the gem\'s labeling recipe, with the CoNLL-14 leak filter, kept 2,354,934 GECToR-labeled rows. A DeBERTa-v3 model was trained on them on HF Jobs (a10g-large, 22 hours 53 minutes).',
+      'Measured on the official CoNLL-2014 test set with the official M² scorer, under the same protocol as the published English model — four decode rounds, 0.5 confidence floor — the candidate scores F0.5 0.5791 (precision 0.6302, recall 0.4374) against 0.5458 (precision 0.5985, recall 0.4036) for the published model. The gap to the 2019 GECToR baselines of the same architecture narrows from about twelve to about eight points.',
+      'The candidate inherits the Lang-8 research-only terms, so it stays private: the corpus and the checkpoint are homed and recorded in the source registry, the evaluation decodes the private checkpoint directly, and no weights are published. Any publication is the owner\'s decision.',
+      'Every step is recorded: the corpus build (HF job 6b1f6f8e…), the training run (en-train-20261215-01), and the evaluation decode and score record in the kotoshu-code dataset.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
     slug: 'chinese-remeasured-evaluation-pipeline-fixed',
     date: '2026-12-15',
     kind: 'event',

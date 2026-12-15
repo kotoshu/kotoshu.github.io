@@ -133,13 +133,14 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
               </li>
             ))}
           </ul>
+          <p class="mt-4 text-[13px] leading-6 text-[var(--color-text-2)]">{GRAMMAR_STATE_OF_THE_ART.english.candidate}</p>
           <p class="mt-4 text-[13px] leading-6 text-[var(--color-text-2)]">{GRAMMAR_STATE_OF_THE_ART.english.reading}</p>
           <p class="mt-3 text-xs text-[var(--color-text-3)]">
             Source: <a href={GRAMMAR_STATE_OF_THE_ART.english.source} class="hover:text-[var(--color-accent)] underline" rel="noopener">{GRAMMAR_STATE_OF_THE_ART.english.sourceLabel}</a>.
           </p>
         </div>
         <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
-          <p class="font-mono text-xs uppercase tracking-wider text-[var(--color-gold)]">Chinese · NLPCC-2018 · F0.5</p>
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--color-gold)]">Chinese · real-error held-out slices · F0.5</p>
           <p class="mt-3 text-sm leading-7 text-[var(--color-text-2)]">
             This project's published Chinese·Korean checkpoint measures <span class="font-semibold text-[var(--color-text)]">{GRAMMAR_STATE_OF_THE_ART.chinese.ours}</span>.
           </p>
@@ -154,7 +155,7 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
             Sources: <a href={GRAMMAR_STATE_OF_THE_ART.chinese.source} class="hover:text-[var(--color-accent)] underline" rel="noopener">{GRAMMAR_STATE_OF_THE_ART.chinese.sourceLabel}</a>.
           </p>
           <p class="mt-4 text-[13px] leading-6 text-[var(--color-text-2)]">
-            The published checkpoint's earlier near-zero notices were an evaluation artifact — the pipeline fed unsegmented Chinese to a whitespace-splitting tagger, so the decode made no edits. Re-measured on the fixed pipeline it scores 0.776 / 0.869 on the project's held-out corruption pairs; real learner errors remain the line's gap. An unpublished repair candidate measures 0.599 / 0.483 on those corruption pairs but 0.086 and 0.361 on the two real-error slices — better where the line is weak — and is not adopted.
+            The earlier near-zero notices were an evaluation artifact: the pipeline fed unsegmented Chinese to a whitespace-splitting tagger, so the decode made no edits. Re-measured on the fixed pipeline the published checkpoint scores 0.776 / 0.869 on the project's held-out corruption pairs. On the real-error slices, {GRAMMAR_STATE_OF_THE_ART.chinese.candidate}, while measuring 0.599 / 0.483 on the corruption pairs; it is not adopted.
           </p>
         </div>
       </div>
