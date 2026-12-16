@@ -148,22 +148,22 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
   },
   {
     repo: 'grammar-cjk',
-    lang: 'Chinese · Korean',
-    native: '中文 · 한국어',
+    lang: 'Chinese · Japanese · Korean',
+    native: '中文 · 日本語 · 한국어',
     capabilities: { gec: true, spell: false, rules: false },
-    date: '2026-10-22',
-    size: '221 MB',
+    date: '2026-11-17',
+    size: '487 MB',
     status: 'published',
     benchmark: {
-      name: 'Held-out corruption gold (re-measured 2026-12-15)',
+      name: 'Held-out + real-error benchmarks (re-verified 2026-12-16)',
       metric: 'F0.5 (zh-Hans / zh-Hant)',
-      score: '0.776 / 0.869',
+      score: '0.661 / 0.788',
       comparison:
-        'Real learner errors stay weak for this corruption-trained line: 0.039 on the NLPCC-style held-out slice, 0.132 on the CSCD-style slice.',
+        'Real-error slices: NLPCC-zh 0.111, CSCD-zh 0.349; Korean held-out 0.129; Japanese held-out (JWTD) 0.319.',
       protocol:
-        'Both earlier posted notices (0.996 / 1.000, then 0.003 / 0.022) went through a broken evaluation path: the decoder splits input on whitespace and raw Chinese has no spaces, so each sentence reached the tagger as one token and the decode made no edits. After the pipeline fix — one-to-one word segmentation before decoding — this exact artifact measures 0.776 (P 0.836, R 0.602) and 0.869 (P 0.889, R 0.795) on the held-out corruption pairs, scored with factory/gold_score.py.',
+        'Decoded from this exact artifact, 4 rounds, MIN_CONFIDENCE 0.5 — stable at 0.3 and 0.5. Chinese slices word-segmented with the corpus build\'s own dictionary, Japanese via suika, Korean whitespace; scorer factory/gold_score.py (corruption-gold span F0.5); 254 + 253 held-out single-error sentences, precision 0.66 / 0.77.',
     },
-    note: 'One shared mdeberta model over Simplified Chinese, Traditional Chinese and Korean (210.5 MiB int8 as measured by the card; union sentencepiece vocab of 93,526 pieces). Japanese is not part of these weights. The model card (2026-12-15) carries the re-measured table above and the history of the superseded notices. An unpublished DeBERTa candidate trained on the verified v13 mix measures lower on the corruption held-out (0.599 / 0.483) but higher on real learner errors (0.086 NLPCC-style, 0.361 CSCD-style); it is not adopted, and what ships next is the owner decision.',
+    note: 'One shared mdeberta model over Simplified Chinese, Traditional Chinese, Korean and Japanese (int8 ONNX, 93,560-piece union sentencepiece vocab). v11 supersedes the v0.2.0 weights previously in the repo, which through the fixed evaluation pipeline make no edits on the zh held-out slices (F0.5 0.0); the 2026-10-22 0.996 / 1.000 table was a scorer artifact, and the 2026-10-29 notice was right about those weights.',
   },
   {
     repo: 'grammar-ko',
@@ -386,8 +386,7 @@ export const GRAMMAR_STATE_OF_THE_ART = {
       'On the one public benchmark this project reports, the English model sits at the level of the 2018 leaderboard entries and about twelve F0.5 points below the 2019 GECToR baselines of the same architecture family. The leaders are ensembles and combined systems built on large pretrained models, while this project constrains every model to a single ONNX file that runs on a CPU without a Python runtime; the constraint explains neither the whole gap nor any part of it by itself, and the gap to the same-architecture baselines is the project\'s own to close.',
   },
   chinese: {
-    ours: '0.039 on the NLPCC-style held-out slice (this project\'s slice and span scorer, not the official NLPCC-2018 test)',
-    candidate: 'an unpublished DeBERTa repair candidate measures 0.086 on the same slice and 0.361 on the CSCD-style slice',
+    ours: '0.111 on the NLPCC-style held-out slice (this project\'s slice and gold scorer, not the official NLPCC-2018 test)',
     leaderboard: [
       { score: '38.06', what: 'action-guided sequence generation on NLPCC-2018 (Li et al., AAAI 2022)' },
       { score: '48.74', what: 'a 4-billion-parameter Chinese corrector on NaCGEC (Tian et al., 2025)' },
@@ -396,5 +395,5 @@ export const GRAMMAR_STATE_OF_THE_ART = {
     sourceLabel: 'the AAAI 2022 paper and arXiv:2511.17562',
   },
   unmeasured:
-    'The held-out corruption benchmarks reported for the other languages are constructed by this project and are not comparable to any public leaderboard. None of those models has been measured on the public real-learner benchmark of its language — for example the Kor-Lang8, Kor-Native and Kor-Learner sets for Korean (Yoon et al., ACL 2023) and JWTD for Japanese (Kawahara et al., 2020). Until they are, the per-language scores on this page describe performance on this project\'s own corruption packs and nothing wider.',
+    'The held-out corruption benchmarks reported for the other languages are constructed by this project and are not comparable to any public leaderboard. Apart from the Chinese·Japanese·Korean line, whose Japanese slice is built from JWTD (Kawahara et al., 2020), none of those models has been measured on the public real-learner benchmark of its language — for example the Kor-Lang8, Kor-Native and Kor-Learner sets for Korean (Yoon et al., ACL 2023). Until they are, the per-language scores on this page describe performance on this project\'s own benchmarks and nothing wider.',
 } as const

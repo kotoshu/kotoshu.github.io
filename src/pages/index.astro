@@ -27,10 +27,8 @@ const FEATURED_GRAMMAR = [
   return { ...f, score: m?.benchmark?.score ?? '—' }
 })
 // The headline counts the languages with a working, publicly distributed
-// model: the Chinese·Korean checkpoint is measured non-functional on Chinese
-// (repair pending, stated on /grammars) and the Urdu weights are license-
-// controlled as of 2026-12-11.
-const HEADLINE_EXCLUDED = new Set(['grammar-cjk', 'grammar-ur'])
+// model: the Urdu weights are license-controlled as of 2026-12-11.
+const HEADLINE_EXCLUDED = new Set(['grammar-ur'])
 const GRAMMAR_COUNT = GRAMMAR_MODELS.filter((m) => !HEADLINE_EXCLUDED.has(m.repo)).length
 
 const featured = PROJECTS.filter((p) => p.featured)

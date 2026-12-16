@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'grammar-cjk-v11-weights-shipped',
+    date: '2026-12-16',
+    kind: 'event',
+    title: 'grammar-cjk ships the v11 weights: 0.661 / 0.788 on held-out Chinese, 0.319 on Japanese',
+    summary:
+      'The kotoshu/grammar-cjk model repo now carries v11 — Chinese, Japanese and Korean in one ONNX file — with its measured results re-verified and recorded.',
+    senses: [
+      'The public model repo kotoshu/grammar-cjk now carries v11: one mdeberta model over Simplified Chinese, Traditional Chinese, Korean and Japanese (int8 ONNX, 487 MB, 93,560-piece union sentencepiece vocabulary). It replaces the v0.2.0 weights that had remained in the repo since 2026-10-22 and which re-measured at zero edits.',
+      'Re-verified 2026-12-16 by re-scoring the stored decodes with factory/gold_score.py: F0.5 0.661 on zh-Hans (precision 0.658, recall 0.673) and 0.788 on zh-Hant (0.771 / 0.866); real-error slices 0.111 (NLPCC-style) and 0.349 (CSCD-style); Korean held-out 0.129; Japanese JWTD 0.319. The numbers are stable at MIN_CONFIDENCE 0.3 and 0.5; the decode is 4 rounds, Chinese word-segmented with the corpus build\'s dictionary, Japanese via suika.',
+      'The v11 candidate won the campaign\'s face-off (2026-11-17) and stood after the v12 and v13 challengers lost; it trained on the CJK v11 mix (1,454,363 GECToR-labeled rows). The artifact parity gate passed (ORT-versus-torch row agreement 1.0).',
+      'Recorded in the source registry: the grammar-cjk lineage resolves to the v11 corpus and mdeberta-base, the historical run cjk-historical-20261117-01 pins the repo state, and the model card carries the measured table and the corrected history.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+      { label: 'The model card', href: 'https://huggingface.co/kotoshu/grammar-cjk' },
+    ],
+  },
+
+  {
     slug: 'english-real-learner-candidate-beats-published-model',
     date: '2026-12-15',
     kind: 'event',
@@ -54,14 +73,14 @@ export const NEWS: NewsEntry[] = [
     slug: 'chinese-remeasured-evaluation-pipeline-fixed',
     date: '2026-12-15',
     kind: 'event',
-    title: 'Chinese·Korean model re-measured: the near-zero notices were an evaluation artifact',
+    title: 'Chinese evaluation pipeline fixed; the shipped v0.2.0 weights re-measured at zero',
     summary:
-      'A broken evaluation path fed raw Chinese text to a whitespace-splitting tagger; on the fixed pipeline the published checkpoint measures F0.5 0.776 and 0.869 on the held-out corruption pairs, and real learner errors remain the line\'s gap.',
+      'A broken evaluation path fed raw Chinese text to a whitespace-splitting tagger; after the fix the model repo\'s v0.2.0 weights make no edits, and the v11 candidate is now shipped.',
     senses: [
       'The evaluation pipeline decoded every Chinese sentence as a single token: the decoder splits input on whitespace and raw Chinese text carries no spaces, so the tagger could not edit anything. This path produced both earlier posted notices on the Chinese·Korean card — the 0.996 / 1.000 table of 2026-10-21 (scorer artifact) and the 0.003 / 0.022 non-functional notice of 2026-10-29, whose near-zero recall is what a decode with no edits produces.',
       'The pipeline is fixed: Chinese slices are word-segmented one-to-one with the corpus build\'s own dictionary before decoding (the dictionary is jieba\'s word-frequency list with the part-of-speech column dropped, verified bit-exact and pinned in the source registry), and the segmenter keeps a strict one-line-per-sentence mapping so decode and gold stay aligned.',
-      'Re-measured on the fixed pipeline (2026-12-15), the published checkpoint scores F0.5 0.776 (zh-Hans) and 0.869 (zh-Hant) on the held-out corruption pairs it was trained for, with the model card carrying the full table and the history of the superseded notices. Real learner errors remain the line\'s weak point: 0.039 on the NLPCC-style held-out slice and 0.132 on the CSCD-style slice.',
-      'An unpublished DeBERTa repair candidate trained on the verified v13 mix measures 0.599 / 0.483 on the corruption held-out and 0.086 / 0.361 on the real-error slices — better where the line is weak, worse where it is strong. It is recorded in the source registry but not adopted; what ships next is the owner decision.',
+      'Re-measured on the fixed pipeline (2026-12-15 and 2026-12-16), the v0.2.0 weights that the model repo carried make no edits: F0.5 0.0 on the zh-Hans, zh-Hant, CSCD and Korean held-out slices and 0.005 on the NLPCC-style slice. The 2026-10-29 notice was right about those weights; the 2026-10-22 0.996 / 1.000 table was a scorer artifact.',
+      'A correction: the model repo had kept its 2026-10-22 weights although the site and the campaign record treated a newer v11 candidate as shipped. An earlier re-measurement reported here (0.776 / 0.869) described the intermediate cjk package in the artifacts dataset, not the shipped weights. The v11 weights are now shipped in the repo and the record is corrected (see the 2026-12-16 entry).',
       'The same evaluation-path bug did not touch the other published benchmarks: Korean text is natively space-delimited, and the English number is scored on whitespace-tokenized CoNLL-2014 through the official M2 scorer.',
     ],
     links: [
