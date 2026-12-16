@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'grammar-en-v040-deberta-real-published',
+    date: '2026-12-17',
+    kind: 'event',
+    title: 'grammar-en ships the real-learner rung: CoNLL-14 F0.5 0.5808, +3.5 points',
+    summary:
+      'The kotoshu/grammar-en model repo now carries v0.4.0-deberta-real, trained on the cLang-8 corpus — the published English model moves from 0.5458 to 0.5808 on the official CoNLL-14 M² scorer.',
+    senses: [
+      'The public model repo kotoshu/grammar-en now carries v0.4.0-deberta-real: the deberta-v3-base rung trained on the 2,354,934-row cLang-8 real-learner corpus (the official pairing of the Lang-8 raw corpus with the gT5 targets; 2,372,119 pairs, the count the upstream README documents). The v0.3.0-deberta weights remain in the repo history.',
+      'Measured on the official CoNLL-14 test set with the official M² scorer — the full 1,312 sentences, four decode rounds from this exact shipped artifact: gate F0.5 0.5808 (precision 0.6188, recall 0.4663), +3.5 points over v0.3.0-deberta (0.5458) and 3.5× LanguageTool. The MIN_CONFIDENCE sweep rises 0.5808 → 0.5846 → 0.5855 → 0.5866 at 0.0/0.3/0.5/0.7; serving.json now ships 0.7 (0.5866 calibrated).',
+      'The corpus inherits the Lang-8 research-only terms; the owner decided to publish the model as a research model under the same CC-BY-NC-SA-4.0 line as the other grammar weights.',
+      'Registered in the source registry: grammar-en lineage → corpus-en-real-clang8 + deberta-v3-base; run en-historical-20261216-01; ckpt-en-deberta-real is the line\'s current-best state and the previous MEGA-slice state is T4.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+      { label: 'The model card', href: 'https://huggingface.co/kotoshu/grammar-en' },
+    ],
+  },
+
+  {
     slug: 'grammar-cjk-v11-weights-shipped',
     date: '2026-12-16',
     kind: 'event',
@@ -60,8 +79,8 @@ export const NEWS: NewsEntry[] = [
       'Training on the cLang-8 real-learner corpus lifts the project\'s English F0.5 from 0.5458 to 0.5791 on the official M² scorer; the candidate is research-only and not adopted.',
     senses: [
       'The training corpus is cLang-8: the official pairing of the homed Lang-8 raw corpus with the gT5 target sentences produced 2,372,119 pairs — the row count the upstream README documents — and the gem\'s labeling recipe, with the CoNLL-14 leak filter, kept 2,354,934 GECToR-labeled rows. A DeBERTa-v3 model was trained on them on HF Jobs (a10g-large, 22 hours 53 minutes).',
-      'Measured on the official CoNLL-2014 test set with the official M² scorer, under the same protocol as the published English model — four decode rounds, 0.5 confidence floor — the candidate scores F0.5 0.5791 (precision 0.6302, recall 0.4374) against 0.5458 (precision 0.5985, recall 0.4036) for the published model. The gap to the 2019 GECToR baselines of the same architecture narrows from about twelve to about eight points.',
-      'The candidate inherits the Lang-8 research-only terms, so it stays private: the corpus and the checkpoint are homed and recorded in the source registry, the evaluation decodes the private checkpoint directly, and no weights are published. Any publication is the owner\'s decision.',
+      'Measured on the official CoNLL-2014 test set with the official M² scorer, four decode rounds: the candidate (torch decode of the private checkpoint) scores F0.5 0.5791 (precision 0.6302, recall 0.4374) at a 0.5 confidence floor, against 0.5585 for the published v0.3.0-deberta at the same floor (its gate at 0.0 is 0.5458). The gap to the 2019 GECToR baselines of the same architecture narrows from about twelve to about eight points.',
+      'The candidate inherits the Lang-8 research-only terms: at this point the corpus and the checkpoint stayed private in the source registry and the evaluation decoded the private checkpoint directly. The owner has since decided to publish the rung (see the 2026-12-17 entry).',
       'Every step is recorded: the corpus build (HF job 6b1f6f8e…), the training run (en-train-20261215-01), and the evaluation decode and score record in the kotoshu-code dataset.',
     ],
     links: [
