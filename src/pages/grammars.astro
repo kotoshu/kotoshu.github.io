@@ -142,7 +142,7 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
         <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
           <p class="font-mono text-xs uppercase tracking-wider text-[var(--color-gold)]">Chinese · real-error held-out slices · F0.5</p>
           <p class="mt-3 text-sm leading-7 text-[var(--color-text-2)]">
-            This project's published Chinese·Korean checkpoint measures <span class="font-semibold text-[var(--color-text)]">{GRAMMAR_STATE_OF_THE_ART.chinese.ours}</span>.
+            This project's published Chinese·Japanese·Korean checkpoint measures <span class="font-semibold text-[var(--color-text)]">{GRAMMAR_STATE_OF_THE_ART.chinese.ours}</span>.
           </p>
           <ul class="mt-4 space-y-2 text-[13px] leading-6 text-[var(--color-text-2)]">
             {GRAMMAR_STATE_OF_THE_ART.chinese.leaderboard.map((row) => (
@@ -155,7 +155,7 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
             Sources: <a href={GRAMMAR_STATE_OF_THE_ART.chinese.source} class="hover:text-[var(--color-accent)] underline" rel="noopener">{GRAMMAR_STATE_OF_THE_ART.chinese.sourceLabel}</a>.
           </p>
           <p class="mt-4 text-[13px] leading-6 text-[var(--color-text-2)]">
-            The earlier near-zero notices were an evaluation artifact: the pipeline fed unsegmented Chinese to a whitespace-splitting tagger, so the decode made no edits. Re-measured on the fixed pipeline the published checkpoint scores 0.776 / 0.869 on the project's held-out corruption pairs. On the real-error slices, {GRAMMAR_STATE_OF_THE_ART.chinese.candidate}, while measuring 0.599 / 0.483 on the corruption pairs; it is not adopted.
+            The v0.2.0 weights previously shipped in this repo make no edits through the fixed evaluation pipeline (F0.5 0.0 on the zh held-out slices). The weights now shipped are v11, re-verified 2026-12-16: 0.661 / 0.788 on the zh held-out pairs, real-error slices at 0.111 (NLPCC-style) and 0.349 (CSCD-style). Japanese and Korean are measured on the same artifact (0.319 JWTD, 0.129 Korean held-out).
           </p>
         </div>
       </div>
