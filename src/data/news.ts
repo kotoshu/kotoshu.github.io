@@ -33,6 +33,24 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'kor-lang8-first-korean-public-benchmark',
+    date: '2026-12-17',
+    kind: 'event',
+    title: 'Kor-Lang8 measured: the Chinese·Japanese·Korean model scores F0.5 0.352 on the public Korean benchmark',
+    summary:
+      'The project built Kor-Lang8 from the homed Lang-8 corpus with the official recipe and measured the line on it — the first public real-learner benchmark number for Korean.',
+    senses: [
+      'Kor-Lang8 was built 2026-12-17 from the homed Lang-8 raw corpus with the official Standard_Korean_GEC recipe (Lang8-NAIST-extractor -l2 Korean, then the official filter): 13,079 pairs, with every filter stage reproducing the upstream README counts (406,271 → 323,531 → 203,604 → 122,641 → 13,080 → Done).',
+      'Measured on the full set: the published Chinese·Japanese·Korean model (v11) decodes the 13,079 sources in 4 rounds at MIN_CONFIDENCE 0.5 and scores F0.5 0.352 (precision 0.68, recall 0.12) over 60,270 gold edits with factory/gold_score.py.',
+      'This is the first public real-learner benchmark number for Korean (the earlier Korean figures were the project\'s own slices), and it is far below the line\'s corruption held-out scores (0.661 / 0.788) — real learner errors remain the gap. Kor-Native and Kor-Learner are not measured.',
+      'Homed in the private kotoshu/kor-lang8 (research-only) and recorded in the source registry (asset kor-lang8).',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
     slug: 'grammar-en-v040-deberta-real-published',
     date: '2026-12-17',
     kind: 'event',
