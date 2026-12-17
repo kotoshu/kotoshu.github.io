@@ -159,7 +159,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5 (zh-Hans / zh-Hant)',
       score: '0.661 / 0.788',
       comparison:
-        'Real-error slices: NLPCC-zh 0.111, CSCD-zh 0.349; Korean held-out 0.129; Japanese held-out (JWTD) 0.319.',
+        'Real-error slices: NLPCC-zh 0.111, CSCD-zh 0.349; Korean held-out 0.129 (Kor-Lang8 0.352); Japanese held-out (JWTD) 0.319.',
       protocol:
         'Decoded from this exact artifact, 4 rounds, MIN_CONFIDENCE 0.5 — stable at 0.3 and 0.5. Chinese slices word-segmented with the corpus build\'s own dictionary, Japanese via suika, Korean whitespace; scorer factory/gold_score.py (corruption-gold span F0.5); 254 + 253 held-out single-error sentences, precision 0.66 / 0.77.',
     },
@@ -393,5 +393,5 @@ export const GRAMMAR_STATE_OF_THE_ART = {
     sourceLabel: 'the AAAI 2022 paper and arXiv:2511.17562',
   },
   unmeasured:
-    'The held-out corruption benchmarks reported for the other languages are constructed by this project and are not comparable to any public leaderboard. Apart from the Chinese·Japanese·Korean line, whose Japanese slice is built from JWTD (Kawahara et al., 2020), none of those models has been measured on the public real-learner benchmark of its language — for example the Kor-Lang8, Kor-Native and Kor-Learner sets for Korean (Yoon et al., ACL 2023). Until they are, the per-language scores on this page describe performance on this project\'s own benchmarks and nothing wider.',
+    'The held-out corruption benchmarks reported for the other languages are constructed by this project and are not comparable to any public leaderboard. Public real-learner benchmarks have been measured for the Chinese·Japanese·Korean line only: its Japanese slice (from JWTD, Kawahara et al., 2020) scores 0.319, and on the full Kor-Lang8 set (Yoon et al., ACL 2023; 13,079 pairs) it scores F0.5 0.352 (precision 0.68, recall 0.12) — Kor-Native and Kor-Learner are not measured. No other model has been measured on the public real-learner benchmark of its language. Until they are, the per-language scores on this page describe performance on this project\'s own benchmarks and nothing wider.',
 } as const
