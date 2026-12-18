@@ -117,7 +117,7 @@ const featured = PROJECTS.filter((p) => p.featured)
         sense={2}
         eyebrow="Grammar models"
         title={'Grammar correction for ' + GRAMMAR_COUNT + ' languages, measured on held-out benchmarks'}
-        lead="Each language ships one fp16 ONNX artifact, decoded from the shipped file and scored on the fixed held-out benchmark that its earlier weights measured on. The scorecard records both numbers, so every comparison names its data."
+        lead="Each language ships one single-file ONNX artifact, decoded from the shipped file and scored on the fixed held-out benchmark that its earlier weights measured on. The scorecard records both numbers, so every comparison names its data."
       />
       <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURED_GRAMMAR.map((g) => (
@@ -240,7 +240,7 @@ const featured = PROJECTS.filter((p) => p.featured)
         </div>
         <p class="dict-also">
           <span class="pos">see also</span>
-          {/* no is nb's registry alias — nb is full feature above, so only ar and zh remain frequency-only */}
+          {/* no is nb's registry alias — nb is full feature above, so only Japanese and the four Chinese variants remain frequency-only */}
           {FREQUENCY_LANGUAGES.filter((l) => !FULL_LANGUAGES.some((f) => f.code === l.code) && l.code !== 'no').map((l) => l.code).join(', ')} — frequency tiers only
         </p>
       </div>
@@ -279,7 +279,7 @@ const featured = PROJECTS.filter((p) => p.featured)
           {
             jp: '純粋',
             title: 'Pure Ruby',
-            body: 'No shelling out to hunspell or aspell. The only native dependency is the optional onnxruntime — everything else is Ruby that ships in the gem.',
+            body: 'The engine shells out to neither hunspell nor aspell. Its only native dependency is the optional onnxruntime; everything else is Ruby that ships in the gem.',
           },
           {
             jp: '段階',
@@ -288,7 +288,7 @@ const featured = PROJECTS.filter((p) => p.featured)
           },
           {
             jp: '意味',
-            title: 'Semantic when you want it',
+            title: 'Semantic reranking on demand',
             body: 'FastText embeddings via ONNX rerank candidates by context and rescue out-of-vocabulary words. Install onnxruntime to enable; everything works without it.',
           },
           {

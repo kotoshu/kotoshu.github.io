@@ -3,6 +3,7 @@ import BaseLayout from '~/layouts/BaseLayout.astro'
 import VerticalAccent from '~/components/VerticalAccent.astro'
 import SectionHeading from '~/components/SectionHeading.astro'
 import InstallTabs from '~/components/home/InstallTabs.vue'
+import { LANGUAGE_STATS } from '~/data/languages'
 
 interface Channel {
   /** mono headword — the short channel name */
@@ -20,7 +21,7 @@ const channels: Channel[] = [
     code: 'ruby',
     jp: '宝石',
     name: 'Ruby — library & CLI',
-    note: 'The reference gem (1.0.6): two-stage resources, model tiers, 35 full-feature languages, optional native extension.',
+    note: `The reference gem (1.0.12): two-stage resources, model tiers, ${LANGUAGE_STATS.fullFeature} full-feature languages, optional native extension.`,
     command: 'gem install kotoshu',
     docs: { label: 'Ruby API', href: '/docs/api' },
   },
@@ -44,7 +45,7 @@ const channels: Channel[] = [
     code: 'rust',
     jp: '錆',
     name: 'Rust — the engine itself',
-    note: 'The kotoshu crate 0.1.0: dictionaries, ranked suggestions, the C ABI batch format.',
+    note: 'The kotoshu crate 0.4.1: dictionaries, ranked suggestions, the C ABI batch format.',
     command: 'cargo add kotoshu',
     docs: { label: 'Rust engine', href: '/docs/clients/rust' },
   },
@@ -60,7 +61,7 @@ const channels: Channel[] = [
     code: 'http',
     jp: '服務',
     name: 'HTTP — the server',
-    note: 'Seven JSON endpoints (1.0.1): checking with the optional model flag, suggestions, and 176-language detection — the contract every SDK speaks.',
+    note: 'Seven JSON endpoints (1.2.1): checking with the optional model flag, suggestions, and 176-language detection — the contract every SDK speaks.',
     command: 'gem install kotoshu-server',
     docs: { label: 'HTTP API', href: '/docs/clients/http' },
   },
@@ -68,7 +69,7 @@ const channels: Channel[] = [
     code: 'lsp',
     jp: '編集',
     name: 'Editor — via LSP',
-    note: 'kotoshu-lsp 0.1.1: diagnostics, quick-fixes, hover suggestions in any LSP editor, with the personal dictionary read live.',
+    note: 'kotoshu-lsp 0.1.3: diagnostics, quick-fixes, hover suggestions in any LSP editor, with the personal dictionary read live.',
     command: 'gem install kotoshu-lsp',
     docs: { label: 'Editor integration', href: '/docs/clients/lsp' },
   },
@@ -191,8 +192,7 @@ kotoshu check README.md --interactive</code></pre>
           <a href="/docs/caching" class="text-[var(--color-accent)] hover:underline">Caching &amp; resources</a>;
           measured check and sweep latencies are on
           <a href="/docs/performance" class="text-[var(--color-accent)] hover:underline">Performance</a>.
-          Thirty-five languages have the full feature set — dictionary, semantic model,
-        <p class="text-[14px] leading-6 text-[var(--color-text-3)] mt-2">Every other staged language works too on the basic tier — setup any of the 95 and check immediately; full-feature languages add keyboards and verified specimens.</p>
+          {LANGUAGE_STATS.fullFeature} languages have the full feature set — dictionary, semantic model,
           keyboard layouts — and semantic models exist for 55: the counts live on
           <a href="/languages" class="text-[var(--color-accent)] hover:underline">the language matrix</a>.
           Rails validators, RSpec matchers, Rake, and Jekyll integrate with no new
@@ -201,6 +201,7 @@ kotoshu check README.md --interactive</code></pre>
           <code class="font-mono text-xs">windows-latest</code> — see
           <a href="/docs/windows" class="text-[var(--color-accent)] hover:underline">Kotoshu on Windows</a>.
         </p>
+        <p class="mt-2 text-[14px] leading-6 text-[var(--color-text-3)]">Every other staged language works too on the basic tier — setup any of the {LANGUAGE_STATS.dictionariesStaged} and check immediately; full-feature languages add keyboards and verified specimens.</p>
       </div>
 
       <div class="animate-in">

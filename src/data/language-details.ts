@@ -24,7 +24,7 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'Keyboard-proximity suggestions use the German QWERTZ layout, including the umlaut and eszett keys.',
       'The fastText ONNX model fasttext.de.onnx is available for semantic reranking of suggestions.',
       'de-AT and de-CH dictionaries are staged for Austrian and Swiss orthography.',
-      'No Kelly frequency list is published for German yet; frequency data is an optional resource, so checking works without it.',
+      'Frequency tiers rank suggestions by usage; the German list is built from wordfreq-derived counts.',
     ],
   },
   en: {
@@ -85,7 +85,7 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'Keyboard-proximity suggestions use the QWERTY layout.',
       'The fastText ONNX model fasttext.es.onnx is available for semantic reranking of suggestions.',
       'Twenty-one regional dictionaries cover Latin America plus es-PH and es-US.',
-      'No Kelly frequency list is published for Spanish yet; frequency data is an optional resource, so checking works without it.',
+      'Frequency tiers rank suggestions by usage; the Spanish list is built from wordfreq-derived counts.',
     ],
   },
   fr: {
@@ -104,7 +104,7 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'Keyboard-proximity suggestions use the French AZERTY layout.',
       'The fastText ONNX model fasttext.fr.onnx is available for semantic reranking of suggestions.',
       'French ships a single base dictionary; no regional variants are staged yet.',
-      'No Kelly frequency list is published for French yet; frequency data is an optional resource, so checking works without it.',
+      'Frequency tiers rank suggestions by usage; the French list is built from wordfreq-derived counts.',
     ],
   },
   pt: {
@@ -124,7 +124,7 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'Keyboard-proximity suggestions use the QWERTY layout, covering pt, pt-BR, and pt-PT.',
       'The fastText ONNX model fasttext.pt.onnx is available for semantic reranking of suggestions.',
       'pt-BR and pt-PT dictionaries cover Brazilian and European Portuguese.',
-      'No Kelly frequency list is published for Portuguese yet; frequency data is an optional resource, so checking works without it.',
+      'Frequency tiers rank suggestions by usage; the Portuguese list is built from wordfreq-derived counts.',
     ],
   },
   ru: {
@@ -304,7 +304,7 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'Keyboard-proximity suggestions use the Dutch-QWERTY grid — the US physical layout, with loanword accents as dead keys.',
       'The fastText ONNX model fasttext.nl.onnx is available for semantic reranking of suggestions.',
       'Dutch ships a single base dictionary; no regional variants are staged yet.',
-      'No Kelly frequency list is published for Dutch yet; frequency data is an optional resource, so checking works without it.',
+      'Frequency tiers rank suggestions by usage; the Dutch list is built from wordfreq-derived counts.',
     ],
   },
   pl: {
@@ -324,7 +324,7 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'Keyboard-proximity suggestions use the Polish-QWERTY grid — the programmers layout, where ą ć ę ł ń ó ś ź ż are AltGr sequences.',
       'The fastText ONNX model fasttext.pl.onnx is available for semantic reranking of suggestions.',
       'Polish ships a single base dictionary; no regional variants are staged yet.',
-      'No Kelly frequency list is published for Polish yet; frequency data is an optional resource, so checking works without it.',
+      'Frequency tiers rank suggestions by usage; the Polish list is built from wordfreq-derived counts.',
     ],
   },
   ro: {
@@ -424,7 +424,7 @@ export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
       'Keyboard-proximity suggestions use the Vietnamese-QWERTY grid, where tone and vowel marks are typed as dead keys over ASCII letters.',
       'The fastText ONNX model fasttext.vi.onnx is available for semantic reranking of suggestions.',
       'Vietnamese ships a single base dictionary; no regional variants are staged yet.',
-      'No Kelly frequency list is published for Vietnamese yet; frequency data is an optional resource, so checking works without it.',
+      'Frequency tiers rank suggestions by usage; the Vietnamese list is built from wordfreq-derived counts.',
     ],
   },
 

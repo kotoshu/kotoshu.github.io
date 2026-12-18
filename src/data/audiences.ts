@@ -1,3 +1,5 @@
+import { LANGUAGE_STATS } from './languages'
+
 export interface Audience {
   id: string
   kanji: string
@@ -105,9 +107,9 @@ export const AUDIENCES: Audience[] = [
     headline: 'The checker resolves the language of each text on demand',
     who: 'Translators, technical writers, and teams producing documentation across several languages, who need the right dictionary, frequency list, and embedding model to just appear.',
     needs: [
-      'Full-feature support in twenty languages — Greek, Italian, Norwegian Bokmål, Polish, Turkish, and Ukrainian among them',
+      `Full-feature support in ${LANGUAGE_STATS.fullFeature} languages — Greek, Italian, Norwegian Bokmål, Polish, Turkish, and Ukrainian among them`,
       'Automatic language detection from document content',
-      'Frequency-ranked suggestions (Kelly tiers) in Arabic, Chinese, and Norwegian',
+      'Frequency-ranked suggestions from the published Kelly tiers (Arabic, Chinese, English, Greek, Italian, Russian, and Swedish)',
       'Interactive CLI review: navigate, accept, skip',
       '98 dictionaries staged and ready as language modules land',
     ],

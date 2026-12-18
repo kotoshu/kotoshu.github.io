@@ -358,8 +358,8 @@ export const GRAMMAR_PLATFORMS = {
 } as const
 
 export const GRAMMAR_PROTOCOL = {
-  title: 'Measured, not marketed',
-  body: 'Every score on this page comes from the same frozen pipeline: decodes run against the exact artifact you download, and the scorer rejects the failure modes that inflate GEC numbers — output inflation, CJK tokenization mirages, span-size mirages. Where a comparison appears, the baseline was run on the same test set. Numbers that cannot survive this pipeline are not published.',
+  title: 'Every score is measured by the same frozen pipeline',
+  body: 'Every score on this page comes from the same frozen pipeline: decodes run against the exact published artifact, and the scorer rejects the failure modes that inflate grammar-correction numbers, including output inflation, CJK tokenization artifacts and span-size artifacts. Where a comparison appears, the baseline was run on the same test set. A number that cannot survive this pipeline is not published.',
 } as const
 
 /**

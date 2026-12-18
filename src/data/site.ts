@@ -4,7 +4,7 @@ export const SITE = {
   meaning: 'The fixing and embellishing of words',
   url: 'https://www.kotoshu.org',
   description:
-    'Kotoshu (言修) is a pure-Ruby spell checker with semantic reranking — dictionaries, frequency lists, and embedding models resolved on demand for every language you write.',
+    'Kotoshu (言修) is a pure-Ruby spell checker with semantic reranking — dictionaries, frequency lists, and embedding models resolved on demand for the language being checked.',
   githubOrg: 'https://github.com/kotoshu',
   repo: 'https://github.com/kotoshu/kotoshu',
   siteRepo: 'https://github.com/kotoshu/kotoshu.github.io',
