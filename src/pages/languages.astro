@@ -75,13 +75,13 @@ const wiredModelCount = MODEL_LANGUAGES.filter((code) =>
       <p class="eyebrow mb-8 animate-in"><span class="jp" lang="ja">頻度</span>Frequency-ranked — Kelly tiers, {LANGUAGE_STATS.frequencyLists} languages</p>
       <p class="max-w-2xl text-sm leading-7 text-[var(--color-text-2)] animate-in">
         These {LANGUAGE_STATS.frequencyLists} language codes have published
-        Kelly Project frequency lists feeding the ranking engine today.
+        frequency lists feeding the ranking engine today.
         {KELLY_LANGUAGES.length} of the lists belong to full-feature languages
-        and pair the list with a dictionary, model, and keyboard; Japanese and
-        the four Chinese variant lists rank on frequency until their language
-        module is wired; and Norwegian's list is published under the legacy no
-        key — the registry alias of the nb module — so setting up nb skips
-        frequency and ranks on dictionary and model.
+        and pair the list with a dictionary, model, and keyboard. Japanese
+        and the four Chinese variant lists are not full-feature languages.
+        Norwegian's list is published under the legacy no key — the registry
+        alias of the nb module — so setting up nb skips frequency and ranks
+        on dictionary and model.
       </p>
       <div class="mt-8 flex flex-wrap gap-3 animate-in">
         {FREQUENCY_LANGUAGES.map((l) => (
