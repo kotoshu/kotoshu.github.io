@@ -58,7 +58,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     repo: 'grammar-en',
     lang: 'English',
     native: 'English',
-    date: '2026-12-16',
+    date: '2026-12-19',
     capabilities: { gec: true, spell: true, rules: true },
     perf: { ms_per_sentence: 490, rounds: 4, peak_rss_mb: 704, platform: "arm64 workstation" },
     size: '350 MB',
@@ -66,13 +66,13 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     benchmark: {
       name: 'CoNLL-14 (official M² scorer)',
       metric: 'F0.5',
-      score: '0.5808',
+      score: '0.5835',
       comparison:
-        '3.5× LanguageTool (0.168) on the same full set. Leaderboard context: GECToR, the same sequence-tagging architecture, reports 65.3–66.5 on this benchmark (2019) and the state of the art is 72.8 (BEA 2024) — see "Where the models stand" below.',
+        '3.5× LanguageTool (0.168) on the same full set; +0.27 pt over v0.4.0-deberta-real (0.5808). Leaderboard context: GECToR, the same sequence-tagging architecture, reports 65.3–66.5 on this benchmark (2019) and the state of the art is 72.8 (BEA 2024) — see "Where the models stand" below.',
       protocol:
-        'Official M² scorer, full test set (1,312), decodes from this exact shipped artifact through the SpmBpe serving path, 4 rounds (P 0.6188, R 0.4663). Calibrated serving surface on the same artifact: 0.5866 (MIN_CONFIDENCE 0.7 shipped in serving.json; the floor sweep rises 0.5808 → 0.5866).',
+        'Official M² scorer, full test set (1,312), decodes from this exact shipped artifact through the SpmBpe serving path, 4 rounds (P 0.6235, R 0.4644). Calibrated serving surface on the same artifact: 0.5884 (MIN_CONFIDENCE 0.3 shipped in serving.json; the floor sweep runs 0.5835 → 0.5884 → 0.5854 → 0.5831 at 0.0/0.3/0.5/0.7).',
     },
-    note: 'The real-learner rung (v0.4.0-deberta-real): deberta-v3-base, 3-round schedule on the cLang-8 corpus — the official pairing of the Lang-8 raw corpus with the gT5 targets, 2,354,934 GECToR-labeled rows after quality and CoNLL-14 leak filters. +3.5pt over v0.3.0-deberta (0.5458 gate; that MEGA-slice rung remains in repo history). 350MB fp16, 110,783 pieces — the same recorded ceiling exception. The corpus inherits the Lang-8 research-only terms and the model is published as a research model under CC-BY-NC-SA-4.0.',
+    note: 'The real-mix rung (v0.5.0-deberta-real-mix): deberta-v3-base, 3-round schedule on the 2,754,934-row mix — the cLang-8 corpus (2,354,934 GECToR-labeled rows) plus the 400,000-row MEGA slice. +0.27 pt over v0.4.0-deberta-real (0.5808 gate) and the calibrated best rises 0.5866 → 0.5884 (mc0.3). The v0.4.0 weights remain in repo history. 350MB fp16, 110,783 pieces — the same recorded ceiling exception. The corpus inherits the Lang-8 research-only terms and the model is published as a research model under CC-BY-NC-SA-4.0.',
   },
   {
     repo: 'grammar-fr',
@@ -371,7 +371,7 @@ export const GRAMMAR_PROTOCOL = {
 export const GRAMMAR_STATE_OF_THE_ART = {
   title: 'Where the models stand against the published state of the art',
   english: {
-    ours: '0.5808',
+    ours: '0.5835',
     leaderboard: [
       { score: '72.8', what: 'a majority-voting ensemble of seven systems (Omelianchuk et al., BEA 2024) — the state of the art on this leaderboard' },
       { score: '71.12', what: 'GRECO, a system combination chosen by quality estimation (Qorib and Ng, EMNLP 2023)' },
@@ -381,7 +381,7 @@ export const GRAMMAR_STATE_OF_THE_ART = {
     source: 'http://nlpprogress.com/english/grammatical_error_correction.html',
     sourceLabel: 'the NLP-progress leaderboard for CoNLL-2014',
     reading:
-      'On the one public benchmark this project reports, the English model sits above the 2018 leaderboard entry and about eight F0.5 points below the 2019 GECToR baselines of the same architecture family. The leaders are ensembles and combined systems built on large pretrained models, while this project constrains every model to a single ONNX file that runs on a CPU without a Python runtime; the constraint explains neither the whole gap nor any part of it by itself, and the gap to the same-architecture baselines is the project\'s own to close.',
+      'On the one public benchmark this project reports, the English model sits above the 2018 leaderboard entry and about seven to eight F0.5 points below the 2019 GECToR baselines of the same architecture family. The leaders are ensembles and combined systems built on large pretrained models, while this project constrains every model to a single ONNX file that runs on a CPU without a Python runtime; the constraint explains neither the whole gap nor any part of it by itself, and the gap to the same-architecture baselines is the project\'s own to close.',
   },
   chinese: {
     ours: '0.111 on the NLPCC-style held-out slice (this project\'s slice and gold scorer, not the official NLPCC-2018 test)',
