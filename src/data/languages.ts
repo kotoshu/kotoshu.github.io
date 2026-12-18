@@ -44,17 +44,37 @@ export const FULL_LANGUAGES: FullLanguage[] = [
   { code: 'nn', name: 'Norwegian Nynorsk', native: 'Norsk nynorsk', keyboards: 'Norwegian-QWERTY' },
 ]
 
+/** Languages with a published Kelly frequency list — the exact roster of
+ *  frequency-list-kelly manifest (20 language lists; the ar, el and ru
+ *  transliteration tables are romanization sidecars, not language lists).
+ *  The Chinese lists are variant-pure: zh-Hans-CN, zh-Hant, zh-Hant-HK,
+ *  zh-Hant-TW. Norwegian's list is published under the legacy no key. */
 export const FREQUENCY_LANGUAGES: { code: string; name: string }[] = [
-  { code: 'zh', name: 'Chinese' },
+  { code: 'ar', name: 'Arabic' },
+  { code: 'de', name: 'German' },
   { code: 'el', name: 'Greek' },
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Spanish' },
+  { code: 'fr', name: 'French' },
   { code: 'it', name: 'Italian' },
+  { code: 'ja', name: 'Japanese' },
+  { code: 'ko', name: 'Korean' },
+  { code: 'nl', name: 'Dutch' },
   { code: 'no', name: 'Norwegian' },
+  { code: 'pl', name: 'Polish' },
+  { code: 'pt', name: 'Portuguese' },
+  { code: 'ru', name: 'Russian' },
   { code: 'sv', name: 'Swedish' },
+  { code: 'vi', name: 'Vietnamese' },
+  { code: 'zh-Hans-CN', name: 'Chinese (Simplified, China)' },
+  { code: 'zh-Hant', name: 'Chinese (Traditional)' },
+  { code: 'zh-Hant-HK', name: 'Chinese (Traditional, Hong Kong)' },
+  { code: 'zh-Hant-TW', name: 'Chinese (Traditional, Taiwan)' },
 ]
 
 export const LANGUAGE_STATS = {
   fullFeature: FULL_LANGUAGES.length,
-  frequencyOnly: FREQUENCY_LANGUAGES.length,
+  frequencyLists: FREQUENCY_LANGUAGES.length,
   dictionariesStaged: 98,
   detectionLanguages: 176,
 } as const
@@ -143,16 +163,16 @@ export const LANGUAGE_ROADMAP: { title: string; detail: string }[] = [
   },
 ]
 
-/** Languages with a published Kelly frequency list (frequency-list-kelly
- *  manifest: ar, el, en, it, no, ru, sv, zh). Among full-feature
- *  languages those are el, en, it, ru, and sv; the rest rank via
- *  dictionary and model until a list is published. */
-export const KELLY_LANGUAGES: string[] = ['ar', 'el', 'en', 'it', 'no', 'ru', 'sv', 'zh']
+/** Full-feature language codes with a published Kelly frequency list
+ *  (frequency-list-kelly manifest). The manifest's other lists are
+ *  Japanese and the four Chinese variants, which are not full-feature
+ *  language codes yet, and the legacy no key for Norwegian. */
+export const KELLY_LANGUAGES: string[] = ['ar', 'de', 'el', 'en', 'es', 'fr', 'it', 'ko', 'nl', 'pl', 'pt', 'ru', 'sv', 'vi']
 
 export const FULL_FEATURE_INCLUDES = [
   'Hunspell dictionary with affix morphology and compounding',
   'FastText ONNX embedding model for semantic reranking',
   'Keyboard-layout proximity suggestions across 19 layouts (QWERTY, QWERTZ, AZERTY, JCUKEN, Turkish-Q, Greek-Phonetic, and the Nordic and programmer Latin grids)',
-  'Kelly frequency ranking where a list is published (English, Greek, Italian, Russian, Swedish)',
+  `Kelly frequency ranking wherever a published list exists (${KELLY_LANGUAGES.length} full-feature languages)`,
   'Automatic detection from document content',
 ]

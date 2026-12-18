@@ -12,10 +12,8 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
 
   
 `gem install kotoshu-server`
-ships the fixed 0.1.1 gem — published through trusted publishing after the 0.1.0 packaging bug
-(an empty file list from a `git ls-files`
-gemspec built outside git). Installing pinned to `-v 0.1.0`
-still gets the empty gem — that version predates the 30-day window rubygems allows for yanking, so it stays listed; use 0.1.1 or later. From source works too:
+installs the current release (1.2.1). The 0.1.0 gem was empty (an empty file list from a `git ls-files`
+gemspec built outside git) and stays listed because that version predates the 30-day window rubygems allows for yanking; 0.1.1 fixed the packaging, and every later release carries the fix. From source works too:
 
   
 ```text
@@ -30,7 +28,7 @@ bundle exec exe/kotoshu-server
 
   
 The Docker image installs the gem from RubyGems unpinned, so it now pulls the
-fixed 0.1.1 — only a build pinned to 0.1.0 inherits the empty gem. Languages are set up through the `kotoshu`
+current release (1.2.1) — only a build pinned to 0.1.0 inherits the empty gem. Languages are set up through the `kotoshu`
 gem underneath — `kotoshu setup en de` before
 boot, or `KOTOSHU_SERVER_LANGUAGES="en de"` to
 pre-warm on start.

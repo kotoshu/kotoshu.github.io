@@ -16,7 +16,7 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
         jp="訂正"
         eyebrow="Grammar models"
         title="Neural grammar correction, measured on held-out benchmarks"
-        lead="One model per language family — single-file ONNX, loaded through the gem, no Python runtime. Every score below was decoded from the exact artifact you download and scored by a pipeline built to reject inflated numbers."
+        lead="Each language has one model, shipped as a single-file ONNX artifact that the gem loads without a Python runtime. Every score below was decoded from the published artifact and scored by a pipeline built to reject inflated numbers."
       />
     </div>
   </section>
@@ -72,6 +72,12 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
                 </p>
               )}
             </div>
+            {m.benchmark?.protocol && (
+              <details class="col-span-full text-[12px] leading-5 text-[var(--color-text-3)]">
+                <summary class="cursor-pointer select-none hover:text-[var(--color-text-2)]">Measurement protocol</summary>
+                <p class="mt-1 max-w-3xl">{m.benchmark.protocol}</p>
+              </details>
+            )}
           </div>
         ))}
       </div>
@@ -103,9 +109,10 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
       </div>
 
       <p class="mt-5 text-xs leading-6 text-[var(--color-text-3)]">
-        F0.5 weights precision 5× over recall — a proofreading tool must not invent errors.
-        Protocols: CoNLL-14 via the official M² scorer; fr/es via the strict span scorer on
-        held-out corruption benchmarks with artifact guards.
+        F0.5 weights precision five times over recall, because a proofreading tool must not
+        invent errors. The English score uses the official M² scorer on CoNLL-14; every other
+        score uses the strict span scorer with its artifact guards on a held-out benchmark.
+        The measurement protocol that produced each score is stated under its row.
       </p>
     </div>
   </section>
