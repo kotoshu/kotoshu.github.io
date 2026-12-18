@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'grammar-en-v050-deberta-real-mix',
+    date: '2026-12-19',
+    kind: 'event',
+    title: 'grammar-en v0.5.0-deberta-real-mix: CoNLL-14 gate 0.5835, calibrated 0.5884',
+    summary:
+      'The public kotoshu/grammar-en model now carries the real-mix rung — cLang-8 plus the 400k MEGA slice — moving the English gate from 0.5808 to 0.5835 and the calibrated serving surface from 0.5866 to 0.5884.',
+    senses: [
+      'The candidate trained on the 2,754,934-row mix — the 2,354,934 cLang-8 rows plus the 400,000-row MEGA slice — won its sweep on the official CoNLL-14 M² scorer (full 1,312 sentences, 4 decode rounds from the shipped artifact).',
+      'Gate (MIN_CONFIDENCE 0.0): F0.5 0.5835 (P 0.6235, R 0.4644) against v0.4.0-deberta-real at 0.5808 (P 0.6188, R 0.4663). The calibration sweep: 0.0 → 0.5835, 0.3 → 0.5884, 0.5 → 0.5854, 0.7 → 0.5831 — best at 0.3, where serving.json now ships.',
+      'The kotoshu/grammar-en repo carries the new weights (repo sha eb9483c6) with the card and serving.json {"min_confidence": 0.3}; the v0.4.0-deberta-real weights remain in the repo history. The corpus inherits the Lang-8 research-only terms; the release is a research model under CC-BY-NC-SA-4.0.',
+      'Registered in the source registry: grammar-en lineage adds gector-corpus-en-mega-slice, run en-historical-20261219-01, and ckpt-en-deberta-real-mix becomes the line\'s current-best state.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+      { label: 'The model card', href: 'https://huggingface.co/kotoshu/grammar-en' },
+    ],
+  },
+
+  {
     slug: 'scorecard-states-measurement-protocols',
     date: '2026-12-18',
     kind: 'docs',
