@@ -33,6 +33,60 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'scorecard-states-measurement-protocols',
+    date: '2026-12-18',
+    kind: 'docs',
+    title: 'The grammar scorecard now states the protocol behind every score',
+    summary:
+      'Every scorecard row carries a disclosure naming the measurement protocol that produced its score, and the footnote names the two scoring instruments.',
+    senses: [
+      'Each grammar scorecard row now carries a Measurement protocol disclosure that states the protocol that produced its score: the official M² scorer on CoNLL-14 for English, and the strict span scorer with its artifact guards on a held-out benchmark for the other languages.',
+      'The footnote now states the two scoring instruments — the English score uses the official M² scorer on CoNLL-14, every other score uses the strict span scorer — and that the protocol under each row is the record for that score.',
+      'The same pass corrected stale claims: the install page states the current releases (gem 1.0.12, crate 0.4.1, server 1.2.1, lsp 0.1.3) and counts (36 full-feature languages, 98 staged dictionaries); the HTTP guide states the current server release; the frequency roster and the per-language notes follow the 20-list manifest.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+      { label: 'Install', href: '/install' },
+    ],
+  },
+
+  {
+    slug: 'frequency-lists-variant-pure-chinese',
+    date: '2026-12-18',
+    kind: 'event',
+    title: 'The frequency lists are now variant-pure: four Chinese lists and 20 language lists in the manifest',
+    summary:
+      'The frequency-list-kelly repository filtered cross-script entries from the Chinese lists, retired the script-mixed zh list to legacy/, and its manifest now lists 20 languages.',
+    senses: [
+      'The Chinese frequency lists are now variant-pure: a character-level OpenCC Hans/Hant classification dropped cross-script entries from zh-Hans-CN (9 entries, 90,389 → 90,380), zh-Hant (381 entries, 55,144 → 54,763), zh-Hant-TW (655 entries, 61,239 → 60,584), and zh-Hant-HK (995 entries, 65,121 → 64,126); ranks were renumbered, the tiers rebuilt, and metadata.script_filter records the filter.',
+      'The legacy script-mixed zh.json list is no longer shipped from data/; it is kept under legacy/zh.json. data/no.json is now labeled Norwegian Bokmål (metadata.variant).',
+      'The manifest now declares 23 resources — 20 language lists (including the four Chinese variants) and the ar, el, and ru transliteration tables — and the language page lists all 20 frequency languages.',
+    ],
+    links: [
+      { label: 'Frequency lists repository', href: 'https://github.com/kotoshu/frequency-list-kelly' },
+      { label: 'Language support', href: '/languages' },
+    ],
+  },
+
+  {
+    slug: 'real-learner-data-german-russian-losses',
+    date: '2026-12-18',
+    kind: 'event',
+    title: 'Real-learner data lifted English only: the German and Russian rungs are recorded losses',
+    summary:
+      'The cLang-8 recipe was extended to German and Russian, four candidates were trained and measured, and none beat its incumbent; the verdicts and the corpora are recorded.',
+    senses: [
+      'The official cLang-8 pairing recipe was extended to German and Russian on 2026-12-16: the google-research-datasets/clang8 pairing at a pinned revision, labeled with the gem\'s filters — 112,474 GECToR-labeled German rows and 44,557 Russian rows. The CoNLL-14 leak filter is English-only.',
+      'German: the cLang-8-only candidate (112,474 rows) measured F0.5 0.287 (P .39, R .14), and the mix candidate (1,546,892 rows = the 1,434,418-row German corpus + cLang-8) measured 0.7266 (P .99, R .35) — against the published de model at 0.7633 at the same MIN_CONFIDENCE and a 0.8018 gate.',
+      'Russian: the cLang-8-only candidate (44,557 rows) measured F0.5 0.1047 (P .19, R .04), and the mix candidate (226,732 rows = the 182,175-row v11 corpus + cLang-8) measured 0.6574 (P .81, R .37) — against the published v12 model at 0.7335.',
+      'None of the four candidates was adopted: the published models stand, and the checkpoints remain research-only T4 candidates in the source registry (runs de-train-20261216-01, de-train-20261217-01, ru-train-20261216-01, ru-train-20261217-01). The same real-learner recipe lifted English from 0.5458 to 0.5808 (v0.4.0-deberta-real).',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
     slug: 'kor-lang8-first-korean-public-benchmark',
     date: '2026-12-17',
     kind: 'event',
