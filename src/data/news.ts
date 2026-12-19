@@ -33,6 +33,42 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'nacgec-chinese-real-error-benchmark',
+    date: '2026-12-19',
+    kind: 'event',
+    title: 'NaCGEC measured: the Chinese·Japanese·Korean model scores F0.5 0.0097 on the public Chinese GEC test set',
+    summary:
+      'The published cjk v11 artifact was measured on NaCGEC — the NLPCC 2023 Shared Task 1 native-speaker Chinese GEC test set — the project\'s first public Chinese real-error benchmark number.',
+    senses: [
+      'NaCGEC is the NLPCC 2023 Shared Task 1 Chinese GEC test set (native-speaker texts): 5,869 test sentences and 7,484 gold edits, the test gold released 2023-08-22 in the task repository (masr2000/NaCGEC).',
+      'Measured: the published Chinese·Japanese·Korean model (v11) decodes the 5,869 sources in 4 rounds at MIN_CONFIDENCE 0.5 after the corpus builder\'s zh segmentation, and scores F0.5 0.0097 (precision 0.021, recall 0.0031) with the project\'s gold_score char-level span scorer.',
+      'Context: the line\'s own real-error slices measure 0.111 (NLPCC-style) and 0.349 (CSCD-style), and the shared-task leaderboard tops out at 49.42 F0.5 (word-level MaxMatch). The corruption held-out scores (0.661 / 0.788) do not transfer to native-speaker real errors.',
+      'Recorded in the source registry (asset nacgec; grammar-cjk notes). A candidate trained on real-error data — the cleared CSCD-NS / LCSTS-IME-2M corpus is in the registry — is the next step.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
+    slug: 'ua-gec-ukrainian-benchmark',
+    date: '2026-12-19',
+    kind: 'event',
+    title: 'UA-GEC measured: grammar-uk scores F0.5 0.0130 on the Ukrainian GEC benchmark',
+    summary:
+      'The published Ukrainian model was measured on UA-GEC (CC-BY-4.0) with the official m2scorer — a public real-learner benchmark measurement for Ukrainian.',
+    senses: [
+      'UA-GEC (Syvokon et al., UNLP 2023; Grammarly; CC-BY-4.0) is an open Ukrainian GEC corpus. Its gec-only test split holds 166 documents and 2,696 sentences — the m2 file adds the 166 document-heading sentences.',
+      'Measured: the shipped deberta-uk artifact decodes the test sources in 4 rounds at MIN_CONFIDENCE 0.5 and scores F0.5 0.0130 (precision 0.0741, recall 0.0030) with the official m2scorer (--max_unchanged_words 2).',
+      'The corruption held-out gate (0.7401 on 1,366 single-error sentences) does not transfer to real learner errors — the same gap that the Korean and Chinese public-benchmark measurements show.',
+      'Recorded in the source registry (asset ua-gec; grammar-uk notes).',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
     slug: 'grammar-en-v050-deberta-real-mix',
     date: '2026-12-19',
     kind: 'event',

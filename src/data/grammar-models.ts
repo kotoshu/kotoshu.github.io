@@ -159,7 +159,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5 (zh-Hans / zh-Hant)',
       score: '0.661 / 0.788',
       comparison:
-        'Real-error slices: NLPCC-zh 0.111, CSCD-zh 0.349; Korean held-out 0.129 (Kor-Lang8 0.352); Japanese held-out (JWTD) 0.319.',
+        'Real-error: NaCGEC 0.0097 (P .021, R .0031; gold_score, 4 rounds, mc0.5); project slices NLPCC-zh 0.111, CSCD-zh 0.349; Korean held-out 0.129 (Kor-Lang8 0.352); Japanese held-out (JWTD) 0.319.',
       protocol:
         'Decoded from this exact artifact, 4 rounds, MIN_CONFIDENCE 0.5 — stable at 0.3 and 0.5. Chinese slices word-segmented with the corpus build\'s own dictionary, Japanese via suika, Korean whitespace; scorer factory/gold_score.py (corruption-gold span F0.5); 254 + 253 held-out single-error sentences, precision 0.66 / 0.77.',
     },
@@ -289,6 +289,8 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       name: 'Held-out corruption benchmark',
       metric: 'F0.5',
       score: '0.7401',
+      comparison:
+        'Public real-learner benchmark: UA-GEC (gec-only test, 2,696 sentences) F0.5 0.0130 (P .0741, R .0030; official m2scorer, 4 rounds, MIN_CONFIDENCE 0.5).',
       protocol:
         'Strict span scorer; the same fixed 1,366 held-out single-error sentences (Cyrillic keyboard adjacency, і/ї/ґ swaps), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9551, R 0.3895).',
     },
@@ -393,5 +395,5 @@ export const GRAMMAR_STATE_OF_THE_ART = {
     sourceLabel: 'the AAAI 2022 paper and arXiv:2511.17562',
   },
   unmeasured:
-    'The held-out corruption benchmarks reported for the other languages are constructed by this project and are not comparable to any public leaderboard. Public real-learner benchmarks have been measured for the Chinese·Japanese·Korean line only: its Japanese slice (from JWTD, Kawahara et al., 2020) scores 0.319, and on the full Kor-Lang8 set (Yoon et al., ACL 2023; 13,079 pairs) it scores F0.5 0.352 (precision 0.68, recall 0.12) while the dedicated Korean model scores 0.021 — Kor-Native and Kor-Learner are not measured. No other model has been measured on the public real-learner benchmark of its language. Until they are, the per-language scores on this page describe performance on this project\'s own benchmarks and nothing wider.',
+    'The held-out corruption benchmarks reported for the other languages are constructed by this project and are not comparable to any public leaderboard. Public real-learner benchmarks have been measured for the Chinese·Japanese·Korean line — its Japanese slice (from JWTD, Kawahara et al., 2020) scores 0.319, the full Kor-Lang8 set (Yoon et al., ACL 2023; 13,079 pairs) 0.352 (precision 0.68, recall 0.12) while the dedicated Korean model scores 0.021, and the NaCGEC test set 0.0097 — and for Ukrainian: UA-GEC 0.0130. Kor-Native and Kor-Learner are not measured. No other model has been measured on a public real-learner benchmark of its language. Until they are, the per-language scores on this page describe performance on this project\'s own benchmarks and nothing wider.',
 } as const
