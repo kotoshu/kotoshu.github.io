@@ -33,6 +33,24 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'kolla-korean-benchmark',
+    date: '2026-12-19',
+    kind: 'event',
+    title: 'KoLLA measured: the Chinese·Japanese·Korean model scores F0.5 0.0727 on the Korean multi-reference benchmark',
+    summary:
+      'The published cjk v11 and grammar-ko artifacts were measured on KoLLA — the Korean learner corpus with multi-reference GEC annotations — another public real-learner number for Korean.',
+    senses: [
+      'KoLLA (Zenodo record 16908784, GPL-3.0-or-later; KAIST MLP Lab) carries multi-reference grammatical-error annotations in M2 format: 1,418 sentences from 100 learner essays, two annotators per sentence.',
+      'Measured: the published Chinese·Japanese·Korean model (v11) decodes the 1,418 sources in 4 rounds at MIN_CONFIDENCE 0.5 and scores F0.5 0.0727 (precision 0.0870, recall 0.0439); the dedicated Korean model (grammar-ko) scores 0.0196 (precision 0.1579, recall 0.0043) — official m2scorer, --max_unchanged_words 2, choosing the best annotator per sentence.',
+      'Context: Kor-Lang8 measures cjk v11 at 0.352 and grammar-ko at 0.021; KoLLA\'s two-annotator multi-ref gold is a harder target. The corruption held-out scores (0.661 / 0.788 union, 0.5558 ko) do not transfer to real learner errors.',
+      'Recorded in the source registry (asset kolla; grammar-ko notes). Kor-Native and Kor-Learner remain unmeasured: they are distributed only through the authors\' request form.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
     slug: 'nacgec-chinese-real-error-benchmark',
     date: '2026-12-19',
     kind: 'event',
