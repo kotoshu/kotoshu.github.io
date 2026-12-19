@@ -33,6 +33,24 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'knct-korean-benchmark',
+    date: '2026-12-19',
+    kind: 'event',
+    title: 'K-NCT measured: the Chinese·Japanese·Korean model scores F0.5 0.1418 on the Korean GEC test set',
+    summary:
+      'The published cjk v11 and grammar-ko artifacts were measured on K-NCT — a public 3,000-sentence Korean grammatical-error correction test set — the third public Korean benchmark number.',
+    senses: [
+      'K-NCT (Korean Neural Grammatical Correction Test set, Koo et al., IEEE Access 2023; seonminkoo/K-NCT) holds 3,000 sentences with typed errors across spacing, punctuation, numerical and spelling/grammar classes; the <eN> markup strips to a plain source, 2,672 gold edits against the clean reference.',
+      'Measured: the published Chinese·Japanese·Korean model (v11) decodes the 3,000 sources in 4 rounds at MIN_CONFIDENCE 0.5 and scores F0.5 0.1418 (precision 0.1743, recall 0.0812); the dedicated Korean model (grammar-ko) scores 0.0372 (precision 0.1445, recall 0.0094) with the project\'s gold_score char-level span scorer.',
+      'Context: Kor-Lang8 (cjk 0.352, ko 0.021) and KoLLA (cjk 0.073, ko 0.020) are the other two public Korean measurements. The corruption held-out scores (0.661 / 0.788 union, 0.5558 ko) remain the only large numbers for Korean.',
+      'Recorded in the source registry (asset k-nct).',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
     slug: 'kolla-korean-benchmark',
     date: '2026-12-19',
     kind: 'event',
