@@ -33,6 +33,24 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'kor-native-learner-korean-benchmarks',
+    date: '2026-12-19',
+    kind: 'event',
+    title: 'Kor-Native and Kor-Learner measured: cjk v11 scores F0.5 0.254 and 0.146 on the Korean benchmarks',
+    summary:
+      'The last two Korean GEC benchmarks were measured — Kor-Native and Kor-Learner — completing the Korean public benchmark board for the union model and the dedicated Korean model.',
+    senses: [
+      'Kor-Native (2,634 test sentences) and Kor-Learner (4,265) are the other two datasets of Yoon et al. (ACL 2023), held in the private kotoshu/kor-native-learner repository under the authors\' non-commercial terms (access granted by the author 2026-10-28).',
+      'Measured with the official m2scorer (--max_unchanged_words 2), 4 decode rounds at MIN_CONFIDENCE 0.5 from the shipped artifacts: Kor-Native — cjk v11 F0.5 0.2536 (P .3741, R .1108), grammar-ko 0.0031 (P .0319, R .0007); Kor-Learner — cjk v11 0.1463 (P .2564, R .0538), grammar-ko 0.0270 (P .1662, R .0062).',
+      'Korean public benchmark board: Kor-Lang8 (cjk 0.352, ko 0.021), KoLLA (0.073, 0.020), K-NCT (0.142, 0.037), Kor-Native (0.254, 0.003), Kor-Learner (0.146, 0.027). The union model carries the real-error scores; the dedicated Korean model was tuned on its own corruption pack.',
+      'Recorded in the source registry (asset kor-native-learner).',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+    ],
+  },
+
+  {
     slug: 'knct-korean-benchmark',
     date: '2026-12-19',
     kind: 'event',
