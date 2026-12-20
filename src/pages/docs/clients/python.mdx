@@ -17,12 +17,12 @@ pip install kotoshu[http]      # + the HTTP client for kotoshu-server
 ```
 
   
-Python 3.10+, one wheel per platform: linux x86_64 and aarch64 (manylinux),
-macOS x86_64 and arm64, windows x64, with further Linux architectures from the
-emulated matrix. The engine is [the Rust engine](/docs/clients/rust) behind the
-Ruby gem and the wasm build. Code written against the retired `kotoshu-native`
-wheel keeps working: `import kotoshu_native` is provided as a compatibility
-name.
+Python 3.10+, one abi3 wheel per platform: Linux manylinux (x86_64, aarch64,
+armv7l, ppc64le, s390x, riscv64) and musllinux (x86_64, aarch64, armv7l,
+ppc64le, riscv64), macOS x86_64 and arm64, and Windows x64, x86 and ARM64. The
+engine is [the Rust engine](/docs/clients/rust) behind the Ruby gem and the
+wasm build. Code written against the retired `kotoshu-native` wheel keeps
+working: `import kotoshu_native` is provided as a compatibility name.
 
   
 ## Quick start — offline

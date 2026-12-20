@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'kotoshu-py-0-1-2-full-wheel-matrix',
+    date: '2026-12-20',
+    kind: 'release',
+    title: 'kotoshu 0.1.2 on PyPI: the wheel matrix covers every CPython platform',
+    summary:
+      'The release adds musllinux (x86_64, aarch64, armv7l, ppc64le, riscv64), Windows x86 and Windows ARM64 wheels — 16 abi3 wheels plus an sdist, all smoke-tested.',
+    senses: [
+      'kotoshu 0.1.2 is on PyPI with 16 abi3 wheels plus the sdist: Linux manylinux (x86_64, aarch64, armv7l, ppc64le, s390x, riscv64) and musllinux (x86_64, aarch64, armv7l, ppc64le, riscv64), macOS x86_64 and arm64, and Windows x64, x86 and ARM64. One wheel per platform serves every CPython from 3.10.',
+      'New over 0.1.1: musllinux x86_64 and aarch64 via cibuildwheel on their native runners; musllinux ppc64le and riscv64 via cibuildwheel under QEMU; musllinux armv7l via a zig-linked cross compile (maturin --zig) — rustup ships no musl host installer for armv7l; Windows x86 via the i686-pc-windows-msvc cross target; Windows ARM64 natively on the windows-11-arm runner.',
+      'Every wheel is smoke-tested with scripts/python_wheel_smoke.py before upload; the release workflow is the kotoshu-py release.yml tag pipeline (kotoshu-v0.1.2), keyless via PyPI trusted publishing. s390x ships manylinux only: Rust has no s390x musl std target.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'Python client', href: '/docs/clients/python' },
+      { label: 'PyPI', href: 'https://pypi.org/project/kotoshu/' },
+    ],
+  },
+
+  {
     slug: 'gem-1-0-13-precompiled-platform-gems',
     date: '2026-12-20',
     kind: 'release',
