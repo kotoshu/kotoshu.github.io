@@ -134,7 +134,10 @@ const channels: Channel[] = [
         arm in glibc and musl builds, both macOS families, and Windows x64 and
         ARM64 — with the pure-Ruby implementation as the fallback, so no install
         path ever builds anything. Python's <code class="font-mono text-[13px] text-[var(--color-accent)]">kotoshu</code> package follows the same rule
-        with one abi3 wheel per platform for every Python from 3.10.
+        with one abi3 wheel per platform for every Python from 3.10 — Linux
+        manylinux and musllinux (x86_64, aarch64, armv7l, ppc64le and riscv64,
+        plus s390x on manylinux), macOS x86_64 and arm64, and Windows x64, x86
+        and ARM64.
 
         Where the Rust engine is in-process it is roughly 10–15× faster on the suggestion sweep than
         optimized pure Ruby (English full dictionary: about 45 ms versus 661 ms average per suggestion),
