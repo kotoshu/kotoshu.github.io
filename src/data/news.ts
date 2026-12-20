@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'gem-1-0-13-precompiled-platform-gems',
+    date: '2026-12-20',
+    kind: 'release',
+    title: 'kotoshu 1.0.13: precompiled platform gems for every RubyGems platform',
+    summary:
+      'The release adds precompiled gems for musl, arm-linux, Windows on ARM and an x64-mingw32 stub — ruby plus 11 platform gems, all install without a compiler.',
+    senses: [
+      'kotoshu 1.0.13 is on RubyGems with a precompiled platform gem for every RubyGems platform (12 artifacts): ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt, and an x64-mingw32 stub.',
+      'The platform gems are cross-compiled with oxidize-rb/actions/cross-gem (rb-sys-dock) for Ruby 3.1–4.0 — the parsanol-ruby pattern — and smoke-tested on their own hosts (Linux x86_64/ARM64, macOS ARM64/x86_64, Windows x64/ARM64) for the Rust engine loading with the auto default.',
+      'The extension loader now also looks for the per-Ruby-ABI binary that cross-compiled gems carry (lib/kotoshu/<3.1..4.0>/kotoshu_native), with the flat path as fallback.',
+      'The RubyGems verify guard was raised from 6 to the full 12-artifact platform set.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
     slug: 'kor-native-learner-korean-benchmarks',
     date: '2026-12-19',
     kind: 'event',
