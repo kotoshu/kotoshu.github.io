@@ -112,7 +112,7 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     nav: 'GitHub Action',
     section: 'clients',
     description:
-      'kotoshu/action-kotoshu@v1: spell-check files in CI, cache dictionaries between runs, and upload SARIF to the Security tab.',
+      'kotoshu/action-kotoshu@v2: spell-check files or whole trees in CI, apply baselines, cache dictionaries between runs, and upload SARIF to the Security tab.',
     keywords: 'github action ci sarif security tab workflow yaml prewarm cache fail_on_error',
   },
   {
