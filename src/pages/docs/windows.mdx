@@ -125,11 +125,11 @@ never required for the traditional spelling path.
 
   
 The gem carries an optional Rust extension over the kotoshu-rs core — an accelerator,
-not a requirement. Its Windows status, honestly: **not yet built on Windows in
-CI**. The matrix above runs the pure-Ruby engine, which is the complete
-implementation; the extension is exercised through separate compile and conformance
-tasks that are not part of the Windows job today. That is tracked work, not a hidden
-limitation.
+not a requirement. Since kotoshu 1.0.13 the gem ships precompiled native platform
+gems for Windows: `x64-mingw-ucrt` and `aarch64-mingw-ucrt` (plus an `x64-mingw32`
+stub), built by the cross-gem workflow and smoked on `windows-2025` and
+`windows-11-arm`. The matrix above runs the pure-Ruby engine, which is the complete
+implementation; where the precompiled extension loads, the `auto` backend uses it.
 
   <div class="mt-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-inset)] p-5 text-sm leading-7 text-[var(--color-text-2)]">
     <p>
@@ -137,8 +137,8 @@ limitation.
       extension tries to build: RubyGems invokes the extconf, and if no Rust
       `cargo` is found, rb-sys bootstraps a rustup
       toolchain into the build directory. If the build still does not produce the
-      extension — as can happen on Windows today — the install succeeds and the pure-Ruby
-      engine serves everything; `Kotoshu::Native.available?`
+      extension — as can happen on a Windows machine that falls back to the source gem —
+      the install succeeds and the pure-Ruby engine serves everything; `Kotoshu::Native.available?`
       reports `false`. No feature you can call is
       missing without it.
     </p>
