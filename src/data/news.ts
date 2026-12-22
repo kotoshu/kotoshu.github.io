@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'kotoshu-py-0-1-3-semalume-wheel-matrix',
+    date: '2026-12-22',
+    kind: 'release',
+    title: 'kotoshu 0.1.3 on PyPI: one macOS universal2 wheel, manylinux2014 everywhere, i686 added',
+    summary:
+      'One macOS universal2 wheel, manylinux2014 for all six glibc arches (i686 added; armv7l at the glibc 2.17 floor) and musllinux_1_2 i686 — 17 abi3 wheels plus an sdist, all smoke-tested.',
+    senses: [
+      'kotoshu 0.1.3 is on PyPI with 17 abi3 wheels plus the sdist: Linux manylinux2014 (x86_64, i686, aarch64, armv7l, ppc64le, s390x; riscv64 ships as manylinux_2_39) and musllinux_1_2 (x86_64, i686, aarch64, armv7l; ppc64le and riscv64 also), one macOS universal2 wheel (x86_64 + arm64 slices), and Windows x64, x86 and ARM64. One wheel per platform serves every CPython from 3.10.',
+      'New over 0.1.2: the two macOS wheels become one universal2 wheel (maturin universal2-apple-darwin), smoked on both Apple Silicon and Intel runners; manylinux2014 images for i686, ppc64le and s390x; manylinux2014 armv7l via a zig-linked cross compile at the glibc 2.17 floor (the manylinux project ships no manylinux2014 armv7l image); musllinux i686 zig-crossed.',
+      'Every wheel is smoke-tested with scripts/python_wheel_smoke.py before upload; the release workflow is the kotoshu-py release.yml tag pipeline (kotoshu-v0.1.3), keyless via PyPI trusted publishing.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'Python client', href: '/docs/clients/python' },
+      { label: 'PyPI', href: 'https://pypi.org/project/kotoshu/' },
+    ],
+  },
+
+  {
     slug: 'kotoshu-py-0-1-2-full-wheel-matrix',
     date: '2026-12-20',
     kind: 'release',
