@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'gem-1-0-14-ruby-4-1-platform-gems-yeptris',
+    date: '2026-12-23',
+    kind: 'release',
+    title: 'kotoshu 1.0.14: Ruby 4.1 platform gems, Ractor support and Yeptris JSON',
+    summary:
+      'The platform gems now cover Ruby 3.1 through 4.1, cross-built on the rake-compiler-dock 1.13 image; the public API runs from non-main Ractors, and JSON goes through Yeptris::JSON.',
+    senses: [
+      'kotoshu 1.0.14 is on RubyGems with the same 12 artifacts as 1.0.13: ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt and the x64-mingw32 stub. The platform gems declare Ruby >= 3.1 and < 4.2.dev, and aarch64-mingw-ucrt declares >= 3.4 and < 4.2.dev.',
+      'The native slices are cross-compiled with oxidize-rb/actions/cross-gem on the rake-compiler-dock 1.13 image (the rbsys docker-rake-compiler-dock-1.13 tag), which carries Ruby 4.1.0 with 4.0.7, 3.4.11, 3.3.12, 3.2.11 and 3.1.7. The Ruby set is passed through RUBY_CC_VERSION, which rb-sys-dock reads directly when --ruby-versions is omitted; the release resolved lutaml 0.12.39, whose platform gems allow Ruby 4.1.',
+      'JSON parsing and generation in the gem go through Yeptris::JSON from the yeptris runtime dependency (>= 0.6) rather than the json gem: Yeptris::JSON.load parses, Yeptris::JSON.dump writes compact output or pretty output with pretty: true, and Yeptris::JSON::ParseError reports parse failures. The library, the spec suite, the Rakefile sync task and the documented examples are migrated, and kotoshu code no longer requires the json gem.',
+      'The release also carries the Ractor support merged after 1.0.13: the public API — Kotoshu.correct?, .suggest, .check, grammar_check, detect_language, the language and dictionary registries, and the native engine — runs from non-main Ractors, with per-Ractor state kept in Kotoshu::RactorLocal storage and static tables published shareable. Kotoshu::Native::LidModel#detect returns the typed Kotoshu::Language::Detection.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
     slug: 'kotoshu-py-0-1-3-semalume-wheel-matrix',
     date: '2026-12-22',
     kind: 'release',
