@@ -33,14 +33,33 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'gem-1-0-15-ruby-4-1-slice-withheld',
+    date: '2026-12-25',
+    kind: 'release',
+    title: 'kotoshu 1.0.15: the Ruby 4.1 platform slice is withheld until the dock carries 4.1.0 final',
+    summary:
+      'Ruby 4.1.0 was released on 2026-12-25 with ABI 8, while the 1.13 dock image builds 4.1.0-preview1 (ABI 5); the Ruby 4.1 slice shipped in 1.0.14 is withdrawn, and a Ruby 4.1 install builds the extension from source.',
+    senses: [
+      'Ruby 4.1.0 was released on 2026-12-25 and declares binary ABI 8; the rake-compiler-dock 1.13 image used by the cross-builds was built on 2026-12-07 and carries 4.1.0-preview1, ABI 5. A release Ruby performs no ABI gate when it loads an extension, so the preview1-built Ruby 4.1 slice in kotoshu 1.0.14 loaded on 4.1.0 final — verified on ruby 4.1.0, revision 149c31e378 — against a superseded ABI. The sibling gems withheld the same leg (lutaml/lutaml#1937, parsanol/parsanol#701).',
+      'kotoshu 1.0.15 is on RubyGems with the same 12 artifacts as 1.0.14, and every platform gem now declares Ruby >= 3.1 and < 4.1.dev (aarch64-mingw-ucrt >= 3.4 and < 4.1.dev). A Ruby 4.1 install therefore resolves the source gem and builds the extension from source through the rb-sys stable-API fallback; the tracking issue is kotoshu/kotoshu#405.',
+      'The native-gems workflow gains a Ruby 4.1 leg that installs the source gem on Ruby 4.1 with a Rust toolchain and asserts that the native engine loads, which proves the published-form path a Ruby 4.1 user takes while the precompiled slice is withheld.',
+      'The Ruby 4.1 slice returns to the platform gems when an rbsys image built against Ruby 4.1.0 final exists; the shared CI matrix runs Ruby 4.1 as experimental until metanorma/ci#608 graduates it.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
     slug: 'gem-1-0-14-ruby-4-1-platform-gems-yeptris',
     date: '2026-12-23',
     kind: 'release',
     title: 'kotoshu 1.0.14: Ruby 4.1 platform gems, Ractor support and Yeptris JSON',
     summary:
-      'The platform gems now cover Ruby 3.1 through 4.1, cross-built on the rake-compiler-dock 1.13 image; the public API runs from non-main Ractors, and JSON goes through Yeptris::JSON.',
+      'The platform gems extended to Ruby 4.1 on the rake-compiler-dock 1.13 image (that slice was withdrawn in 1.0.15); the public API runs from non-main Ractors, and JSON goes through Yeptris::JSON.',
     senses: [
-      'kotoshu 1.0.14 is on RubyGems with the same 12 artifacts as 1.0.13: ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt and the x64-mingw32 stub. The platform gems declare Ruby >= 3.1 and < 4.2.dev, and aarch64-mingw-ucrt declares >= 3.4 and < 4.2.dev.',
+      'kotoshu 1.0.14 is on RubyGems with the same 12 artifacts as 1.0.13: ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt and the x64-mingw32 stub. The platform gems declare Ruby >= 3.1 and < 4.2.dev, and aarch64-mingw-ucrt declares >= 3.4 and < 4.2.dev. The Ruby 4.1 slice was withdrawn in kotoshu 1.0.15: it was built against 4.1.0-preview1 (ABI 5), while 4.1.0 final declares ABI 8.',
       'The native slices are cross-compiled with oxidize-rb/actions/cross-gem on the rake-compiler-dock 1.13 image (the rbsys docker-rake-compiler-dock-1.13 tag), which carries Ruby 4.1.0 with 4.0.7, 3.4.11, 3.3.12, 3.2.11 and 3.1.7. The Ruby set is passed through RUBY_CC_VERSION, which rb-sys-dock reads directly when --ruby-versions is omitted; the release resolved lutaml 0.12.39, whose platform gems allow Ruby 4.1.',
       'JSON parsing and generation in the gem go through Yeptris::JSON from the yeptris runtime dependency (>= 0.6) rather than the json gem: Yeptris::JSON.load parses, Yeptris::JSON.dump writes compact output or pretty output with pretty: true, and Yeptris::JSON::ParseError reports parse failures. The library, the spec suite, the Rakefile sync task and the documented examples are migrated, and kotoshu code no longer requires the json gem.',
       'The release also carries the Ractor support merged after 1.0.13: the public API — Kotoshu.correct?, .suggest, .check, grammar_check, detect_language, the language and dictionary registries, and the native engine — runs from non-main Ractors, with per-Ractor state kept in Kotoshu::RactorLocal storage and static tables published shareable. Kotoshu::Native::LidModel#detect returns the typed Kotoshu::Language::Detection.',

@@ -120,7 +120,7 @@ export const PROJECTS: Project[] = [
     name: 'docker-kotoshu-ci',
     tagline: 'Docker CI image',
     description:
-      'Pre-warmed Ruby image with the gem and English dictionary baked in — docker run and check, no per-run downloads. Published as ghcr.io/kotoshu/ci (1.0.14).',
+      'Pre-warmed Ruby image with the gem and English dictionary baked in — docker run and check, no per-run downloads. Published as ghcr.io/kotoshu/ci (1.0.15).',
     repo: 'https://github.com/kotoshu/docker-kotoshu-ci',
     install: 'docker run --rm -v "$PWD:/work" -w /work ghcr.io/kotoshu/ci check README.md',
     lang: 'Docker · ruby:3.4-slim',
