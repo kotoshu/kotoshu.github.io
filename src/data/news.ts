@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'gem-1-0-17-ruby-4-1-final-complete-platform-set',
+    date: '2026-12-26',
+    kind: 'release',
+    title: 'kotoshu 1.0.17: Ruby 4.1.0 final support with the complete 12-artifact set',
+    summary:
+      'On Ruby 4.1.0 final a prebuilt lutaml before 0.12.48 loads a preview1-built 4.1 slice and segfaults; kotoshu keeps lutaml on its pure-Ruby KV lane for that combination, the 4.1 CI legs are required, and 1.0.17 restores the platform gems that 1.0.16 could not cross-build.',
+    senses: [
+      'Ruby 4.1.0 final reached the CI legs through ruby/setup-ruby v1.350.1: the 4.1 macOS leg segfaulted in lutaml/native.rb:134 (register_plan). The prebuilt lutaml 0.12.47 gem carries a Ruby 4.1 slice built against 4.1.0-preview1 (ABI 5), the final runtime declares ABI 8, and a release Ruby performs no ABI gate, so the slice loads and aborts (kotoshu/kotoshu#405).',
+      'Kotoshu::LutamlCompat (added in 1.0.16): on Ruby 4.1 with a prebuilt lutaml gem before 0.12.48 it sets Lutaml::Model::Config.native_kv_lane to :ruby, the lane that returns before the extension is probed, so the slice is never loaded. A source-built lutaml, lutaml 0.12.48 and later (which withhold the 4.1 slice) and a lane the host chose explicitly keep their setting.',
+      'The 1.0.16 release published only 4 of the 12 artifacts: inside the cross-build dock (host Ruby 4.1.0-preview1) the bundle could not install the lutaml 0.12.48 platform gems, which cap below 4.1, and the lutaml source build fails for every target but the host platform. kotoshu 1.0.17 pins lutaml 0.12.47 in the dock bundle only (while RUBY_CC_VERSION is set), and all 10 platform gems build again; the root Cargo workspace also excludes vendor/ and tmp/ so a Ruby 4.1 source build under vendor/bundle is not mistaken for a workspace member.',
+      'The rake matrix runs its Ruby 4.1 ubuntu and macOS legs as required on the 4.1.0 final runtime (the required-rubies input of metanorma/ci#608). The precompiled 4.1 slice stays withheld until rake-compiler-dock ships Ruby 4.1.0 final in a stable image (rake-compiler/rake-compiler-dock#222); a Ruby 4.1 install builds the extension from source.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
     slug: 'gem-1-0-15-ruby-4-1-slice-withheld',
     date: '2026-12-25',
     kind: 'release',
@@ -43,7 +62,7 @@ export const NEWS: NewsEntry[] = [
       'Ruby 4.1.0 was released on 2026-12-25 and declares binary ABI 8; the rake-compiler-dock 1.13 image used by the cross-builds was built on 2026-12-07 and carries 4.1.0-preview1, ABI 5. A release Ruby performs no ABI gate when it loads an extension, so the preview1-built Ruby 4.1 slice in kotoshu 1.0.14 loaded on 4.1.0 final — verified on ruby 4.1.0, revision 149c31e378 — against a superseded ABI. The sibling gems withheld the same leg (lutaml/lutaml#1937, parsanol/parsanol#701).',
       'kotoshu 1.0.15 is on RubyGems with the same 12 artifacts as 1.0.14, and every platform gem now declares Ruby >= 3.1 and < 4.1.dev (aarch64-mingw-ucrt >= 3.4 and < 4.1.dev). A Ruby 4.1 install therefore resolves the source gem and builds the extension from source through the rb-sys stable-API fallback; the tracking issue is kotoshu/kotoshu#405.',
       'The native-gems workflow gains a Ruby 4.1 leg that installs the source gem on Ruby 4.1 with a Rust toolchain and asserts that the native engine loads, which proves the published-form path a Ruby 4.1 user takes while the precompiled slice is withheld.',
-      'The Ruby 4.1 slice returns to the platform gems when an rbsys image built against Ruby 4.1.0 final exists; the shared CI matrix runs Ruby 4.1 as experimental until metanorma/ci#608 graduates it.',
+      'The Ruby 4.1 slice returns to the platform gems when an rbsys image built against Ruby 4.1.0 final exists; the shared CI matrix runs Ruby 4.1 as experimental until metanorma/ci#608 graduates it (kotoshu made its own 4.1 legs required in 1.0.16).',
     ],
     links: [
       { label: 'Install', href: '/install' },
