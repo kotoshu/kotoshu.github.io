@@ -8,6 +8,9 @@ export default defineConfig({
   compressHTML: false,
   site: 'https://www.kotoshu.org',
   output: 'static',
+  redirects: {
+    '/news/site-launch': '/news/ring-around-the-gem/',
+  },
   integrations: [mdx(),
     vue(),
     sitemap({
