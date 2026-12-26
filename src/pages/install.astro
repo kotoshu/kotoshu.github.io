@@ -21,7 +21,7 @@ const channels: Channel[] = [
     code: 'ruby',
     jp: '宝石',
     name: 'Ruby — library & CLI',
-    note: `The reference gem (1.0.17): two-stage resources, model tiers, ${LANGUAGE_STATS.fullFeature} full-feature languages, optional native extension.`,
+    note: `The reference gem (1.0.19): two-stage resources, model tiers, ${LANGUAGE_STATS.fullFeature} full-feature languages, optional native extension.`,
     command: 'gem install kotoshu',
     docs: { label: 'Ruby API', href: '/docs/api' },
   },
@@ -123,7 +123,7 @@ const channels: Channel[] = [
         are the same; the difference is speed.
       </p>
       <ul class="mt-6 space-y-3 text-[15px] leading-7 text-[var(--color-text-2)]">
-        <li><strong>Ruby</strong> installs the Rust engine as a precompiled native platform gem on every RubyGems platform — x86_64 and aarch64 Linux (glibc and musl), arm-linux (glibc and musl), both macOS families, Windows x64 and ARM64, plus an x64-mingw32 stub — <code class="font-mono text-[13px] text-[var(--color-accent)]">gem install kotoshu</code> resolves it automatically on a matching machine, and the <code class="font-mono text-[13px] text-[var(--color-accent)]">auto</code> backend uses it whenever it loads. The pure-Ruby gem is published alongside and needs nothing beyond Ruby itself; <code class="font-mono text-[13px] text-[var(--color-accent)]">KOTOSHU_BACKEND=native</code> or <code class="font-mono text-[13px] text-[var(--color-accent)]">=ruby</code> still forces an engine explicitly.</li>
+        <li><strong>Ruby</strong> installs the Rust engine as a precompiled native platform gem on every RubyGems platform — x86_64 and aarch64 Linux (glibc and musl), arm-linux (glibc and musl), both macOS families, Windows x64 and ARM64, plus an x64-mingw32 stub — <code class="font-mono text-[13px] text-[var(--color-accent)]">gem install kotoshu</code> resolves it automatically on a matching machine, and the <code class="font-mono text-[13px] text-[var(--color-accent)]">auto</code> backend uses it whenever it loads. The platform gems cover Ruby 3.1 through 4.0 everywhere; on Ruby 4.1 the precompiled engine resolves for x86_64 and aarch64 Linux (glibc) and both macOS families (since 1.0.19), while the musl, arm-linux and Windows gems still build it from source on 4.1 until the cross-build images carry Ruby 4.1.0 final. The pure-Ruby gem is published alongside and needs nothing beyond Ruby itself; <code class="font-mono text-[13px] text-[var(--color-accent)]">KOTOSHU_BACKEND=native</code> or <code class="font-mono text-[13px] text-[var(--color-accent)]">=ruby</code> still forces an engine explicitly.</li>
         <li><strong>Python</strong> embeds the Rust engine through the <code class="font-mono text-[13px] text-[var(--color-accent)]">kotoshu</code> wheel — an abi3 Rust FFI binding — for fully offline, in-process checking; its <code class="font-mono text-[13px] text-[var(--color-accent)]">http</code> extra adds the kotoshu-server client.</li>
         <li><strong>JavaScript and the browser</strong> run the Rust engine compiled to WebAssembly (<code class="font-mono text-[13px] text-[var(--color-accent)]">@kotoshu/wasm</code>), with language packs that load a whole language in one fetch.</li>
         <li><strong>Rust</strong> uses the engine crate directly.</li>
