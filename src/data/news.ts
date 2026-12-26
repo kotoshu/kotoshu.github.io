@@ -1224,21 +1224,6 @@ export const NEWS: NewsEntry[] = [
     ],
   },
   {
-    slug: 'site-launch',
-    date: '2026-09-01',
-    kind: 'event',
-    title: 'kotoshu.org goes live',
-    summary: 'The ecosystem site opens as a catalog of the project, its languages, and its documentation.',
-    senses: [
-      'The site carries one page per audience, one page per language, seven documentation pages, and a playground that runs the real engine against any kotoshu-server.',
-      'The design treats the site itself as a dictionary, with headwords, part-of-speech lines, and numbered senses throughout.',
-    ],
-    links: [
-      { label: 'Language support', href: '/languages' },
-      { label: 'Documentation', href: '/docs' },
-    ],
-  },
-  {
     slug: 'ring-around-the-gem',
     date: '2026-08-01',
     kind: 'release',
@@ -1254,6 +1239,29 @@ export const NEWS: NewsEntry[] = [
       { label: 'kotoshu-server', href: 'https://github.com/kotoshu/kotoshu-server' },
       { label: 'kotoshu-go', href: 'https://github.com/kotoshu/kotoshu-go' },
       { label: 'action-kotoshu', href: 'https://github.com/kotoshu/action-kotoshu' },
+    ],
+  },
+]
+
+/**
+ * Delisted from the index and feeds (news editorial policy: a meta post about
+ * the site itself). The record is kept here for history; its URL
+ * /news/site-launch/ redirects to the first real entry.
+ */
+export const ARCHIVED_NEWS: NewsEntry[] = [
+  {
+    slug: 'site-launch',
+    date: '2026-09-01',
+    kind: 'event',
+    title: 'kotoshu.org goes live',
+    summary: 'The ecosystem site opens as a catalog of the project, its languages, and its documentation.',
+    senses: [
+      'The site carries one page per audience, one page per language, seven documentation pages, and a playground that runs the real engine against any kotoshu-server.',
+      'The design treats the site itself as a dictionary, with headwords, part-of-speech lines, and numbered senses throughout.',
+    ],
+    links: [
+      { label: 'Language support', href: '/languages' },
+      { label: 'Documentation', href: '/docs' },
     ],
   },
 ]
