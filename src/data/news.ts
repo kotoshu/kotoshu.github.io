@@ -33,6 +33,25 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'gem-1-0-19-ruby-4-1-precompiled-engine',
+    date: '2026-12-26',
+    kind: 'release',
+    title: 'kotoshu 1.0.19: a precompiled Ruby 4.1 engine for Linux x86_64 and arm64 and both macOS families',
+    summary:
+      'Ruby 4.1 installs on x86_64-linux, aarch64-linux, arm64-darwin and x86_64-darwin now resolve a platform gem built against Ruby 4.1.0 final — no compiler, no source build. The other six platform gems still build from source on 4.1 until the cross-build images carry the final Ruby.',
+    senses: [
+      'kotoshu 1.0.15 to 1.0.18 capped every platform gem below 4.1 because the cross-build image only carries 4.1.0-preview1 (ABI 5), whose binaries abort on the 4.1.0 final runtime; a Ruby 4.1 install had to compile the extension. rake-compiler-dock 1.13.0 (2026-12-26) ships Ruby 4.1.0 final images but no Rust toolchain, and the rbsys images that add Rust still carry preview1 (oxidize-rb/rb-sys#816).',
+      'kotoshu 1.0.19 compiles the Ruby 4.1 slice natively on Ruby 4.1.0 final — ubuntu-22.04 x86_64 and arm64 (the dock image base, glibc 2.35), macos-15 arm64 and macos-15-intel with the 11.0 deployment target — and merges it into the cross-built gem as lib/kotoshu/4.1/kotoshu_native.<dlext> (scripts/merge_ruby_slice.rb). Those four platform gems declare Ruby >= 3.1 and < 4.2.dev.',
+      'The musl gems (x86_64, aarch64, arm), arm-linux and both mingw-ucrt gems keep the < 4.1.dev cap: no Ruby 4.1 host exists for them yet (RubyInstaller ships no 4.1) and the rbsys images do not carry 4.1.0 final. A Ruby 4.1 install there builds the extension from source through the rb-sys stable-API fallback; the precompiled slice follows when the images do (kotoshu/kotoshu#405).',
+      'The Ruby 4.1 CI legs on the four hosts install the platform gem and assert that the 4.1 versioned slice is the one that loaded, and the release verify job fails unless the RubyGems ruby_version of those four gems admits Ruby 4.1.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
     slug: 'gem-1-0-17-ruby-4-1-final-complete-platform-set',
     date: '2026-12-26',
     kind: 'release',
