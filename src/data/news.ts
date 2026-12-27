@@ -33,78 +33,49 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
-    slug: 'gem-1-0-19-ruby-4-1-precompiled-engine',
-    date: '2026-12-26',
+    slug: 'kotoshu-1-0-release-train',
+    date: '2026-12-28',
     kind: 'release',
-    title: 'kotoshu 1.0.19: a precompiled Ruby 4.1 engine for Linux x86_64 and arm64 and both macOS families',
+    title: 'kotoshu 1.0.0 to 1.0.19: from the stability freeze to the precompiled Ruby 4.1 engine',
     summary:
-      'Ruby 4.1 installs on x86_64-linux, aarch64-linux, arm64-darwin and x86_64-darwin now resolve a platform gem built against Ruby 4.1.0 final — no compiler, no source build. The other six platform gems still build from source on 4.1 until the cross-build images carry the final Ruby.',
+      'Twelve per-version notes in one hundred and seven days, folded into one entry: the frozen 2,630-vector contract, ranking made deterministic by construction, the compiler taken out of the install, typo arming turned into a download, and the Ruby 4.1 slice withheld and then rebuilt on 4.1.0 final.',
     senses: [
-      'kotoshu 1.0.15 to 1.0.18 capped every platform gem below 4.1 because the cross-build image only carries 4.1.0-preview1 (ABI 5), whose binaries abort on the 4.1.0 final runtime; a Ruby 4.1 install had to compile the extension. rake-compiler-dock 1.13.0 (2026-12-26) ships Ruby 4.1.0 final images but no Rust toolchain, and the rbsys images that add Rust still carry preview1 (oxidize-rb/rb-sys#816).',
-      'kotoshu 1.0.19 compiles the Ruby 4.1 slice natively on Ruby 4.1.0 final — ubuntu-22.04 x86_64 and arm64 (the dock image base, glibc 2.35), macos-15 arm64 and macos-15-intel with the 11.0 deployment target — and merges it into the cross-built gem as lib/kotoshu/4.1/kotoshu_native.<dlext> (scripts/merge_ruby_slice.rb). Those four platform gems declare Ruby >= 3.1 and < 4.2.dev.',
-      'The musl gems (x86_64, aarch64, arm), arm-linux and both mingw-ucrt gems keep the < 4.1.dev cap: no Ruby 4.1 host exists for them yet (RubyInstaller ships no 4.1) and the rbsys images do not carry 4.1.0 final. A Ruby 4.1 install there builds the extension from source through the rb-sys stable-API fallback; the precompiled slice follows when the images do (kotoshu/kotoshu#405).',
-      'The Ruby 4.1 CI legs on the four hosts install the platform gem and assert that the 4.1 versioned slice is the one that loaded, and the release verify job fails unless the RubyGems ruby_version of those four gems admits Ruby 4.1.',
+      'kotoshu 1.0.0 was tagged on 2026-09-10 and kotoshu 1.0.19 on 2026-12-26: one hundred and seven days, twenty version numbers, eighteen of them still installable. This entry replaces the twelve per-version notes the site published across that span, and their URLs now resolve here. The through-line is a single one — 1.0 froze a behavioral contract, and everything after it worked on making that contract answer identically on machines the project never sees: first by taking the environment out of the answer, then by taking the compiler out of the install, and finally by carrying the contract across a Ruby runtime ABI change that happened in public.',
+      'The freeze itself named what would not move: the strict two-stage resource model, in which setup is never implicit and the hot path never downloads; the CLI exit codes 0 through 3 and the JSON and SARIF output shapes; the `kotoshu.resources/v1` registry schema and the /v1 HTTP prefix; the extension points for custom dictionary types and suggestion algorithms; and the behavioral contract itself, the set of 2,630 frozen conformance vectors that the Ruby and Rust engines must both match byte for byte, enforced by CI jobs in both repositories.',
+      'The last blocker before the cut was found by running the audit checklist, not by a user: suggestion ranking silently changed when the frequency cache passed its 7-day TTL, because the reader fell back to a differently-curated local dataset. It was fixed, tested with the cache deliberately expired, and a compare job added so the invariant cannot drift silently again. 1.0.1 then closed the last dataset-divergence path by construction — the gem embeds the frozen Kelly frequency tiers, the frequency provider falls back from the cache to the embedded tiers before the local YAML file, and the embedded table is generated from the same arrays the Rust engine compiles in, with provenance and the upstream checksum stored inside the file. The empty-cache conformance comparison over all 2,630 vectors passes byte for byte with no cache present at all.',
+      '1.0.2 took the compiler out of the install for the first time. Five platform gems — x86_64-linux, aarch64-linux, arm64-darwin, x86_64-darwin and x64-mingw-ucrt — ship the compiled extension inside the gem, each built natively on its own runner, and the CI matrix proves every one by installing the platform gem into a toolchain-free environment and asserting that the native engine engages. The backend default became `auto` at the same time: the native engine when the extension loads, pure Ruby when it does not, with `KOTOSHU_BACKEND=native` and `KOTOSHU_BACKEND=ruby` still forcing an engine explicitly. No output changed anywhere, and both engines stay pinned to the frozen 2,630-vector contract.',
+      '1.0.5 turned a derivation into a download. `kotoshu setup LANG --typo` ends with the language\'s 26 MB KTM1 matrix in the cache, and an install set up before the matrices existed picks one up on its next setup run instead of deriving the index at load time. Arming measures about half a second where deriving took 25 to 45 seconds; German, the language where the hybrid\'s benchmark win is largest, arms in 511 ms against 44.9 s derived. The engine records which path won — `Kotoshu::Typo::Engine#armed_via` answers `:matrix` or `:derived`, and `kotoshu setup --list` prints per-resource detail such as `en: spelling, model, typo, typo-matrix`. A weekly workflow compares the extension\'s kotoshu-rs pin against main and fails loudly with the fix recipe, and the release verify job installs the shipped gem and asserts the native surface before green-lighting a cut. The model registry gained a fetchability gate in the same arc: every primary, mirror and vocabulary URL is probed with ranged requests on each pull request and before every release, so a dead mirror cannot reach a tag.',
+      '1.0.6 was the honesty release. An expired-but-present cache resolves instead of raising, so TTL means refresh-at-setup and never absence-at-read; `Dictionaries::Catalog` fetches from the `v1` branch, ending a run in which every catalog download had been a 404 against a branch the dictionary repository abandoned; `NgramSuggest` no longer crashes with `comparison of Array with Array` when tied root scores span mixed dictionary entry shapes; and no dead URL leaves the library, because `model_url`\'s defensive else had built a URL that 404\'d twice over and now raises honestly. A prebuilt matrix also states the sha of the exact full-tier vocabulary it was derived over, so an arm that does not pair with the cached tier derives instead of answering wrong slates. `sig/kotoshu.rbs` parses for the first time, all 32 example walkthroughs run, and `kotoshu-lsp` 0.1.2 floors on the 1.0 engine line.',
+      '1.0.9 widened what the engine answers at all: grammar-rule tiers for fourteen languages, ninety-plus original rules with each verified unambiguous in clean text and Serbian intentionally absent on documented grounds, alongside the rubyzip constraint relaxing to >= 2.3, < 4, so Bundler resolves rubyzip 3.4.0 alongside kotoshu and the GHSA-47m2-wp7j-p9vc path-traversal flagging clears for downstream apps. The release also closed a seventeen-day gap between merged fixes and RubyGems, with the version bump landing on a release branch under the kotoshu-ci identity so future cuts cannot be blocked by branch protection. It did not stay installable: 1.0.9 and 1.0.10 were withdrawn from RubyGems on 2026-12-03 because each shipped `lib/kotoshu/grammar/data/ur_pos_sample_lexicon.json`, a word-to-tag list derived from licensed material that the license does not allow us to distribute; 1.0.11 replaces both, and nothing else in those releases changes.',
+      '1.0.12 shipped the project\'s own record inside the gem: the Source Registry and ML BOM Specification ratified at version 1.0.0, run-envelope capture in the training job specifications behind a privacy gate that keeps contract-restricted lines out of public records, the corpus-recipe scripts and the deberta-es, deberta-fr and deberta-ru lane configurations the restored language states were trained from, and the published ML bill of materials under `sbom/`. The dependency on lutaml-model became lutaml at 0.12 or newer, the Jekyll documentation bundle moved into its own Gemfile so the two dependency sets can no longer conflict, and the NOTICE now states that the Urdu spelling dictionary package is built from Wiktionary and is not a CLE derivative.',
+      '1.0.13 finished the platform story for the Rubies that existed: a precompiled gem for every RubyGems platform, twelve artifacts — `ruby` for source, x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt, and an x64-mingw32 stub — cross-compiled with oxidize-rb/actions/cross-gem over rb-sys-dock for Ruby 3.1 through 4.0, and smoke-tested on their own hosts for the Rust engine loading with the auto default. The extension loader also learned to look for the per-Ruby-ABI binary that cross-compiled gems carry, with the flat path as fallback, and the RubyGems verify guard was raised from 6 artifacts to the full twelve.',
+      'The registry makes the arc countable. RubyGems holds 1 artifact for 1.0.0, 6 for 1.0.2 (the source gem plus the first five platform gems), 6 for 1.0.12, and 12 from 1.0.13 onward — with one visible hole: 1.0.16, published on 2026-12-26, carries 4. Every date in this entry is a registry publish timestamp or a git tag date; every artifact count above is the registry\'s own answer.',
+      '1.0.14 extended the platform gems to Ruby 4.1 on the rake-compiler-dock 1.13 image, whose Ruby set — 4.1.0-preview1 alongside 4.0.7, 3.4.11, 3.3.12, 3.2.11 and 3.1.7 — is passed through `RUBY_CC_VERSION`, which rb-sys-dock reads directly when --ruby-versions is omitted. It also carried the Ractor support merged after 1.0.13: the public API (`Kotoshu.correct?`, `.suggest`, `.check`, `grammar_check`, `detect_language`, the language and dictionary registries, and the native engine) runs from non-main Ractors, with per-Ractor state in `Kotoshu::RactorLocal` and static tables published shareable. JSON parsing and generation moved to `Yeptris::JSON` from the yeptris runtime dependency instead of the `json` gem, and `Kotoshu::Native::LidModel#detect` began returning the typed `Kotoshu::Language::Detection`.',
+      'Ruby 4.1.0 was released on 2026-12-25 and declares binary ABI 8; the dock image the cross-builds use was built on 2026-12-07 and carries 4.1.0-preview1, ABI 5. A release Ruby performs no ABI gate when it loads an extension, so the preview1-built Ruby 4.1 slice shipped in 1.0.14 loaded on 4.1.0 final — verified on ruby 4.1.0, revision 149c31e378 — against a superseded ABI. 1.0.15 withdrew the slice: the same twelve artifacts, and every platform gem declaring Ruby >= 3.1 and < 4.1.dev (aarch64-mingw-ucrt from 3.4), so a Ruby 4.1 install resolves the source gem and builds the extension through the rb-sys stable-API fallback. The native-gems workflow gained a Ruby 4.1 leg that installs the source gem with a Rust toolchain and asserts that the native engine loads, proving the published-form path a Ruby 4.1 user actually takes. The sibling gems withheld the same leg (lutaml/lutaml#1937, parsanol/parsanol#701).',
+      'The cap had a cost, and 1.0.17 paid it back. Inside the cross-build dock the host Ruby is 4.1.0-preview1, so the bundle could not install the lutaml 0.12.48 platform gems that cap below 4.1, and the lutaml source build fails for every target but the host platform; 1.0.16 therefore published only 4 of the 12 artifacts. 1.0.17 pins lutaml 0.12.47 in the dock bundle only, while `RUBY_CC_VERSION` is set, and all ten platform gems build again; the root Cargo workspace also excludes `vendor/` and `tmp/` so a Ruby 4.1 source build under `vendor/bundle` is not mistaken for a workspace member. It added `Kotoshu::LutamlCompat` too: on Ruby 4.1 with a prebuilt lutaml before 0.12.48 it sets `Lutaml::Model::Config.native_kv_lane` to `:ruby`, the lane that returns before the extension is probed, so the preview1-built slice that segfaulted in `register_plan` is never loaded. A source-built lutaml, lutaml 0.12.48 and later, and a lane the host chose explicitly keep their setting, and the rake matrix now runs its Ruby 4.1 ubuntu and macOS legs as required on the 4.1.0 final runtime.',
+      '1.0.19 is where the line stands. rake-compiler-dock 1.13.0 (2026-12-26) ships Ruby 4.1.0 final images but no Rust toolchain, and the rbsys images that add Rust still carry preview1 (oxidize-rb/rb-sys#816), so the Ruby 4.1 slice is compiled natively on the final Ruby — ubuntu-22.04 x86_64 and arm64, the dock image base at glibc 2.35, and macos-15 arm64 and macos-15-intel with the 11.0 deployment target — and merged into the cross-built gem as `lib/kotoshu/4.1/kotoshu_native.<dlext>` by `scripts/merge_ruby_slice.rb`. Those four platform gems declare Ruby >= 3.1 and < 4.2.dev. The musl gems, arm-linux and both mingw-ucrt gems keep the < 4.1.dev cap, because no Ruby 4.1 host exists for them yet and RubyInstaller ships no 4.1; a Ruby 4.1 install there still builds the extension from source, and the precompiled slice follows when the images do (kotoshu/kotoshu#405).',
+      'What to adopt: 1.0.19, the newest version on RubyGems. On Ruby 3.1 through 4.0, `gem install kotoshu` resolves a precompiled platform gem on all ten platforms (aarch64-mingw-ucrt from Ruby 3.4) and installs with no compiler; on Ruby 4.1 the same holds on x86_64-linux, aarch64-linux, arm64-darwin and x86_64-darwin, and everywhere else the extension builds from source. The backend default has been `auto` since 1.0.2, so nothing needs setting to get the Rust engine. `kotoshu setup LANG --typo` fetches the typo layer\'s prebuilt matrix instead of deriving it. Anyone still pinned to 1.0.9 or 1.0.10 should move to 1.0.11 or later, because RubyGems no longer serves those two.',
+      'Method and provenance, so the numbers above can be checked: the dates are registry publish timestamps and git tag dates, never inferred; the artifact counts are the RubyGems version list; the timings and scores keep the method their releases stated, with the 2,630-vector conformance comparisons as the frozen contract and the arming timings as per-language measurements on the shipped artifacts. The changelog files the 1.0.12-to-1.0.19 changes under an Unreleased heading rather than under per-version headings, so the per-version attribution here rests on the published entries and the registry\'s own record; the changelog and the compare view carry the line-level detail.',
+      '1.0.0 — 2026-09-10 — the stability freeze: the resource model, the exit codes, the output shapes, the registry schema and the 2,630-vector contract frozen, with the frequency-cache TTL blocker fixed on the way.',
+      '1.0.1 — 2026-09-11 — deterministic ranking by construction: the frozen Kelly tiers ship inside the gem, and the empty-cache conformance run passes all 2,630 vectors byte for byte.',
+      '1.0.2 — 2026-09-12 — the Rust engine installs precompiled: five platform gems, toolchain-free installs proven in CI, and the backend default becomes `auto`.',
+      '1.0.5 — 2026-09-14 — typo arming becomes a download: a 26 MB KTM1 matrix per full-feature language, about half a second to arm, and the engine records which path won.',
+      '1.0.6 — 2026-09-15 — four fixes and an honest library: expired caches resolve, the dictionary catalog reaches its repository again, the tie-score crash is gone, and no dead URL leaves the library.',
+      '1.0.9 — 2026-11-29 — the grammar release: rule tiers for fourteen languages and the rubyzip constraint that clears GHSA-47m2-wp7j-p9vc; withdrawn with 1.0.10 on 2026-12-03 and replaced by 1.0.11.',
+      '1.0.12 — 2026-12-12 — the source registry ships with the gem: the specification ratified at 1.0.0, run-envelope capture behind a privacy gate, the bill of materials published, and lutaml at 0.12.',
+      '1.0.13 — 2026-12-20 — precompiled platform gems for every RubyGems platform: twelve artifacts, the per-ABI loader path, and the verify guard raised to the full set.',
+      '1.0.14 — 2026-12-23 — Ruby 4.1 platform gems, Ractor support across the public API, and JSON through `Yeptris::JSON`.',
+      '1.0.15 — 2026-12-25 — the Ruby 4.1 slice withheld: 4.1.0 final declares ABI 8 against the image\'s preview1 ABI 5, so every platform gem caps below 4.1.dev until the images follow.',
+      '1.0.17 — 2026-12-26 — Ruby 4.1.0 final support with the complete twelve-artifact set: the dock pin that restores the ten cross-built gems, the pure-Ruby KV lane guard, and the 4.1 CI legs required.',
+      '1.0.19 — 2026-12-26 — a precompiled Ruby 4.1 engine for Linux x86_64 and arm64 and both macOS families, merged as `lib/kotoshu/4.1/kotoshu_native.<dlext>`.',
     ],
     links: [
+      { label: 'Changelog', href: 'https://github.com/kotoshu/kotoshu/blob/main/CHANGELOG.md' },
+      { label: 'Compare v1.0.0...v1.0.19', href: 'https://github.com/kotoshu/kotoshu/compare/v1.0.0...v1.0.19' },
+      { label: 'RubyGems versions', href: 'https://rubygems.org/gems/kotoshu/versions' },
       { label: 'Install', href: '/install' },
-      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
-    ],
-  },
-
-  {
-    slug: 'gem-1-0-17-ruby-4-1-final-complete-platform-set',
-    date: '2026-12-26',
-    kind: 'release',
-    title: 'kotoshu 1.0.17: Ruby 4.1.0 final support with the complete 12-artifact set',
-    summary:
-      'On Ruby 4.1.0 final a prebuilt lutaml before 0.12.48 loads a preview1-built 4.1 slice and segfaults; kotoshu keeps lutaml on its pure-Ruby KV lane for that combination, the 4.1 CI legs are required, and 1.0.17 restores the platform gems that 1.0.16 could not cross-build.',
-    senses: [
-      'Ruby 4.1.0 final reached the CI legs through ruby/setup-ruby v1.350.1: the 4.1 macOS leg segfaulted in lutaml/native.rb:134 (register_plan). The prebuilt lutaml 0.12.47 gem carries a Ruby 4.1 slice built against 4.1.0-preview1 (ABI 5), the final runtime declares ABI 8, and a release Ruby performs no ABI gate, so the slice loads and aborts (kotoshu/kotoshu#405).',
-      'Kotoshu::LutamlCompat (added in 1.0.16): on Ruby 4.1 with a prebuilt lutaml gem before 0.12.48 it sets Lutaml::Model::Config.native_kv_lane to :ruby, the lane that returns before the extension is probed, so the slice is never loaded. A source-built lutaml, lutaml 0.12.48 and later (which withhold the 4.1 slice) and a lane the host chose explicitly keep their setting.',
-      'The 1.0.16 release published only 4 of the 12 artifacts: inside the cross-build dock (host Ruby 4.1.0-preview1) the bundle could not install the lutaml 0.12.48 platform gems, which cap below 4.1, and the lutaml source build fails for every target but the host platform. kotoshu 1.0.17 pins lutaml 0.12.47 in the dock bundle only (while RUBY_CC_VERSION is set), and all 10 platform gems build again; the root Cargo workspace also excludes vendor/ and tmp/ so a Ruby 4.1 source build under vendor/bundle is not mistaken for a workspace member.',
-      'The rake matrix runs its Ruby 4.1 ubuntu and macOS legs as required on the 4.1.0 final runtime (the required-rubies input of metanorma/ci#608). The precompiled 4.1 slice stays withheld until rake-compiler-dock ships Ruby 4.1.0 final in a stable image (rake-compiler/rake-compiler-dock#222); a Ruby 4.1 install builds the extension from source.',
-    ],
-    links: [
-      { label: 'Install', href: '/install' },
-      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
-    ],
-  },
-
-  {
-    slug: 'gem-1-0-15-ruby-4-1-slice-withheld',
-    date: '2026-12-25',
-    kind: 'release',
-    title: 'kotoshu 1.0.15: the Ruby 4.1 platform slice is withheld until the dock carries 4.1.0 final',
-    summary:
-      'Ruby 4.1.0 was released on 2026-12-25 with ABI 8, while the 1.13 dock image builds 4.1.0-preview1 (ABI 5); the Ruby 4.1 slice shipped in 1.0.14 is withdrawn, and a Ruby 4.1 install builds the extension from source.',
-    senses: [
-      'Ruby 4.1.0 was released on 2026-12-25 and declares binary ABI 8; the rake-compiler-dock 1.13 image used by the cross-builds was built on 2026-12-07 and carries 4.1.0-preview1, ABI 5. A release Ruby performs no ABI gate when it loads an extension, so the preview1-built Ruby 4.1 slice in kotoshu 1.0.14 loaded on 4.1.0 final — verified on ruby 4.1.0, revision 149c31e378 — against a superseded ABI. The sibling gems withheld the same leg (lutaml/lutaml#1937, parsanol/parsanol#701).',
-      'kotoshu 1.0.15 is on RubyGems with the same 12 artifacts as 1.0.14, and every platform gem now declares Ruby >= 3.1 and < 4.1.dev (aarch64-mingw-ucrt >= 3.4 and < 4.1.dev). A Ruby 4.1 install therefore resolves the source gem and builds the extension from source through the rb-sys stable-API fallback; the tracking issue is kotoshu/kotoshu#405.',
-      'The native-gems workflow gains a Ruby 4.1 leg that installs the source gem on Ruby 4.1 with a Rust toolchain and asserts that the native engine loads, which proves the published-form path a Ruby 4.1 user takes while the precompiled slice is withheld.',
-      'The Ruby 4.1 slice returns to the platform gems when an rbsys image built against Ruby 4.1.0 final exists; the shared CI matrix runs Ruby 4.1 as experimental until metanorma/ci#608 graduates it (kotoshu made its own 4.1 legs required in 1.0.16).',
-    ],
-    links: [
-      { label: 'Install', href: '/install' },
-      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
-    ],
-  },
-
-  {
-    slug: 'gem-1-0-14-ruby-4-1-platform-gems-yeptris',
-    date: '2026-12-23',
-    kind: 'release',
-    title: 'kotoshu 1.0.14: Ruby 4.1 platform gems, Ractor support and Yeptris JSON',
-    summary:
-      'The platform gems extended to Ruby 4.1 on the rake-compiler-dock 1.13 image (that slice was withdrawn in 1.0.15); the public API runs from non-main Ractors, and JSON goes through Yeptris::JSON.',
-    senses: [
-      'kotoshu 1.0.14 is on RubyGems with the same 12 artifacts as 1.0.13: ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt and the x64-mingw32 stub. The platform gems declare Ruby >= 3.1 and < 4.2.dev, and aarch64-mingw-ucrt declares >= 3.4 and < 4.2.dev. The Ruby 4.1 slice was withdrawn in kotoshu 1.0.15: it was built against 4.1.0-preview1 (ABI 5), while 4.1.0 final declares ABI 8.',
-      'The native slices are cross-compiled with oxidize-rb/actions/cross-gem on the rake-compiler-dock 1.13 image (the rbsys docker-rake-compiler-dock-1.13 tag), which carries Ruby 4.1.0 with 4.0.7, 3.4.11, 3.3.12, 3.2.11 and 3.1.7. The Ruby set is passed through RUBY_CC_VERSION, which rb-sys-dock reads directly when --ruby-versions is omitted; the release resolved lutaml 0.12.39, whose platform gems allow Ruby 4.1.',
-      'JSON parsing and generation in the gem go through Yeptris::JSON from the yeptris runtime dependency (>= 0.6) rather than the json gem: Yeptris::JSON.load parses, Yeptris::JSON.dump writes compact output or pretty output with pretty: true, and Yeptris::JSON::ParseError reports parse failures. The library, the spec suite, the Rakefile sync task and the documented examples are migrated, and kotoshu code no longer requires the json gem.',
-      'The release also carries the Ractor support merged after 1.0.13: the public API — Kotoshu.correct?, .suggest, .check, grammar_check, detect_language, the language and dictionary registries, and the native engine — runs from non-main Ractors, with per-Ractor state kept in Kotoshu::RactorLocal storage and static tables published shareable. Kotoshu::Native::LidModel#detect returns the typed Kotoshu::Language::Detection.',
-    ],
-    links: [
-      { label: 'Install', href: '/install' },
-      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+      { label: 'The Urdu POS tagger and 1.0.11', href: '/news/urdu-pos-tagger-wiktionary-dictionary-1-0-11' },
+      { label: 'The hybrid typo-retrieval layer', href: '/news/typo-retrieval-live' },
     ],
   },
 
@@ -143,25 +114,6 @@ export const NEWS: NewsEntry[] = [
       { label: 'Install', href: '/install' },
       { label: 'Python client', href: '/docs/clients/python' },
       { label: 'PyPI', href: 'https://pypi.org/project/kotoshu/' },
-    ],
-  },
-
-  {
-    slug: 'gem-1-0-13-precompiled-platform-gems',
-    date: '2026-12-20',
-    kind: 'release',
-    title: 'kotoshu 1.0.13: precompiled platform gems for every RubyGems platform',
-    summary:
-      'The release adds precompiled gems for musl, arm-linux, Windows on ARM and an x64-mingw32 stub — ruby plus 11 platform gems, all install without a compiler.',
-    senses: [
-      'kotoshu 1.0.13 is on RubyGems with a precompiled platform gem for every RubyGems platform (12 artifacts): ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt, and an x64-mingw32 stub.',
-      'The platform gems are cross-compiled with oxidize-rb/actions/cross-gem (rb-sys-dock) for Ruby 3.1–4.0 — the parsanol-ruby pattern — and smoke-tested on their own hosts (Linux x86_64/ARM64, macOS ARM64/x86_64, Windows x64/ARM64) for the Rust engine loading with the auto default.',
-      'The extension loader now also looks for the per-Ruby-ABI binary that cross-compiled gems carry (lib/kotoshu/<3.1..4.0>/kotoshu_native), with the flat path as fallback.',
-      'The RubyGems verify guard was raised from 6 to the full 12-artifact platform set.',
-    ],
-    links: [
-      { label: 'Install', href: '/install' },
-      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
     ],
   },
 
@@ -443,25 +395,6 @@ export const NEWS: NewsEntry[] = [
   },
 
   {
-    slug: 'kotoshu-1-0-12-source-registry-and-bom',
-    date: '2026-12-12',
-    kind: 'release',
-    title: 'kotoshu 1.0.12: the source registry ships with the gem; lutaml 0.12; the BOM is published',
-    summary:
-      'The gem release carries the ratified source-registry specification at 1.0.0, run-envelope capture with a privacy gate, the corpus-recipe scripts and the restored language lanes, alongside the move to lutaml 0.12.',
-    senses: [
-      'kotoshu 1.0.12 was tagged on 2026-12-12 and published on RubyGems. The release carries the Source Registry and ML BOM Specification ratified at version 1.0.0, run-envelope capture in the training job specifications behind a privacy gate that keeps contract-restricted lines out of public records, the corpus-recipe scripts and the deberta-es, deberta-fr and deberta-ru lane configurations that the restored language states were trained from, and the published ML bill of materials under sbom/ in the repository.',
-      'The dependency on lutaml-model was replaced by lutaml at version 0.12 or newer, and the Jekyll documentation bundle was separated into its own Gemfile so the two dependency sets can no longer conflict.',
-      'The NOTICE now states that the Urdu spelling dictionary package is built from Wiktionary and is not a CLE derivative, and the release adds the Clause 16(e) extraction and memorization gate script for the Urdu POS tagger package, with aggregate metrics only.',
-    ],
-    links: [
-      { label: 'Tag v1.0.12', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.12' },
-      { label: 'RubyGems versions', href: 'https://rubygems.org/gems/kotoshu/versions' },
-      { label: 'The bill of materials', href: 'https://github.com/kotoshu/kotoshu/tree/main/sbom' },
-    ],
-  },
-
-  {
     slug: 'python-one-package-abi3',
     date: '2026-12-06',
     kind: 'release',
@@ -496,24 +429,6 @@ export const NEWS: NewsEntry[] = [
       { label: 'The POS tagger', href: 'https://huggingface.co/kotoshu/pos-ur' },
       { label: 'kotoshu 1.0.11', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.11' },
       { label: 'The gem\'s model backend', href: 'https://github.com/kotoshu/kotoshu/pull/338' },
-    ],
-  },
-
-  {
-    slug: 'gem-1-0-9-grammar-release',
-    date: '2026-11-29',
-    kind: 'release',
-    title: 'kotoshu 1.0.9: the grammar release',
-    summary:
-      'The gem release carries the grammar-rule tiers for fourteen languages, the rubyzip security fix, and the native platform builds — closing a seventeen-day gap between the merged fixes and RubyGems.',
-    senses: [
-      'The rubyzip constraint relaxes to >= 2.3, < 4, verified in the shipped gemspec, so Bundler resolves rubyzip 3.4.0 alongside kotoshu and the GHSA-47m2-wp7j-p9vc path-traversal flagging clears for downstream apps.',
-      'Grammar-rule tiers ship in the gem for fourteen languages — ninety-plus original rules, each verified unambiguous in clean text, with Serbian intentionally absent on documented grounds.',
-      'The release also closes a pipeline gap: the version bump now lands on a release branch with the kotoshu-ci identity, so future cuts cannot be blocked by branch protection.',
-    ],
-    links: [
-      { label: 'The release', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.9' },
-      { label: 'RubyGems', href: 'https://rubygems.org/gems/kotoshu/versions/1.0.9' },
     ],
   },
 
@@ -572,40 +487,6 @@ export const NEWS: NewsEntry[] = [
       { label: 'The full scorecard', href: '/grammars' },
       { label: 'Models on Hugging Face', href: 'https://huggingface.co/kotoshu' },
     ],
-  },  {
-    slug: 'gem-1-0-6-fixes',
-    date: '2026-09-15',
-    kind: 'release',
-    title: 'kotoshu 1.0.6: four fixes and an honest library',
-    summary:
-      'Expired caches resolve instead of raising, the dictionary catalog reaches its repo again, a suggestion crash on tied scores is gone, and every URL the library builds now points somewhere live.',
-    senses: [
-      'An expired-but-present cache resolves: `Kotoshu.correct?` no longer raises `ResourceNotSetupError` for a language whose cached dictionary metadata predates bookkeeping, and `kotoshu setup --list` agrees with resolve. TTL now means refresh-at-setup, never absence-at-read.',
-      '`Dictionaries::Catalog` fetches from the `v1` branch - every catalog download had been a 404 against a branch the dictionary repository abandoned. `NgramSuggest` no longer crashes with `comparison of Array with Array` when tied root scores span mixed dictionary entry shapes; the sort compares scores only. The deprecated dictionaries URL default and a dead model-URL fallback joined the fix.',
-      'The typo layer hardened: a prebuilt matrix now carries the sha of the exact full-tier vocabulary it was derived over, and an arm that does not pair with the cached tier derives instead of answering wrong slates. The signature file parses for the first time, all 32 example walkthroughs run, and `kotoshu-lsp` 0.1.2 floors on the 1.0 engine line.',
-    ],
-    links: [
-      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
-      { label: 'CHANGELOG', href: 'https://github.com/kotoshu/kotoshu/blob/main/CHANGELOG.md' },
-    ],
-  },
-  {
-    slug: 'gem-1-0-5-instant-arming',
-    date: '2026-09-14',
-    kind: 'release',
-    title: 'kotoshu 1.0.5: typo arming becomes a download',
-    summary:
-      'The typo-retrieval layer now ships prebuilt matrices for all six full-feature languages, setup backfills them on existing installs, and the engine records how it armed - plus a weekly guard against stale extension pins. The Rust crate follows at 0.2.1.',
-    senses: [
-      '`kotoshu setup LANG --typo` now ends with the language\'s 26 MB KTM1 matrix in the cache, and an install set up before the matrices existed picks one up on its next setup run instead of deriving the index at load time. Arming measures about half a second where deriving took 25 to 45 seconds, and German - the language where the hybrid\'s benchmark win is largest - arms in 511 ms against 44.9 s derived.',
-      'The engine records which path won: `Kotoshu::Typo::Engine#armed_via` answers `:matrix` or `:derived`, `Kotoshu::ResourceManager.setup?(lang, resource: :typo_matrix)` probes the artifact, and `kotoshu setup --list` prints per-resource detail such as `en: spelling, model, typo, typo-matrix`. A stale extension can no longer silently fall back to deriving - a weekly workflow compares the extension\'s kotoshu-rs pin against main and fails loudly with the fix recipe, and the release verify job installs the shipped gem and asserts the native surface before green-lighting a cut.',
-      'The Rust crate follows at 0.2.1 with the public matrix surface (`TypoEngine::from_matrix`, `TypoIndex::parse_ktm1`/`write_rows`), and the model registry grew a fetchability gate: every primary, mirror, and vocab URL is probed with ranged requests on each pull request and before every release, so a dead mirror can never reach a tag again.',
-    ],
-    links: [
-      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
-      { label: 'crate on crates.io', href: 'https://crates.io/crates/kotoshu' },
-      { label: 'registry', href: 'https://github.com/kotoshu/models-fasttext-onnx' },
-    ],
   },
   {
     slug: 'typo-retrieval-live',
@@ -625,38 +506,6 @@ export const NEWS: NewsEntry[] = [
     ],
   },
   {
-    slug: 'gem-1-0-2',
-    date: '2026-09-12',
-    kind: 'release',
-    title: 'kotoshu 1.0.2: the Rust engine installs precompiled',
-    summary:
-      'gem install kotoshu now resolves a precompiled native platform gem on Linux, macOS, and Windows, so the Rust engine runs with no compiler toolchain, and the backend default became auto: use the native engine when it loads, fall back to pure Ruby when it does not.',
-    senses: [
-      'Five platform gems ship alongside the pure-Ruby gem — x86_64-linux, aarch64-linux, arm64-darwin, x86_64-darwin, and x64-mingw-ucrt — each carrying the compiled extension inside the gem and built natively on its own runner. The CI matrix proves every one by installing the platform gem into a toolchain-free environment and asserting that the native engine engages. RubyGems picks the platform gem automatically on a matching machine, and every other platform, including musl Linux, resolves the pure-Ruby gem exactly as before.',
-      'The backend setting now defaults to auto, which selects the native engine when the extension loads and silently uses pure Ruby when it does not; KOTOSHU_BACKEND=native and KOTOSHU_BACKEND=ruby still force an engine explicitly. No output changes anywhere: both engines remain pinned to the frozen 2,630-vector conformance contract. The Docker CI image follows in the same arc by dropping its build-tool layer in favor of the platform gem.',
-    ],
-    links: [
-      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
-      { label: 'Install paths', href: '/install' },
-    ],
-  },
-  {
-    slug: 'gem-1-0-1',
-    date: '2026-09-12',
-    kind: 'release',
-    title: 'kotoshu 1.0.1: deterministic ranking by construction',
-    summary:
-      'The gem now embeds the frozen Kelly frequency tiers, so a machine with a cold cache ranks suggestions exactly like the frozen conformance vectors, without any download, CI seeding, or dataset switch at cache expiry.',
-    senses: [
-      'This release closes the last dataset-divergence path. The frequency provider now falls back from the cache to the frozen embedded tiers before the local YAML file, and the embedded table is generated from the same arrays the Rust engine compiles in, with provenance and the upstream checksum stored inside the file. The empty-cache conformance comparison over all 2,630 vectors passes byte for byte with no cache present at all.',
-      'The patch also threads the baseline suggestion-skip through the Jekyll generator, so baselined builds stop paying the sweep for covered words, matching the CLI and Rake paths. kotoshu-server 1.0.1 fixes its runtime floor, because the ~> 0.6 cap it had shipped with silently excluded the 1.x gem.',
-    ],
-    links: [
-      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
-      { label: 'Determinism writeup', href: '/news/gem-0-11-1' },
-    ],
-  },
-  {
     slug: 'evidence-2026-09',
     date: '2026-09-12',
     kind: 'docs',
@@ -672,24 +521,6 @@ export const NEWS: NewsEntry[] = [
     links: [
       { label: 'Error budgets', href: '/docs/performance' },
       { label: 'Playground', href: '/playground' },
-    ],
-  },
-  {
-    slug: 'kotoshu-1-0',
-    date: '2026-09-10',
-    kind: 'release',
-    title: 'kotoshu 1.0.0: the stability freeze',
-    summary:
-      'The coordinated 1.0 cut: the Ruby gem, @kotoshu/wasm, and kotoshu-server all reach 1.0.0 with the public surface frozen and the 2,630-vector Ruby==Rust conformance contract gated in CI on both sides.',
-    senses: [
-      'Version 1.0 freezes the strict two-stage resource model, in which setup is never implicit and the hot path never downloads; the CLI exit codes 0 through 3 and the JSON and SARIF output shapes; the kotoshu.resources/v1 registry schema and the /v1 HTTP prefix; the extension points for custom dictionary types and suggestion algorithms; and the behavioral contract itself, which is the set of 2,630 frozen conformance vectors that the Ruby and Rust engines must both match byte for byte, now enforced by CI jobs in both repositories.',
-      'The last blocker before the cut was found by running the audit checklist, not by a user: suggestion ranking silently changed when the frequency cache passed its 7-day TTL, because the reader fell back to a differently-curated local dataset. Fixed, tested with the cache deliberately expired, and the compare job added so the invariant can never drift silently again.',
-      'At 1.0 the gem is on RubyGems, @kotoshu/wasm is on npm with loadPack language packs for English, German, and Portuguese, and kotoshu-server ships model-aware checking. The GitHub action runs in six repositories including this one, and kotoshu-lsp, PyPI, crates.io, the Go client, and the zero-install playground complete the channel picture.',
-    ],
-    links: [
-      { label: 'Docs home', href: '/docs' },
-      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
-      { label: 'Performance and correctness', href: '/docs/performance' },
     ],
   },
   {
@@ -1244,11 +1075,241 @@ export const NEWS: NewsEntry[] = [
 ]
 
 /**
- * Delisted from the index and feeds (news editorial policy: a meta post about
- * the site itself). The record is kept here for history; its URL
- * /news/site-launch/ redirects to the first real entry.
+ * Delisted from the index and feeds. The record is kept here for history, and
+ * the `redirects` map in astro.config.mjs sends each URL to the entry that
+ * replaced it, so no published URL is left to 404.
+ *
+ * - site-launch: a meta post about the site itself (news editorial policy);
+ *   /news/site-launch/ redirects to the first real entry.
+ * - the twelve kotoshu 1.0 per-version release notes (1.0.0 to 1.0.19): folded
+ *   into the release-train digest /news/kotoshu-1-0-release-train/, which
+ *   carries the through-line and leaves the per-version detail to the
+ *   changelog and the compare view.
  */
 export const ARCHIVED_NEWS: NewsEntry[] = [
+
+  {
+    slug: 'gem-1-0-19-ruby-4-1-precompiled-engine',
+    date: '2026-12-26',
+    kind: 'release',
+    title: 'kotoshu 1.0.19: a precompiled Ruby 4.1 engine for Linux x86_64 and arm64 and both macOS families',
+    summary:
+      'Ruby 4.1 installs on x86_64-linux, aarch64-linux, arm64-darwin and x86_64-darwin now resolve a platform gem built against Ruby 4.1.0 final — no compiler, no source build. The other six platform gems still build from source on 4.1 until the cross-build images carry the final Ruby.',
+    senses: [
+      'kotoshu 1.0.15 to 1.0.18 capped every platform gem below 4.1 because the cross-build image only carries 4.1.0-preview1 (ABI 5), whose binaries abort on the 4.1.0 final runtime; a Ruby 4.1 install had to compile the extension. rake-compiler-dock 1.13.0 (2026-12-26) ships Ruby 4.1.0 final images but no Rust toolchain, and the rbsys images that add Rust still carry preview1 (oxidize-rb/rb-sys#816).',
+      'kotoshu 1.0.19 compiles the Ruby 4.1 slice natively on Ruby 4.1.0 final — ubuntu-22.04 x86_64 and arm64 (the dock image base, glibc 2.35), macos-15 arm64 and macos-15-intel with the 11.0 deployment target — and merges it into the cross-built gem as lib/kotoshu/4.1/kotoshu_native.<dlext> (scripts/merge_ruby_slice.rb). Those four platform gems declare Ruby >= 3.1 and < 4.2.dev.',
+      'The musl gems (x86_64, aarch64, arm), arm-linux and both mingw-ucrt gems keep the < 4.1.dev cap: no Ruby 4.1 host exists for them yet (RubyInstaller ships no 4.1) and the rbsys images do not carry 4.1.0 final. A Ruby 4.1 install there builds the extension from source through the rb-sys stable-API fallback; the precompiled slice follows when the images do (kotoshu/kotoshu#405).',
+      'The Ruby 4.1 CI legs on the four hosts install the platform gem and assert that the 4.1 versioned slice is the one that loaded, and the release verify job fails unless the RubyGems ruby_version of those four gems admits Ruby 4.1.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-17-ruby-4-1-final-complete-platform-set',
+    date: '2026-12-26',
+    kind: 'release',
+    title: 'kotoshu 1.0.17: Ruby 4.1.0 final support with the complete 12-artifact set',
+    summary:
+      'On Ruby 4.1.0 final a prebuilt lutaml before 0.12.48 loads a preview1-built 4.1 slice and segfaults; kotoshu keeps lutaml on its pure-Ruby KV lane for that combination, the 4.1 CI legs are required, and 1.0.17 restores the platform gems that 1.0.16 could not cross-build.',
+    senses: [
+      'Ruby 4.1.0 final reached the CI legs through ruby/setup-ruby v1.350.1: the 4.1 macOS leg segfaulted in lutaml/native.rb:134 (register_plan). The prebuilt lutaml 0.12.47 gem carries a Ruby 4.1 slice built against 4.1.0-preview1 (ABI 5), the final runtime declares ABI 8, and a release Ruby performs no ABI gate, so the slice loads and aborts (kotoshu/kotoshu#405).',
+      'Kotoshu::LutamlCompat (added in 1.0.16): on Ruby 4.1 with a prebuilt lutaml gem before 0.12.48 it sets Lutaml::Model::Config.native_kv_lane to :ruby, the lane that returns before the extension is probed, so the slice is never loaded. A source-built lutaml, lutaml 0.12.48 and later (which withhold the 4.1 slice) and a lane the host chose explicitly keep their setting.',
+      'The 1.0.16 release published only 4 of the 12 artifacts: inside the cross-build dock (host Ruby 4.1.0-preview1) the bundle could not install the lutaml 0.12.48 platform gems, which cap below 4.1, and the lutaml source build fails for every target but the host platform. kotoshu 1.0.17 pins lutaml 0.12.47 in the dock bundle only (while RUBY_CC_VERSION is set), and all 10 platform gems build again; the root Cargo workspace also excludes vendor/ and tmp/ so a Ruby 4.1 source build under vendor/bundle is not mistaken for a workspace member.',
+      'The rake matrix runs its Ruby 4.1 ubuntu and macOS legs as required on the 4.1.0 final runtime (the required-rubies input of metanorma/ci#608). The precompiled 4.1 slice stays withheld until rake-compiler-dock ships Ruby 4.1.0 final in a stable image (rake-compiler/rake-compiler-dock#222); a Ruby 4.1 install builds the extension from source.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-15-ruby-4-1-slice-withheld',
+    date: '2026-12-25',
+    kind: 'release',
+    title: 'kotoshu 1.0.15: the Ruby 4.1 platform slice is withheld until the dock carries 4.1.0 final',
+    summary:
+      'Ruby 4.1.0 was released on 2026-12-25 with ABI 8, while the 1.13 dock image builds 4.1.0-preview1 (ABI 5); the Ruby 4.1 slice shipped in 1.0.14 is withdrawn, and a Ruby 4.1 install builds the extension from source.',
+    senses: [
+      'Ruby 4.1.0 was released on 2026-12-25 and declares binary ABI 8; the rake-compiler-dock 1.13 image used by the cross-builds was built on 2026-12-07 and carries 4.1.0-preview1, ABI 5. A release Ruby performs no ABI gate when it loads an extension, so the preview1-built Ruby 4.1 slice in kotoshu 1.0.14 loaded on 4.1.0 final — verified on ruby 4.1.0, revision 149c31e378 — against a superseded ABI. The sibling gems withheld the same leg (lutaml/lutaml#1937, parsanol/parsanol#701).',
+      'kotoshu 1.0.15 is on RubyGems with the same 12 artifacts as 1.0.14, and every platform gem now declares Ruby >= 3.1 and < 4.1.dev (aarch64-mingw-ucrt >= 3.4 and < 4.1.dev). A Ruby 4.1 install therefore resolves the source gem and builds the extension from source through the rb-sys stable-API fallback; the tracking issue is kotoshu/kotoshu#405.',
+      'The native-gems workflow gains a Ruby 4.1 leg that installs the source gem on Ruby 4.1 with a Rust toolchain and asserts that the native engine loads, which proves the published-form path a Ruby 4.1 user takes while the precompiled slice is withheld.',
+      'The Ruby 4.1 slice returns to the platform gems when an rbsys image built against Ruby 4.1.0 final exists; the shared CI matrix runs Ruby 4.1 as experimental until metanorma/ci#608 graduates it (kotoshu made its own 4.1 legs required in 1.0.16).',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-14-ruby-4-1-platform-gems-yeptris',
+    date: '2026-12-23',
+    kind: 'release',
+    title: 'kotoshu 1.0.14: Ruby 4.1 platform gems, Ractor support and Yeptris JSON',
+    summary:
+      'The platform gems extended to Ruby 4.1 on the rake-compiler-dock 1.13 image (that slice was withdrawn in 1.0.15); the public API runs from non-main Ractors, and JSON goes through Yeptris::JSON.',
+    senses: [
+      'kotoshu 1.0.14 is on RubyGems with the same 12 artifacts as 1.0.13: ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt and the x64-mingw32 stub. The platform gems declare Ruby >= 3.1 and < 4.2.dev, and aarch64-mingw-ucrt declares >= 3.4 and < 4.2.dev. The Ruby 4.1 slice was withdrawn in kotoshu 1.0.15: it was built against 4.1.0-preview1 (ABI 5), while 4.1.0 final declares ABI 8.',
+      'The native slices are cross-compiled with oxidize-rb/actions/cross-gem on the rake-compiler-dock 1.13 image (the rbsys docker-rake-compiler-dock-1.13 tag), which carries Ruby 4.1.0 with 4.0.7, 3.4.11, 3.3.12, 3.2.11 and 3.1.7. The Ruby set is passed through RUBY_CC_VERSION, which rb-sys-dock reads directly when --ruby-versions is omitted; the release resolved lutaml 0.12.39, whose platform gems allow Ruby 4.1.',
+      'JSON parsing and generation in the gem go through Yeptris::JSON from the yeptris runtime dependency (>= 0.6) rather than the json gem: Yeptris::JSON.load parses, Yeptris::JSON.dump writes compact output or pretty output with pretty: true, and Yeptris::JSON::ParseError reports parse failures. The library, the spec suite, the Rakefile sync task and the documented examples are migrated, and kotoshu code no longer requires the json gem.',
+      'The release also carries the Ractor support merged after 1.0.13: the public API — Kotoshu.correct?, .suggest, .check, grammar_check, detect_language, the language and dictionary registries, and the native engine — runs from non-main Ractors, with per-Ractor state kept in Kotoshu::RactorLocal storage and static tables published shareable. Kotoshu::Native::LidModel#detect returns the typed Kotoshu::Language::Detection.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-13-precompiled-platform-gems',
+    date: '2026-12-20',
+    kind: 'release',
+    title: 'kotoshu 1.0.13: precompiled platform gems for every RubyGems platform',
+    summary:
+      'The release adds precompiled gems for musl, arm-linux, Windows on ARM and an x64-mingw32 stub — ruby plus 11 platform gems, all install without a compiler.',
+    senses: [
+      'kotoshu 1.0.13 is on RubyGems with a precompiled platform gem for every RubyGems platform (12 artifacts): ruby (source), x86_64-linux, aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, arm-linux, arm-linux-musl, arm64-darwin, x86_64-darwin, x64-mingw-ucrt, aarch64-mingw-ucrt, and an x64-mingw32 stub.',
+      'The platform gems are cross-compiled with oxidize-rb/actions/cross-gem (rb-sys-dock) for Ruby 3.1–4.0 — the parsanol-ruby pattern — and smoke-tested on their own hosts (Linux x86_64/ARM64, macOS ARM64/x86_64, Windows x64/ARM64) for the Rust engine loading with the auto default.',
+      'The extension loader now also looks for the per-Ruby-ABI binary that cross-compiled gems carry (lib/kotoshu/<3.1..4.0>/kotoshu_native), with the flat path as fallback.',
+      'The RubyGems verify guard was raised from 6 to the full 12-artifact platform set.',
+    ],
+    links: [
+      { label: 'Install', href: '/install' },
+      { label: 'The gem', href: 'https://rubygems.org/gems/kotoshu' },
+    ],
+  },
+
+  {
+    slug: 'kotoshu-1-0-12-source-registry-and-bom',
+    date: '2026-12-12',
+    kind: 'release',
+    title: 'kotoshu 1.0.12: the source registry ships with the gem; lutaml 0.12; the BOM is published',
+    summary:
+      'The gem release carries the ratified source-registry specification at 1.0.0, run-envelope capture with a privacy gate, the corpus-recipe scripts and the restored language lanes, alongside the move to lutaml 0.12.',
+    senses: [
+      'kotoshu 1.0.12 was tagged on 2026-12-12 and published on RubyGems. The release carries the Source Registry and ML BOM Specification ratified at version 1.0.0, run-envelope capture in the training job specifications behind a privacy gate that keeps contract-restricted lines out of public records, the corpus-recipe scripts and the deberta-es, deberta-fr and deberta-ru lane configurations that the restored language states were trained from, and the published ML bill of materials under sbom/ in the repository.',
+      'The dependency on lutaml-model was replaced by lutaml at version 0.12 or newer, and the Jekyll documentation bundle was separated into its own Gemfile so the two dependency sets can no longer conflict.',
+      'The NOTICE now states that the Urdu spelling dictionary package is built from Wiktionary and is not a CLE derivative, and the release adds the Clause 16(e) extraction and memorization gate script for the Urdu POS tagger package, with aggregate metrics only.',
+    ],
+    links: [
+      { label: 'Tag v1.0.12', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.12' },
+      { label: 'RubyGems versions', href: 'https://rubygems.org/gems/kotoshu/versions' },
+      { label: 'The bill of materials', href: 'https://github.com/kotoshu/kotoshu/tree/main/sbom' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-9-grammar-release',
+    date: '2026-11-29',
+    kind: 'release',
+    title: 'kotoshu 1.0.9: the grammar release',
+    summary:
+      'The gem release carries the grammar-rule tiers for fourteen languages, the rubyzip security fix, and the native platform builds — closing a seventeen-day gap between the merged fixes and RubyGems.',
+    senses: [
+      'The rubyzip constraint relaxes to >= 2.3, < 4, verified in the shipped gemspec, so Bundler resolves rubyzip 3.4.0 alongside kotoshu and the GHSA-47m2-wp7j-p9vc path-traversal flagging clears for downstream apps.',
+      'Grammar-rule tiers ship in the gem for fourteen languages — ninety-plus original rules, each verified unambiguous in clean text, with Serbian intentionally absent on documented grounds.',
+      'The release also closes a pipeline gap: the version bump now lands on a release branch with the kotoshu-ci identity, so future cuts cannot be blocked by branch protection.',
+    ],
+    links: [
+      { label: 'The release', href: 'https://github.com/kotoshu/kotoshu/releases/tag/v1.0.9' },
+      { label: 'RubyGems', href: 'https://rubygems.org/gems/kotoshu/versions/1.0.9' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-6-fixes',
+    date: '2026-09-15',
+    kind: 'release',
+    title: 'kotoshu 1.0.6: four fixes and an honest library',
+    summary:
+      'Expired caches resolve instead of raising, the dictionary catalog reaches its repo again, a suggestion crash on tied scores is gone, and every URL the library builds now points somewhere live.',
+    senses: [
+      'An expired-but-present cache resolves: `Kotoshu.correct?` no longer raises `ResourceNotSetupError` for a language whose cached dictionary metadata predates bookkeeping, and `kotoshu setup --list` agrees with resolve. TTL now means refresh-at-setup, never absence-at-read.',
+      '`Dictionaries::Catalog` fetches from the `v1` branch - every catalog download had been a 404 against a branch the dictionary repository abandoned. `NgramSuggest` no longer crashes with `comparison of Array with Array` when tied root scores span mixed dictionary entry shapes; the sort compares scores only. The deprecated dictionaries URL default and a dead model-URL fallback joined the fix.',
+      'The typo layer hardened: a prebuilt matrix now carries the sha of the exact full-tier vocabulary it was derived over, and an arm that does not pair with the cached tier derives instead of answering wrong slates. The signature file parses for the first time, all 32 example walkthroughs run, and `kotoshu-lsp` 0.1.2 floors on the 1.0 engine line.',
+    ],
+    links: [
+      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
+      { label: 'CHANGELOG', href: 'https://github.com/kotoshu/kotoshu/blob/main/CHANGELOG.md' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-5-instant-arming',
+    date: '2026-09-14',
+    kind: 'release',
+    title: 'kotoshu 1.0.5: typo arming becomes a download',
+    summary:
+      'The typo-retrieval layer now ships prebuilt matrices for all six full-feature languages, setup backfills them on existing installs, and the engine records how it armed - plus a weekly guard against stale extension pins. The Rust crate follows at 0.2.1.',
+    senses: [
+      '`kotoshu setup LANG --typo` now ends with the language\'s 26 MB KTM1 matrix in the cache, and an install set up before the matrices existed picks one up on its next setup run instead of deriving the index at load time. Arming measures about half a second where deriving took 25 to 45 seconds, and German - the language where the hybrid\'s benchmark win is largest - arms in 511 ms against 44.9 s derived.',
+      'The engine records which path won: `Kotoshu::Typo::Engine#armed_via` answers `:matrix` or `:derived`, `Kotoshu::ResourceManager.setup?(lang, resource: :typo_matrix)` probes the artifact, and `kotoshu setup --list` prints per-resource detail such as `en: spelling, model, typo, typo-matrix`. A stale extension can no longer silently fall back to deriving - a weekly workflow compares the extension\'s kotoshu-rs pin against main and fails loudly with the fix recipe, and the release verify job installs the shipped gem and asserts the native surface before green-lighting a cut.',
+      'The Rust crate follows at 0.2.1 with the public matrix surface (`TypoEngine::from_matrix`, `TypoIndex::parse_ktm1`/`write_rows`), and the model registry grew a fetchability gate: every primary, mirror, and vocab URL is probed with ranged requests on each pull request and before every release, so a dead mirror can never reach a tag again.',
+    ],
+    links: [
+      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
+      { label: 'crate on crates.io', href: 'https://crates.io/crates/kotoshu' },
+      { label: 'registry', href: 'https://github.com/kotoshu/models-fasttext-onnx' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-2',
+    date: '2026-09-12',
+    kind: 'release',
+    title: 'kotoshu 1.0.2: the Rust engine installs precompiled',
+    summary:
+      'gem install kotoshu now resolves a precompiled native platform gem on Linux, macOS, and Windows, so the Rust engine runs with no compiler toolchain, and the backend default became auto: use the native engine when it loads, fall back to pure Ruby when it does not.',
+    senses: [
+      'Five platform gems ship alongside the pure-Ruby gem — x86_64-linux, aarch64-linux, arm64-darwin, x86_64-darwin, and x64-mingw-ucrt — each carrying the compiled extension inside the gem and built natively on its own runner. The CI matrix proves every one by installing the platform gem into a toolchain-free environment and asserting that the native engine engages. RubyGems picks the platform gem automatically on a matching machine, and every other platform, including musl Linux, resolves the pure-Ruby gem exactly as before.',
+      'The backend setting now defaults to auto, which selects the native engine when the extension loads and silently uses pure Ruby when it does not; KOTOSHU_BACKEND=native and KOTOSHU_BACKEND=ruby still force an engine explicitly. No output changes anywhere: both engines remain pinned to the frozen 2,630-vector conformance contract. The Docker CI image follows in the same arc by dropping its build-tool layer in favor of the platform gem.',
+    ],
+    links: [
+      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
+      { label: 'Install paths', href: '/install' },
+    ],
+  },
+
+  {
+    slug: 'gem-1-0-1',
+    date: '2026-09-12',
+    kind: 'release',
+    title: 'kotoshu 1.0.1: deterministic ranking by construction',
+    summary:
+      'The gem now embeds the frozen Kelly frequency tiers, so a machine with a cold cache ranks suggestions exactly like the frozen conformance vectors, without any download, CI seeding, or dataset switch at cache expiry.',
+    senses: [
+      'This release closes the last dataset-divergence path. The frequency provider now falls back from the cache to the frozen embedded tiers before the local YAML file, and the embedded table is generated from the same arrays the Rust engine compiles in, with provenance and the upstream checksum stored inside the file. The empty-cache conformance comparison over all 2,630 vectors passes byte for byte with no cache present at all.',
+      'The patch also threads the baseline suggestion-skip through the Jekyll generator, so baselined builds stop paying the sweep for covered words, matching the CLI and Rake paths. kotoshu-server 1.0.1 fixes its runtime floor, because the ~> 0.6 cap it had shipped with silently excluded the 1.x gem.',
+    ],
+    links: [
+      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
+      { label: 'Determinism writeup', href: '/news/gem-0-11-1' },
+    ],
+  },
+
+  {
+    slug: 'kotoshu-1-0',
+    date: '2026-09-10',
+    kind: 'release',
+    title: 'kotoshu 1.0.0: the stability freeze',
+    summary:
+      'The coordinated 1.0 cut: the Ruby gem, @kotoshu/wasm, and kotoshu-server all reach 1.0.0 with the public surface frozen and the 2,630-vector Ruby==Rust conformance contract gated in CI on both sides.',
+    senses: [
+      'Version 1.0 freezes the strict two-stage resource model, in which setup is never implicit and the hot path never downloads; the CLI exit codes 0 through 3 and the JSON and SARIF output shapes; the kotoshu.resources/v1 registry schema and the /v1 HTTP prefix; the extension points for custom dictionary types and suggestion algorithms; and the behavioral contract itself, which is the set of 2,630 frozen conformance vectors that the Ruby and Rust engines must both match byte for byte, now enforced by CI jobs in both repositories.',
+      'The last blocker before the cut was found by running the audit checklist, not by a user: suggestion ranking silently changed when the frequency cache passed its 7-day TTL, because the reader fell back to a differently-curated local dataset. Fixed, tested with the cache deliberately expired, and the compare job added so the invariant can never drift silently again.',
+      'At 1.0 the gem is on RubyGems, @kotoshu/wasm is on npm with loadPack language packs for English, German, and Portuguese, and kotoshu-server ships model-aware checking. The GitHub action runs in six repositories including this one, and kotoshu-lsp, PyPI, crates.io, the Go client, and the zero-install playground complete the channel picture.',
+    ],
+    links: [
+      { label: 'Docs home', href: '/docs' },
+      { label: 'gem on RubyGems', href: 'https://rubygems.org/gems/kotoshu' },
+      { label: 'Performance and correctness', href: '/docs/performance' },
+    ],
+  },
+
   {
     slug: 'site-launch',
     date: '2026-09-01',
