@@ -179,7 +179,7 @@ export const NEWS: NewsEntry[] = [
     ],
     links: [
       { label: 'models-fasttext-onnx', href: 'https://github.com/kotoshu/models-fasttext-onnx' },
-      { label: 'Registry v1.6.0', href: 'https://github.com/kotoshu/models-fasttext-onnx/releases/tag/v1.6.0' },
+      { label: 'Registry releases', href: 'https://github.com/kotoshu/models-fasttext-onnx/releases' },
       { label: 'The hybrid typo-retrieval layer', href: '/news/typo-retrieval-live' },
       { label: 'Performance docs', href: '/docs/performance' },
       { label: 'The wasm engine, 0.2.0 to 0.5.0', href: '/news/wasm-0-2-to-0-5-release-train' },
