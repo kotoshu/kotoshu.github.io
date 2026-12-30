@@ -161,7 +161,7 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
             Sources: <a href={GRAMMAR_STATE_OF_THE_ART.chinese.source} class="hover:text-[var(--color-accent)] underline" rel="noopener">{GRAMMAR_STATE_OF_THE_ART.chinese.sourceLabel}</a>.
           </p>
           <p class="mt-4 text-[13px] leading-6 text-[var(--color-text-2)]">
-            The v0.2.0 weights previously shipped in this repo make no edits through the fixed evaluation pipeline (F0.5 0.0 on the zh held-out slices). The weights now shipped are v11, re-verified 2026-12-16: 0.661 / 0.788 on the zh held-out pairs, real-error slices at 0.111 (NLPCC-style) and 0.349 (CSCD-style). Japanese and Korean are measured on the same artifact (0.319 JWTD, 0.129 Korean held-out).
+            The v0.2.0 weights previously shipped in this repo make no edits through the fixed evaluation pipeline (F0.5 0.0 on the zh held-out slices). The weights now shipped are v11, re-verified 2026-12-16: 0.661 / 0.788 on the zh held-out pairs at MIN_CONFIDENCE 0.0, 0.807 / 0.905 at the calibrated 0.95 shipped in serving.json; real-error slices at 0.111 (NLPCC-style) and 0.349 (CSCD-style). Japanese and Korean are measured on the same artifact (0.319 JWTD, 0.129 Korean held-out).
           </p>
         </div>
       </div>
