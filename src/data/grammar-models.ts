@@ -88,7 +88,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.9803',
       protocol:
-        'Strict span scorer with artifact guards; 1,239-sentence held-out probe decoded from this exact artifact via the SpmBpe serving path, 1 round (P 0.997, R 0.918). Ruby product surface on the same artifact: 0.9302 (MIN_CONFIDENCE-calibrated at 0.0).',
+        'Strict span scorer with artifact guards; 1,239-sentence held-out probe decoded from this exact artifact via the SpmBpe serving path, 1 round (P 0.997, R 0.918). Ruby product surface on the same artifact: 0.9485 at MIN_CONFIDENCE 0.999 (P 0.9777, R 0.8475; shipped in serving.json), up from 0.9268 at the default 0.5 (+2.17 pt); at 0.0 it is 0.9302.',
     },
     note: 'deberta-v3-base rung: slow-spm tokenizer + per-word alignment, max_len 128, 3-round schedule. +0.17 F0.5 over the previous mdeberta weights (0.811) at half the shipped size; fp16 weight storage with Cast-to-fp32 nodes (quantize_dynamic collapses deberta activations). v1 remains in the repo history.',
   },
@@ -104,11 +104,11 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     benchmark: {
       name: 'Held-out corruption benchmark',
       metric: 'F0.5',
-      score: '0.668',
+      score: '0.9688',
       protocol:
-        'Strict span scorer; freshly corrupted 908-sentence held-out slice (seed-pinned), decoded from this exact artifact via the SpmBpe serving path, 1 round (P 0.92, R 0.32). Ruby product surface on the same artifact: 0.6999 (MIN_CONFIDENCE-calibrated at 0.0).',
+        'Strict span scorer; freshly corrupted 908-sentence held-out slice (seed-pinned), decoded from this exact artifact via the SpmBpe serving path, 1 round (P 0.9868, R 0.9031). Re-measured 2026-12-30 — the earlier 0.668 / 0.6999 figures did not reproduce on the shipped artifact (the old 473 MB artifact scores 0.5439). Ruby product surface on the same artifact: 0.9178 at MIN_CONFIDENCE 1.0 (P 0.9641, R 0.7698; shipped in serving.json), up from 0.8531 at the default 0.5 (+6.47 pt); at 0.0 it is 0.8554.',
     },
-    note: 'deberta-v3-base rung: slow-spm tokenizer + per-word alignment, max_len 128, 3-round schedule. +4.8pt F0.5 over the previous mdeberta weights (0.620); fp16 weight storage with Cast-to-fp32 nodes. v1 remains in the repo history.',
+    note: 'deberta-v3-base rung: slow-spm tokenizer + per-word alignment, max_len 128, 3-round schedule. The previous es artifact (473 MB) scores 0.5439 through the same lane (the earlier 0.620 figure did not reproduce); fp16 weight storage with Cast-to-fp32 nodes. v1 remains in the repo history.',
   },
   {
     repo: 'grammar-de',
@@ -123,7 +123,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.8018',
       protocol:
-        'Strict span scorer; the same fixed 1,500 held-out single-error sentences (German-Q layout adjacency, umlaut diacritics), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9686, R 0.4748).',
+        'Strict span scorer; the same fixed 1,500 held-out single-error sentences (German-Q layout adjacency, umlaut diacritics), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9686, R 0.4748). Calibrated serving surface on the same artifact: 0.8018 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.7633 at the default 0.5 (+3.85 pt).',
     },
     perf: { ms_per_sentence: 69.5, rounds: 4, peak_rss_mb: 1145.1, platform: "x86-64 runner" },
     note: "deberta-v3-base rung: German's first corruption-gold benchmark. The previous mdeberta weights (2026-10-12) were measured with an LLM-judge gate — a different instrument — so no comparison is stated. Same balanced corruption-pack recipe (German-Q adjacency extracted from the checker's own keyboard grid, umlaut diacritic class; seed 20261123), 3-round schedule, fp16 weight storage. F0.5 declines monotonically with MIN_CONFIDENCE; serving.json ships 0.0.",
@@ -142,7 +142,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.8333',
       protocol:
-        'Strict span scorer; 812 held-out single-error sentences, decoded from this exact artifact through the SpmBpe path, 1 round (P 0.99, R 0.51). Ruby product surface on the same artifact: 0.7382 (MIN_CONFIDENCE-calibrated at 0.0) — the measured serving law for this encoder.',
+        'Strict span scorer; 812 held-out single-error sentences, decoded from this exact artifact through the SpmBpe path, 1 round (P 0.99, R 0.51). Ruby product surface on the same artifact: 0.7413 at MIN_CONFIDENCE 0.9 (P 0.8724, R 0.4631; shipped in serving.json), up from 0.7335 at the default 0.5 (+0.78 pt); at 0.0 it is 0.7382.',
     },
     note: 'deberta-v3-base rung on the same 182,175-row mix (112,567 verified corruption pack + 69,608 GLM-5.3-Flash-verified corrections from the completed v10 teacher pass): slow-spm tokenizer + per-word alignment, max_len 128, 3-round schedule. +0.40 F0.5 over the v11.1 mdeberta weights (0.4315 on the identical gate); fp16 weight storage with Cast-to-fp32 nodes. v11.1 remains in the repo history. Real-learner evaluation pending a licensed corpus.',
   },
@@ -161,7 +161,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       comparison:
         'Real-error: NaCGEC 0.0097 (P .021, R .0031; gold_score, 4 rounds, mc0.5); project slices NLPCC-zh 0.111, CSCD-zh 0.349; Korean held-out 0.129 (Kor-Lang8 0.352, KoLLA 0.073, K-NCT 0.142, Kor-Native 0.254, Kor-Learner 0.146); Japanese held-out (JWTD) 0.319.',
       protocol:
-        'Decoded from this exact artifact, 4 rounds, MIN_CONFIDENCE 0.5 — stable at 0.3 and 0.5. Chinese slices word-segmented with the corpus build\'s own dictionary, Japanese via suika, Korean whitespace; scorer factory/gold_score.py (corruption-gold span F0.5); 254 + 253 held-out single-error sentences, precision 0.66 / 0.77.',
+        'Decoded from this exact artifact, 4 rounds; the recorded 0.661 / 0.788 are the MIN_CONFIDENCE 0.0 operating point (precision 0.66 / 0.77). Calibrated serving surface on the same artifact: 0.8070 (zh-Hans) / 0.9048 (zh-Hant), weighted 0.8558, at MIN_CONFIDENCE 0.95 shipped in serving.json (sweep from 0.7585 at the default 0.5, +9.73 pt). Chinese slices word-segmented with the corpus build\'s own dictionary, Japanese via suika, Korean whitespace; scorer factory/gold_score.py (corruption-gold span F0.5); 254 + 253 held-out single-error sentences.',
     },
     perf: { ms_per_sentence: 251.5, rounds: 4, peak_rss_mb: 1247.7, platform: "x86-64 runner" },
     note: 'One shared mdeberta model over Simplified Chinese, Traditional Chinese, Korean and Japanese (int8 ONNX, 93,560-piece union sentencepiece vocab). v11 supersedes the v0.2.0 weights previously in the repo, which through the fixed evaluation pipeline make no edits on the zh held-out slices (F0.5 0.0); the 2026-10-22 0.996 / 1.000 table was a scorer artifact, and the 2026-10-29 notice was right about those weights.',
@@ -181,7 +181,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       comparison:
         '4.3× the grammar-cjk Korean weights (0.129) on the same 1,582-sentence slice. Public real-learner benchmarks: Kor-Lang8 0.021, KoLLA 0.020 (m2scorer, 4 rounds, mc0.5), K-NCT 0.037 (gold_score), Kor-Native 0.003, Kor-Learner 0.027 (m2scorer).',
       protocol:
-        'Strict span scorer; the same fixed 1,582 held-out sentences (643 gold edits), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.6378, R 0.367).',
+        'Strict span scorer; the same fixed 1,582 held-out sentences (643 gold edits), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.6378, R 0.367). Calibrated serving surface on the same artifact: 0.6545 at MIN_CONFIDENCE 1.0 (P 0.8138, R 0.367; shipped in serving.json), up from 0.5632 at the default 0.5 (+9.13 pt).',
     },
     perf: { ms_per_sentence: 86.3, rounds: 4, peak_rss_mb: 1196.2, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.16 F0.5 (+41%) over the v1 mdeberta weights (0.394, remain in repo history) at a similar size — recall 2.3× (0.16 → 0.367) at equal precision. Same balanced corruption-pack lineage (359,212 pairs; particle swaps, attested conjugation swaps, homophone confusables; seed 20261123), 3-round schedule, fp16 weight storage.',
@@ -200,7 +200,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.9137',
       protocol:
-        'Strict span scorer; 1,500 held-out single-error sentences, precision 0.96, recall 0.76. Decoded from this exact artifact through the SpmBpe serving path, 1 round; the deberta encoder replaces the mdeberta v2 (0.640, 420 MB) at a third of the size. Ruby product surface on the same artifact: 0.8377 (MIN_CONFIDENCE-calibrated at 0.7 — +10.5pt, this encoder needs thresholding).',
+        'Strict span scorer; 1,500 held-out single-error sentences, precision 0.96, recall 0.76. Decoded from this exact artifact through the SpmBpe serving path, 1 round; the deberta encoder replaces the mdeberta v2 (0.640, 420 MB) at a third of the size. Ruby product surface on the same artifact: 0.8433 at MIN_CONFIDENCE 0.6 (P 0.9481, R 0.5847; shipped in serving.json), up from 0.8336 at the default 0.5 (+0.97 pt); 0.8377 at 0.7.',
     },
     capabilities: { gec: true, spell: false, rules: true },
     perf: { ms_per_sentence: 56.9, rounds: 1, peak_rss_mb: 881.3, platform: "x86-64 runner" },
@@ -219,7 +219,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.7902',
       protocol:
-        'Strict span scorer; the same fixed 1,467 held-out single-error sentences across six balanced classes, decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9819, R 0.4438).',
+        'Strict span scorer; the same fixed 1,467 held-out single-error sentences across six balanced classes, decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9819, R 0.4438). Calibrated serving surface on the same artifact: 0.7902 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.6218 at the default 0.5 (+16.84 pt).',
     },
     perf: { ms_per_sentence: 76.0, rounds: 4, peak_rss_mb: 917.2, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.22 F0.5 (+38%) over the wave-1 mdeberta weights (0.571, remain in repo history) at under half the shipped size. Same balanced corruption-pack recipe (seed 20261123), 3-round schedule, fp16 weight storage.',
@@ -237,7 +237,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.739',
       protocol:
-        'Strict span scorer; the same fixed 1,458 held-out single-error sentences, decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.903, R 0.428).',
+        'Strict span scorer; the same fixed 1,458 held-out single-error sentences, decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.903, R 0.428). Calibrated serving surface on the same artifact: 0.7390 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.5756 at the default 0.5 (+16.34 pt).',
     },
     perf: { ms_per_sentence: 77.6, rounds: 4, peak_rss_mb: 924.3, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.17 F0.5 (+31%) over the wave-2 mdeberta weights (0.565, remain in repo history) at under half the shipped size. Same balanced corruption-pack recipe (no diacritic class — Dutch orthography; seed 20261123), 3-round schedule, fp16 weight storage.',
@@ -255,7 +255,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.7698',
       protocol:
-        'Strict span scorer; the same fixed 1,490 held-out single-error sentences across six balanced classes (including the full Polish diacritic set ą ć ę ł ń ó ś ź ż), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9794, R 0.4148).',
+        'Strict span scorer; the same fixed 1,490 held-out single-error sentences across six balanced classes (including the full Polish diacritic set ą ć ę ł ń ó ś ź ż), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9794, R 0.4148). Calibrated serving surface on the same artifact: 0.7698 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.6336 at the default 0.5 (+13.62 pt).',
     },
     perf: { ms_per_sentence: 87.7, rounds: 4, peak_rss_mb: 907.7, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.35 F0.5 (+84%) over the wave-2 mdeberta weights (0.418, remain in repo history) at under half the shipped size. Same balanced corruption-pack recipe (seed 20261123), 3-round schedule, fp16 weight storage with Cast-to-fp32 nodes.',
@@ -273,7 +273,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.8035',
       protocol:
-        'Strict span scorer; the same fixed 1,468 held-out single-error sentences across six balanced classes (Italian accents à è é ì ò ù), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9633, R 0.483).',
+        'Strict span scorer; the same fixed 1,468 held-out single-error sentences across six balanced classes (Italian accents à è é ì ò ù), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9633, R 0.483). Calibrated serving surface on the same artifact: 0.8035 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.7780 at the default 0.5 (+2.55 pt).',
     },
     perf: { ms_per_sentence: 87.7, rounds: 4, peak_rss_mb: 1151.4, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.43 F0.5 (+115%) over the wave-1 mdeberta weights (0.374, remain in repo history) at half the shipped size — recall 4.4× (0.11 → 0.483) at equal precision, the largest delta of the rung. Same balanced corruption-pack recipe (seed 20261123), 3-round schedule, fp16 weight storage.',
@@ -293,7 +293,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       comparison:
         'Public real-learner benchmark: UA-GEC (gec-only test, 2,696 sentences) F0.5 0.0130 (P .0741, R .0030; official m2scorer, 4 rounds, MIN_CONFIDENCE 0.5).',
       protocol:
-        'Strict span scorer; the same fixed 1,366 held-out single-error sentences (Cyrillic keyboard adjacency, і/ї/ґ swaps), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9551, R 0.3895).',
+        'Strict span scorer; the same fixed 1,366 held-out single-error sentences (Cyrillic keyboard adjacency, і/ї/ґ swaps), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9551, R 0.3895). Calibrated serving surface on the same artifact: 0.7401 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.6343 at the default 0.5 (+10.58 pt).',
     },
     perf: { ms_per_sentence: 79.8, rounds: 4, peak_rss_mb: 864.4, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.064 F0.5 (+9.5%) over the wave-2 mdeberta weights (0.676 — the highest bar on the shelf — remain in repo history) at under half the shipped size. Same balanced corruption-pack recipe (seed 20261123), 3-round schedule, fp16 weight storage.',
@@ -311,7 +311,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.7526',
       protocol:
-        'Strict span scorer; the same fixed 1,485 held-out single-error sentences (Turkish-Q layout adjacency, ç ğ ı ö ş ü diacritics), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9614, R 0.4027).',
+        'Strict span scorer; the same fixed 1,485 held-out single-error sentences (Turkish-Q layout adjacency, ç ğ ı ö ş ü diacritics), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9614, R 0.4027). Calibrated serving surface on the same artifact: 0.7526 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.6256 at the default 0.5 (+12.70 pt).',
     },
     perf: { ms_per_sentence: 79.4, rounds: 4, peak_rss_mb: 906.0, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.156 F0.5 (+26%) over the wave-2 mdeberta weights (0.597, remain in repo history) at under half the shipped size. Same balanced corruption-pack recipe (seed 20261123), 3-round schedule, fp16 weight storage.',
@@ -329,7 +329,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.739',
       protocol:
-        'Strict span scorer; the same fixed 1,361 held-out single-error sentences (Serbian Cyrillic layout adjacency — ђ љ њ ћ џ), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.963, R 0.3828).',
+        'Strict span scorer; the same fixed 1,361 held-out single-error sentences (Serbian Cyrillic layout adjacency — ђ љ њ ћ џ), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.963, R 0.3828). Calibrated serving surface on the same artifact: 0.7390 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.6193 at the default 0.5 (+11.97 pt).',
     },
     perf: { ms_per_sentence: 87.8, rounds: 4, peak_rss_mb: 864.7, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.23 F0.5 (+45%) over the wave-2 mdeberta weights (0.509, remain in repo history) at under half the shipped size. Same balanced corruption-pack recipe (seed 20261123), 3-round schedule, fp16 weight storage.',
@@ -347,7 +347,7 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.6471',
       protocol:
-        'Strict span scorer; the same fixed 1,486 held-out single-error sentences (Greek layout adjacency, ά έ ή ί ό ύ ώ accents), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9349, R 0.29).',
+        'Strict span scorer; the same fixed 1,486 held-out single-error sentences (Greek layout adjacency, ά έ ή ί ό ύ ώ accents), decoded from this exact artifact through the SpmBpe serving path, 1 round (P 0.9349, R 0.29). Calibrated serving surface on the same artifact: 0.6471 at MIN_CONFIDENCE 0.0 (shipped in serving.json), up from 0.5477 at the default 0.5 (+9.94 pt).',
     },
     perf: { ms_per_sentence: 103.7, rounds: 4, peak_rss_mb: 869.2, platform: "x86-64 runner" },
     note: 'deberta-v3-base rung: +0.28 F0.5 (+76%) over the wave-2 mdeberta weights (0.367, remain in repo history) at under half the shipped size. Same balanced corruption-pack recipe (6 Greek classes, licensed hunspell vocabulary, seed 20261123), 3-round schedule, fp16 weight storage with Cast-to-fp32 nodes.',
