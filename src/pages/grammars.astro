@@ -183,7 +183,12 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
         <p class="mt-3 text-sm leading-7 text-[var(--color-text-2)]">{GRAMMAR_PLATFORMS.detail}</p>
         <pre class="mt-5 overflow-x-auto rounded-lg bg-[var(--color-bg-dark)] p-4 font-mono text-[12.5px] leading-6 text-[var(--color-text)]"><code>gem install kotoshu
 # fetch a grammar model into the gem cache
-python scripts/fetch_grammar_model.py --lang fr   # → ~/.cache/kotoshu/grammar/fr</code></pre>
+kotoshu grammar fetch fr      # → ~/.cache/kotoshu/grammar/fr
+# correct a sentence with it
+kotoshu grammar correct "Je suis allé au marché." --language fr</code></pre>
+        <p class="mt-4 text-sm leading-7 text-[var(--color-text-2)]">
+          The <a href="/docs/grammar" class="hover:text-[var(--color-accent)] underline">grammar correction docs</a> cover the models, the cache, the serving thresholds, and the API on the CLI, Ruby, HTTP and LSP surfaces.
+        </p>
       </div>
     </div>
   </section>
