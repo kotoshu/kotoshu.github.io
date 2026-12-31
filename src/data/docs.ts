@@ -214,6 +214,15 @@ export const DOCS_PAGES: DocsPageMeta[] = [
       'Kotoshu next to hunspell, aspell, cspell, and LanguageTool: architecture, languages, semantic ability, dependencies, and where each one wins.',
     keywords: 'comparison versus hunspell aspell cspell languagetool codespell differences tradeoffs',
   },
+  {
+    slug: 'enterprise',
+    title: 'Enterprise deployment and compliance',
+    nav: 'Enterprise & air-gapped',
+    section: 'adopt',
+    description:
+      'Air-gapped install of kotoshu-server with Docker and Helm, what is in the box, the CycloneDX ML BOM and image SBOM, licences, the EU AI Act Article 50 note, and the procurement FAQ.',
+    keywords: 'enterprise air-gapped airgapped offline helm kubernetes docker sbom bom cyclonedx compliance procurement security licence license eu ai act article 50',
+  },
 ]
 
 export function docsPath(slug: string): string {
