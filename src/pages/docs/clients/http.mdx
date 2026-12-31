@@ -1,6 +1,6 @@
 import DocsLayout from '~/layouts/DocsLayout.astro'
 
-<DocsLayout slug="clients/http" title="HTTP API server" description="kotoshu-server: seven JSON endpoints over Rack, Sinatra, and Puma — check, suggest, detect, health, version, languages. The contract every SDK speaks.">
+<DocsLayout slug="clients/http" title="HTTP API server" description="kotoshu-server: JSON endpoints over Rack, Sinatra, and Puma — check, suggest, detect, health, version, languages, plus the LanguageTool-compatible /v2/check and /v2/languages. The contract every SDK speaks.">
 <p class="docs-lead">
     `kotoshu-server` is the deployment
     surface for every SDK — Python, JavaScript, and Go all speak this contract, and an OpenAPI 3.1 spec
@@ -53,6 +53,8 @@ pre-warm on start.
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/check`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; text, language?, format? &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; file, word_count, errors: [...] &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/suggest`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; word, language?, max? &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; word, suggestions: [...] &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/detect`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; text &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; language, confidence, engine &#125;</code></td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`GET`</td><td class="px-3 py-2.5">`/v2/languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">[ &#123; name, code, longCode, isVariant &#125; ]</code></td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v2/check`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">text, language? (form or JSON)</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; software, language, matches, warnings &#125;</code></td></tr>
     </tbody>
   </table></div>
   
@@ -90,6 +92,33 @@ curl -X POST http://127.0.0.1:9292/v1/suggest \
 
 {"word":"helo","suggestions":[{"word":"hello","distance":1,"confidence":1.0,
 "source":"edit_distance"}, ...]}
+```
+
+  
+## LanguageTool-compatible API
+
+Editor plugins built for LanguageTool — the VS Code LanguageTool extension, LTeX and other clients — speak the LanguageTool JSON API. `kotoshu-server` implements the subset they need over the same engine as the `/v1` routes:
+
+- `POST /v2/check` accepts the LanguageTool form encoding (`text=...&language=en-US`) or JSON, and returns `software`, `language`, `matches` and `warnings`. Each match carries `message`, `shortMessage`, `replacements` (`value`), `offset`, `length`, `context`, `sentence`, `type` and `rule` (id `KOTOSHU_SPELLING`, `issueType` `misspelling`, category `TYPO`). Offsets and lengths are UTF-16 code units, as the LanguageTool clients expect.
+- `language` accepts a variant such as `en-US` or `auto`, which runs `Kotoshu.detect_language` on the text.
+- Grammar findings from the rule-based `Kotoshu.grammar_check` are added when the request sets `kotoshuGrammar=true`. They carry `issueType` `grammar` and the grammar rule id.
+- `GET /v2/languages` returns the supported languages in the LanguageTool list shape (`name`, `code`, `longCode`, `isVariant`).
+
+The rule and category filters (`enabledRules`, `disabledRules`, `enabledCategories`, `disabledCategories`), the `/v2/words` personal-dictionary endpoints, and the `premiumHint` and `buildDate` fields are not implemented. Request fields for them are accepted and ignored.
+
+```text
+curl -X POST http://127.0.0.1:9292/v2/check \
+-d 'text=helo wrold&language=en-US'
+```
+
+The response follows the LanguageTool shape:
+
+```text
+{"software":{"name":"Kotoshu","version":"...","apiVersion":1,"premium":false},
+"language":{"name":"English","code":"en-US"},
+"matches":[{"message":"Possible spelling mistake found.","shortMessage":"Spelling",
+"replacements":[{"value":"hello"}],"offset":0,"length":4,...}],
+"warnings":{"incompleteResults":false}}
 ```
 
   
