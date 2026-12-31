@@ -10,6 +10,7 @@ import { PROJECTS } from '~/data/projects'
 import { FULL_LANGUAGES, FREQUENCY_LANGUAGES, LANGUAGE_STATS, KELLY_LANGUAGES } from '~/data/languages'
 import { SITE } from '~/data/site'
 import { GRAMMAR_MODELS } from '~/data/grammar-models'
+import { USE_CASES } from '~/data/use-cases'
 
 const byRepo = Object.fromEntries(GRAMMAR_MODELS.map((m) => [m.repo, m]))
 const FEATURED_GRAMMAR = [
@@ -109,12 +110,43 @@ const featured = PROJECTS.filter((p) => p.featured)
     </div>
   </section>
 
+  <!-- Use cases -->
+  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-inset)]">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
+      <SectionHeading
+        jp="用途"
+        sense={2}
+        eyebrow="Use cases"
+        title="Six jobs, one engine"
+        lead="Each use case states the problem, the way Kotoshu answers it, and the channel to start from. The figures come from the published artifacts."
+      />
+      <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {USE_CASES.map((u, i) => (
+          <a
+            href={`/use-cases#${u.id}`}
+            class="group rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6 transition-all duration-300 hover:border-[var(--color-accent)] hover:shadow-lg hover:shadow-black/[0.03] animate-in"
+            style={`transition-delay:${i * 60}ms`}
+          >
+            <span class="kanji text-2xl text-[var(--color-accent)]" lang="ja" aria-hidden="true">{u.kanji}</span>
+            <h3 class="mt-3 text-base font-semibold text-[var(--color-text)]">{u.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-[var(--color-text-2)]">{u.headline}</p>
+          </a>
+        ))}
+      </div>
+      <p class="mt-8 text-center text-sm">
+        <a href="/use-cases" class="text-[var(--color-accent)] hover:underline">
+          The use cases in full — capabilities, channels and teams →
+        </a>
+      </p>
+    </div>
+  </section>
+
   <!-- Grammar models -->
   <section class="border-t border-[var(--color-border)]">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="訂正"
-        sense={2}
+        sense={3}
         eyebrow="Grammar models"
         title={'Grammar correction for ' + GRAMMAR_COUNT + ' languages, measured on held-out benchmarks'}
         lead="Each language ships one single-file ONNX artifact, decoded from the shipped file and scored on the fixed held-out benchmark that its earlier weights measured on. The scorecard records both numbers, so every comparison names its data."
@@ -146,7 +178,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="使う人"
-        sense={3}
+        sense={4}
         eyebrow="Who it serves"
         title="One engine serves five audiences"
         lead="Five audiences start from five entry points, which range from a Ruby API to a one-line GitHub Action."
@@ -168,6 +200,11 @@ const featured = PROJECTS.filter((p) => p.featured)
           </a>
         ))}
       </div>
+      <p class="mt-8 text-center text-sm">
+        <a href="/audiences" class="text-[var(--color-accent)] hover:underline">
+          The audiences guide — what each role needs and what to install →
+        </a>
+      </p>
     </div>
   </section>
 
@@ -176,7 +213,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="生態系"
-        sense={4}
+        sense={5}
         eyebrow="The ecosystem"
         title="The gem sits at the center of the ecosystem"
         lead="Every other surface is a thin adapter over the same engine, so the checking logic exists in one place."
@@ -212,7 +249,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="言葉"
-        sense={5}
+        sense={6}
         eyebrow="Language support"
         title={`${LANGUAGE_STATS.fullFeature} languages are fully featured, and ${LANGUAGE_STATS.dictionariesStaged} more have dictionaries staged`}
         lead="A fully featured language carries spelling with affixes, semantic reranking, and keyboard-aware suggestions; frequency ranking accompanies the languages for which Kelly data exists."
@@ -270,7 +307,7 @@ const featured = PROJECTS.filter((p) => p.featured)
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
       <SectionHeading
         jp="思想"
-        sense={6}
+        sense={7}
         eyebrow="Principles"
         title="How Kotoshu is built"
       />

@@ -83,13 +83,17 @@ yet — configuration lives in XDG files and environment variables.
 ## From LanguageTool
 
   
-Be clear-eyed here: Kotoshu does not compete on grammar. LanguageTool's rule
-library — thousands of grammar, punctuation, and style rules across dozens of
-languages — has no equivalent in Kotoshu today; grammar rule packs are a
-roadmap item, not a feature. What Kotoshu offers is spelling with optional
-semantic reranking of suggestions, resource downloads on demand, and a CI
-story built on exit codes and SARIF. If you need grammar now, run both side
-by side and let each do its half.
+LanguageTool and Kotoshu overlap in grammar correction and differ in the
+mechanism. LanguageTool ships a hand-written rule library — thousands of
+grammar, punctuation, and style rules across dozens of languages — while
+Kotoshu ships one neural grammar model per language (fifteen public models,
+each a single-file ONNX artifact scored on a published benchmark; the
+English model measures F0.5 0.6082 on the official CoNLL-14 M² scorer) and
+POS-keyed grammar rules in the engine. What Kotoshu adds is spelling with
+optional semantic reranking of suggestions, resource downloads on demand,
+and a CI story built on exit codes and SARIF. If you need the rule breadth
+of LanguageTool for a language without a Kotoshu model, run both side by
+side.
 
   <div class="mt-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-inset)] p-5 text-sm leading-7 text-[var(--color-text-2)]">
     <p>

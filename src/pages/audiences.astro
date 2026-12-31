@@ -3,6 +3,9 @@ import BaseLayout from '~/layouts/BaseLayout.astro'
 import VerticalAccent from '~/components/VerticalAccent.astro'
 import SectionHeading from '~/components/SectionHeading.astro'
 import { AUDIENCES } from '~/data/audiences'
+import { USE_CASES } from '~/data/use-cases'
+
+const useCaseById = Object.fromEntries(USE_CASES.map((u) => [u.id, u]))
 
 const ICONS: Record<string, string> = {
   code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
@@ -22,7 +25,7 @@ const ICONS: Record<string, string> = {
         jp="使う人"
         eyebrow="Audiences"
         title="Kotoshu serves five audiences"
-        lead="Each section below describes what one audience needs from Kotoshu and which channel to install."
+        lead="Each section below describes what one audience needs from Kotoshu and which channel to install. The use cases page names the jobs these audiences bring to the engine."
       />
     </div>
   </section>
@@ -78,6 +81,19 @@ const ICONS: Record<string, string> = {
                 </a>
               ))}
             </div>
+            {a.useCases && a.useCases.length > 0 && (
+              <p class="mt-4 text-sm leading-6 text-[var(--color-text-3)]">
+                Use cases:{' '}
+                {a.useCases.map((id, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={`/use-cases#${id}`} class="text-[var(--color-accent)] hover:underline">
+                      {useCaseById[id]?.title ?? id}
+                    </a>
+                  </>
+                ))}
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -40,11 +40,11 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">ML-ranked suggestions; no embedding rerank</td>
       </tr>
       <tr class="border-t border-[var(--color-border)]">
-        <td class="px-3 py-2.5 text-[var(--color-text)]">Grammar rules</td>
-        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Roadmap — rule packs planned</td>
+        <td class="px-3 py-2.5 text-[var(--color-text)]">Grammar correction</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Neural GECToR-style models, one single-file ONNX per language (15 public models; English CoNLL-14 M² F0.5 0.6082, calibrated 0.6172), plus POS-keyed grammar rules in the engine</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">— (spelling only)</td>
-        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Yes — thousands of rules, the benchmark</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Yes — thousands of grammar, punctuation and style rules across dozens of languages</td>
       </tr>
       <tr class="border-t border-[var(--color-border)]">
         <td class="px-3 py-2.5 text-[var(--color-text)]">Editor integration</td>
@@ -83,7 +83,7 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
       </tr>
       <tr class="border-t border-[var(--color-border)]">
         <td class="px-3 py-2.5 text-[var(--color-text)]">Size on disk</td>
-        <td class="px-3 py-2.5 text-[var(--color-text-2)]">~5 MB per language; ONNX model optional (~230–460 MB)</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">~5 MB per language; grammar models 183–845 MB each (optional)</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">A few MB per language</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">Tens of MB with Node</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">Hundreds of MB with Java and rule data</td>
@@ -101,7 +101,10 @@ whichever channel fits your stack: a library or CLI in Ruby, an embedded
 engine through wasm, Python, or Rust, a self-hosted HTTP service, or a
 GitHub Action with baselines and SARIF. Choose it too if fetching
 dictionaries, frequency lists, and models on demand beats vendoring them,
-and if you want suggestions reranked by context.
+if you want suggestions reranked by context, or if you want grammar
+correction from a per-language ONNX model measured on a published protocol:
+the English model reports F0.5 0.6082 on the official CoNLL-14 M² scorer
+(0.6172 at its calibrated operating point).
 
   
 Choose the incumbents when tooling maturity matters more than semantic
@@ -110,9 +113,14 @@ cspell if committed-in-repository configuration for a polyglot codebase is
 the deciding factor, which is its strength today.
 
   
-Choose LanguageTool if grammar breadth is the requirement. Nothing else in
-this table approaches its rule library, and pretending otherwise would not
-make it true.
+Choose LanguageTool when the breadth of a hand-written rule library is the
+requirement. Its grammar, punctuation and style rules span dozens of
+languages, and they cover ground the neural grammar models of Kotoshu do
+not attempt. The Kotoshu grammar models answer the same need from another
+direction — fifteen public neural models, each a single-file ONNX artifact
+scored on a published benchmark with its protocol stated. For a language
+without a Kotoshu model, the LanguageTool rule library remains the broader
+instrument, and the two tools can run side by side.
 
   <div class="mt-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-inset)] p-5 text-sm leading-7 text-[var(--color-text-2)]">
     <p>

@@ -1,6 +1,7 @@
 import { SITE, NAV } from './site'
 import { PROJECTS } from './projects'
 import { AUDIENCES } from './audiences'
+import { USE_CASES } from './use-cases'
 import { FULL_LANGUAGES, FREQUENCY_LANGUAGES, LANGUAGE_ROADMAP, LANGUAGE_STATS, MODEL_LANGUAGES } from './languages'
 import { DOCS_PAGES, docsPath } from './docs'
 import { NEWS } from './news'
@@ -43,6 +44,15 @@ export function buildSearchIndex(): SearchEntry[] {
       description:
         'All thirteen repositories: the core gem and its Rust core, LSP server, HTTP API, Python / JS / Go SDKs, GitHub Action, Docker image, and the content repos.',
       keywords: 'ecosystem repositories repos gems sdks action docker rust kotoshu-rs native c abi wasm bindings',
+    },
+    {
+      id: 'page-use-cases',
+      url: '/use-cases',
+      title: 'Use cases — what teams use Kotoshu for',
+      section: 'Pages',
+      description:
+        'Six jobs Kotoshu is built for: technical documentation and standards, editors, pull-request quality gates, products and applications, multilingual teams, and offline or regulated environments.',
+      keywords: 'use cases solutions teams organizations adoption docs standards editors ci gate api product multilingual offline regulated air-gapped',
     },
     {
       id: 'page-audiences',
@@ -129,6 +139,17 @@ export function buildSearchIndex(): SearchEntry[] {
       section: 'Audiences',
       description: `${a.headline}. ${a.who}`,
       keywords: `${a.install} ${a.projects.map((p) => p.label).join(' ')}`,
+    })
+  }
+
+  for (const u of USE_CASES) {
+    entries.push({
+      id: `use-case-${u.id}`,
+      url: `/use-cases#${u.id}`,
+      title: u.title,
+      section: 'Use cases',
+      description: `${u.headline} ${u.problem}`,
+      keywords: `${u.kanji} ${u.capabilities.join(' ')} ${u.audiences.join(' ')} ${u.projects.join(' ')}`,
     })
   }
 

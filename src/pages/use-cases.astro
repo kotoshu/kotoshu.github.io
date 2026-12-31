@@ -1,0 +1,186 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import VerticalAccent from '~/components/VerticalAccent.astro'
+import SectionHeading from '~/components/SectionHeading.astro'
+import { USE_CASES, DISTINCTIONS, CUSTOMER_SEGMENTS } from '~/data/use-cases'
+import { AUDIENCES } from '~/data/audiences'
+import { PROJECTS } from '~/data/projects'
+
+const audienceById = Object.fromEntries(AUDIENCES.map((a) => [a.id, a]))
+const projectById = Object.fromEntries(PROJECTS.map((p) => [p.id, p]))
+const useCaseById = Object.fromEntries(USE_CASES.map((u) => [u.id, u]))
+
+/** Renders `inline code` spans authored in the data file. */
+const inline = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/`([^`]+)`/g, '<code class="font-mono text-[12.5px] text-[var(--color-text)]">$1</code>')
+---
+
+<BaseLayout
+  title="Use cases — what teams use Kotoshu for"
+  description="Six jobs Kotoshu is built for: technical documentation and standards, editors, pull-request quality gates, products and applications, multilingual teams, and offline or regulated environments — with the channel to start from for each."
+>
+  <section class="relative overflow-hidden">
+    <div class="zen-glow" aria-hidden="true"></div>
+    <VerticalAccent text="用途" />
+    <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-20 pb-16">
+      <SectionHeading
+        jp="用途"
+        eyebrow="Use cases"
+        title="What teams use Kotoshu for"
+        lead="Six jobs, one engine. Each use case below states the problem, the way Kotoshu answers it, and the channel to start from; the figures come from the published artifacts and the measurement pages."
+      />
+      <nav class="mt-10 flex flex-wrap justify-center gap-2" aria-label="Use cases on this page">
+        {USE_CASES.map((u) => (
+          <a
+            href={`#${u.id}`}
+            class="rounded-full border border-[var(--color-border)] px-3.5 py-1.5 text-[13px] text-[var(--color-text-2)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+          >
+            <span class="kanji mr-1.5 text-[var(--color-accent)]" lang="ja" aria-hidden="true">{u.kanji}</span>{u.title}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  {USE_CASES.map((u) => (
+    <section id={u.id} class="scroll-mt-20 border-t border-[var(--color-border)]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-16">
+        <div class="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+          <div class="animate-in">
+            <span class="kanji text-2xl text-[var(--color-accent)]" lang="ja" aria-hidden="true">{u.kanji}</span>
+            <h2 class="display mt-4 text-3xl text-[var(--color-text)]">{u.title}</h2>
+            <p class="mt-3 text-[15px] font-medium text-[var(--color-accent)]">{u.headline}</p>
+            <p class="mt-4 text-sm leading-7 text-[var(--color-text-2)]">{u.problem}</p>
+            <p class="mt-4 text-sm leading-7 text-[var(--color-text-2)]">{u.approach}</p>
+            {u.install && (
+              <pre class="code-block mt-6 overflow-x-auto px-3.5 py-2.5 text-xs"><code>{u.install}</code></pre>
+            )}
+            <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {u.channels.map((c) => (
+                <a href={c.href} class="font-medium text-[var(--color-accent)] hover:underline">{c.label} →</a>
+              ))}
+            </div>
+          </div>
+
+          <div class="animate-in">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-text-3)]">
+              What Kotoshu provides
+            </h3>
+            <ul class="mt-5 space-y-3.5">
+              {u.capabilities.map((c) => (
+                <li class="flex gap-3 text-sm leading-7 text-[var(--color-text-2)]">
+                  <span class="mt-[13px] size-1 shrink-0 rounded-full bg-[var(--color-gold)]" aria-hidden="true"></span>
+                  <span set:html={inline(c)} />
+                </li>
+              ))}
+            </ul>
+            <div class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {u.audiences.map((id) => (
+                <a href={`/audiences#${id}`} class="font-medium text-[var(--color-accent)] hover:underline">
+                  For {audienceById[id]?.name ?? id} →
+                </a>
+              ))}
+            </div>
+            <p class="mt-3 text-xs leading-6 text-[var(--color-text-3)]">
+              Projects:{' '}
+              {u.projects.map((id, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={`/projects#${id}`} class="font-mono hover:text-[var(--color-accent)] hover:underline">
+                    {projectById[id]?.name ?? id}
+                  </a>
+                </>
+              ))}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <!-- Why Kotoshu -->
+  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-inset)]">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
+      <SectionHeading
+        jp="由来"
+        eyebrow="Why Kotoshu"
+        title="Four properties distinguish the engine"
+        lead="These properties are the reason the same engine can serve a terminal, an editor, a pull request, a product and a host that never reaches the internet."
+      />
+      <div class="mt-12 grid gap-8 md:grid-cols-2">
+        {DISTINCTIONS.map((d, i) => (
+          <div class="flex gap-5 animate-in" style={`transition-delay:${i * 60}ms`}>
+            <span class="kanji shrink-0 text-xl text-[var(--color-accent)]" lang="ja" aria-hidden="true">{d.jp}</span>
+            <div>
+              <h3 class="text-base font-semibold text-[var(--color-text)]">{d.title}</h3>
+              <p class="mt-2 text-sm leading-7 text-[var(--color-text-2)]">{d.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Teams and organizations -->
+  <section class="border-t border-[var(--color-border)]">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24">
+      <SectionHeading
+        jp="組織"
+        eyebrow="Teams and organizations"
+        title="Who adopts Kotoshu"
+        lead="The kinds of teams that adopt Kotoshu, grouped by the constraint that brings them."
+      />
+      <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {CUSTOMER_SEGMENTS.map((s, i) => (
+          <div
+            class:list={[
+              'rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-6 animate-in',
+              i >= 3 && 'sm:col-span-2 lg:col-span-1',
+            ]}
+            style={`transition-delay:${i * 60}ms`}
+          >
+            <h3 class="text-base font-semibold text-[var(--color-text)]">{s.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-[var(--color-text-2)]">{s.body}</p>
+            <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {s.useCases.map((id) => (
+                <a href={`#${id}`} class="font-medium text-[var(--color-accent)] hover:underline">
+                  {useCaseById[id]?.title ?? id} →
+                </a>
+              ))}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-8 text-center text-sm">
+        <a href="/audiences" class="text-[var(--color-accent)] hover:underline">
+          The audiences guide — what each role needs and what to install →
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-inset)]">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-20 text-center">
+      <p class="kanji text-sm text-[var(--color-accent)]" lang="ja">始めましょう</p>
+      <h2 class="display mt-3 text-3xl sm:text-4xl text-[var(--color-text)]">Pick the channel for your use case and install it.</h2>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm">
+        <a href="/install" class="rounded-full bg-[var(--color-accent)] px-5 py-2 font-medium text-[var(--color-bg)] transition-colors hover:bg-[var(--color-accent-hover)]">
+          Install & quickstart
+        </a>
+        <a href="/grammars" class="text-[var(--color-text-2)] hover:text-[var(--color-accent)] transition-colors">
+          Grammar models →
+        </a>
+        <a href="/languages" class="text-[var(--color-text-2)] hover:text-[var(--color-accent)] transition-colors">
+          Language support →
+        </a>
+        <a href="/docs/comparison" class="text-[var(--color-text-2)] hover:text-[var(--color-accent)] transition-colors">
+          Compare with other checkers →
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
