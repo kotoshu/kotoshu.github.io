@@ -58,21 +58,21 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     repo: 'grammar-en',
     lang: 'English',
     native: 'English',
-    date: '2026-12-19',
+    date: '2026-12-31',
     capabilities: { gec: true, spell: true, rules: true },
-    perf: { ms_per_sentence: 108.8, rounds: 4, peak_rss_mb: 1337.7, platform: "x86-64 runner" },
-    size: '350 MB',
+    perf: { ms_per_sentence: 172.2, rounds: 4, peak_rss_mb: 3256.3, platform: "x86-64 runner" },
+    size: '845 MB',
     status: 'published',
     benchmark: {
       name: 'CoNLL-14 (official M² scorer)',
       metric: 'F0.5',
-      score: '0.5835',
+      score: '0.6082',
       comparison:
-        '3.5× LanguageTool (0.168) on the same full set; +0.27 pt over v0.4.0-deberta-real (0.5808). Leaderboard context: GECToR, the same sequence-tagging architecture, reports 65.3–66.5 on this benchmark (2019) and the state of the art is 72.8 (BEA 2024) — see "Where the models stand" below.',
+        '3.6× LanguageTool (0.168) on the same full set; +2.47 pt over v0.5.0-deberta-real-mix (0.5835 gate) and +2.88 pt over its calibrated serving surface (0.5884). Leaderboard context: GECToR, the same sequence-tagging architecture, reports 65.3–66.5 on this benchmark (2019) and the state of the art is 72.8 (BEA 2024) — see "Where the models stand" below.',
       protocol:
-        'Official M² scorer, full test set (1,312), decodes from this exact shipped artifact through the SpmBpe serving path, 4 rounds (P 0.6235, R 0.4644). Calibrated serving surface on the same artifact: 0.5884 (MIN_CONFIDENCE 0.3 shipped in serving.json; the floor sweep runs 0.5835 → 0.5884 → 0.5854 → 0.5831 at 0.0/0.3/0.5/0.7). With the sentence-level accept head shipped in serving.json (kotoshu 1.0.22), the serving surface is 0.6029 (P 0.6641, R 0.4405): the head reverts the edit set of 110 of the 942 edited sentences.',
+        'Official M² scorer, full test set (1,312), decodes from this exact shipped artifact through the SpmBpe serving path, 4 rounds at MIN_CONFIDENCE 0.0 (P 0.6630, R 0.4570). Calibrated serving surface on the same artifact: 0.6172 at MIN_CONFIDENCE 0.8 shipped in serving.json (P 0.7069, R 0.4093; the 10-point sweep runs 0.6082 → 0.6091 → 0.6091 → 0.6095 → 0.6105 → 0.6126 → 0.6147 → 0.6167 → 0.6172 → 0.6144 at 0.0–0.9). The previous v0.5.0-deberta-real-mix weights (serving 0.5884 at 0.3; 0.6029 with the sentence-level accept head) remain in the repo history.',
     },
-    note: 'The real-mix rung (v0.5.0-deberta-real-mix): deberta-v3-base, 3-round schedule on the 2,754,934-row mix — the cLang-8 corpus (2,354,934 GECToR-labeled rows) plus the 400,000-row MEGA slice. +0.27 pt over v0.4.0-deberta-real (0.5808 gate) and the calibrated best rises 0.5866 → 0.5884 (mc0.3). The v0.4.0 weights remain in repo history. 350MB fp16, 110,783 pieces — the same recorded ceiling exception. The corpus inherits the Lang-8 research-only terms and the model is published as a research model under CC-BY-NC-SA-4.0.',
+    note: 'The merged large rung (v0.6.0-deberta-large-merged): deberta-v3-large, 1 round on the 2,795,005-row merged corpus — the real-mix (cLang-8 2,354,934 + the 400,000-row MEGA slice) plus the W&I+LOCNESS learner rows (34,067) and the real-error strict mined rows (6,004). +2.47 pt over v0.5.0-deberta-real-mix (0.5835 gate) and the calibrated best rises 0.5884 → 0.6172 (MIN_CONFIDENCE 0.8); +0.46 pt calibrated over the best single candidate, deberta-en-large (0.6126). The v0.5.0-deberta-real-mix weights (deberta-v3-base) remain in the repo history. 845 MB fp16, 110,783 pieces — the large-encoder English exception class. The corpus inherits the Lang-8 research-only terms and the model is published as a research model under CC-BY-NC-SA-4.0.',
   },
   {
     repo: 'grammar-fr',
@@ -374,7 +374,7 @@ export const GRAMMAR_PROTOCOL = {
 export const GRAMMAR_STATE_OF_THE_ART = {
   title: 'Where the models stand against the published state of the art',
   english: {
-    ours: '0.5835',
+    ours: '0.6082',
     leaderboard: [
       { score: '72.8', what: 'a majority-voting ensemble of seven systems (Omelianchuk et al., BEA 2024) — the state of the art on this leaderboard' },
       { score: '71.12', what: 'GRECO, a system combination chosen by quality estimation (Qorib and Ng, EMNLP 2023)' },
@@ -384,7 +384,7 @@ export const GRAMMAR_STATE_OF_THE_ART = {
     source: 'http://nlpprogress.com/english/grammatical_error_correction.html',
     sourceLabel: 'the NLP-progress leaderboard for CoNLL-2014',
     reading:
-      'On the one public benchmark this project reports, the English model sits above the 2018 leaderboard entry and about seven to eight F0.5 points below the 2019 GECToR baselines of the same architecture family. The leaders are ensembles and combined systems built on large pretrained models, while this project constrains every model to a single ONNX file that runs on a CPU without a Python runtime; the constraint explains neither the whole gap nor any part of it by itself, and the gap to the same-architecture baselines is the project\'s own to close.',
+      'On the one public benchmark this project reports, the English model sits above the 2018 leaderboard entry and about four and a half to six F0.5 points below the 2019 GECToR baselines of the same architecture family. The leaders are ensembles and combined systems built on large pretrained models, while this project constrains every model to a single ONNX file that runs on a CPU without a Python runtime; the constraint explains neither the whole gap nor any part of it by itself, and the gap to the same-architecture baselines is the project\'s own to close.',
   },
   chinese: {
     ours: '0.111 on the NLPCC-style held-out slice (this project\'s slice and gold scorer, not the official NLPCC-2018 test)',

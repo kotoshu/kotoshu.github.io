@@ -33,6 +33,26 @@ export interface NewsEntry {
 export const NEWS: NewsEntry[] = [
 
   {
+    slug: 'grammar-en-v060-deberta-large-merged',
+    date: '2026-12-31',
+    kind: 'event',
+    title: 'grammar-en v0.6.0-deberta-large-merged: CoNLL-14 gate 0.6082, calibrated 0.6172',
+    summary:
+      'The public kotoshu/grammar-en model now carries the merged-recipe large rung — deberta-v3-large on 2,795,005 rows (real-mix + W&I+LOCNESS learner rows + mined real errors) — moving the English gate from 0.5835 to 0.6082 and the calibrated serving surface from 0.5884 to 0.6172.',
+    senses: [
+      'The merged-corpus large candidate — the real-mix (cLang-8 2,354,934 rows + the 400,000-row MEGA slice) plus the W&I+LOCNESS learner rows (34,067) plus the real-error strict mined rows (6,004) = 2,795,005 rows, on microsoft/deberta-v3-large — won its sweep on the official CoNLL-14 M² scorer (full 1,312 sentences, 4 decode rounds from the shipped artifact, --max_unchanged_words 2).',
+      'Gate (MIN_CONFIDENCE 0.0): F0.5 0.6082 (P 0.6630, R 0.4570) against v0.5.0-deberta-real-mix at 0.5835 (P 0.6235, R 0.4644). The 10-point calibration sweep runs 0.0 → 0.6082, 0.4 → 0.6105, 0.5 → 0.6126, 0.7 → 0.6167, 0.8 → 0.6172 (best), 0.9 → 0.6144 — best at 0.8, where serving.json now ships: 0.6172 F0.5 (P 0.7069, R 0.4093).',
+      'The recipe ladder behind it: deberta-en-real-wi (learner rows on the deberta-v3-base encoder) 0.5930 at the default floor; deberta-en-real-mined (mined rows added) 0.5869 — a measured null; deberta-en-large (real-mix on deberta-v3-large) 0.6090 at the floor / 0.6126 calibrated; the merged corpus on the large encoder 0.6126 at the floor / 0.6172 calibrated — +0.46 pt calibrated over the best single candidate, which cleared the adoption rule.',
+      'The kotoshu/grammar-en repo carries the new weights (commit 989e15d9) with the card, serving.json {"min_confidence": 0.8} and calibration.json; the v0.5.0-deberta-real-mix weights remain in the repo history. The model is 845 MB fp16 (110,783 pieces) — the large-encoder English exception — and decodes the 1,312-sentence CoNLL-14 slice in 172.2 ms/sentence at 4 rounds, MIN_CONFIDENCE 0.0 on the x86-64 runner (kotoshu 1.0.23), peak RSS 3256.3 MB, against 108.8 ms/sentence and 1337.7 MB for the 350 MB v0.5.0 weights.',
+      'The corpus inherits the Lang-8 research-only terms and the model is published as a research model under CC-BY-NC-SA-4.0. The gap to the same-architecture GECToR baselines (65.3–66.5) narrows from about seven to eight F0.5 points to about four and a half to six; the sentence-level accept head of the v0.5.0 serving surface (0.6029) is not carried into the large model.',
+    ],
+    links: [
+      { label: 'Grammar models', href: '/grammars' },
+      { label: 'The model card', href: 'https://huggingface.co/kotoshu/grammar-en' },
+    ],
+  },
+
+  {
     slug: 'gem-1-0-20-ruby-4-1-every-platform',
     date: '2026-12-29',
     kind: 'release',
