@@ -19,6 +19,7 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   { label: 'Projects', href: '/projects' },
+  { label: 'Use cases', href: '/use-cases' },
   { label: 'Audiences', href: '/audiences' },
   { label: 'Languages', href: '/languages' },
   { label: 'Grammar models', href: '/grammars' },
@@ -46,8 +47,9 @@ export const FOOTER_COLUMNS: { heading: string; links: NavItem[] }[] = [
     links: [
       { label: 'Documentation', href: '/docs' },
       { label: 'Install & quickstart', href: '/install' },
-      { label: 'Language support', href: '/languages' },
+      { label: 'Use cases', href: '/use-cases' },
       { label: 'Who uses Kotoshu', href: '/audiences' },
+      { label: 'Language support', href: '/languages' },
       { label: 'Playground', href: '/playground' },
       { label: 'News & releases', href: '/news' },
       { label: 'About the name', href: '/about' },

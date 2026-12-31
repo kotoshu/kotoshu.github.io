@@ -11,6 +11,8 @@ export interface Audience {
   guide?: { label: string; href: string }
   projects: { label: string; href: string }[]
   icon: 'code' | 'pen' | 'gear' | 'globe' | 'letters'
+  /** Use-case ids from src/data/use-cases.ts that this audience brings. */
+  useCases?: string[]
 }
 
 export const AUDIENCES: Audience[] = [
@@ -34,6 +36,7 @@ export const AUDIENCES: Audience[] = [
       { label: 'models-fasttext-onnx', href: 'https://github.com/kotoshu/models-fasttext-onnx' },
     ],
     icon: 'code',
+    useCases: ['product-integration', 'offline-regulated'],
   },
   {
     id: 'editors',
@@ -45,7 +48,7 @@ export const AUDIENCES: Audience[] = [
       'LSP diagnostics on open and change, debounced as you type',
       'Code actions: change to the top suggestion, or add to your personal dictionary',
       'Hover a flagged word to see ranked candidates with confidence',
-      'Respects .kotoshu.yml project ignore lists',
+      'Inline ignore directives and CI baselines keep the project vocabulary out of the findings',
       'One server, every LSP-capable editor',
     ],
     install: 'gem install kotoshu-lsp',
@@ -55,6 +58,7 @@ export const AUDIENCES: Audience[] = [
       { label: 'Editor wiring guide', href: 'https://github.com/kotoshu/kotoshu-lsp#readme' },
     ],
     icon: 'pen',
+    useCases: ['docs-standards', 'editors'],
   },
   {
     id: 'ci-cd',
@@ -76,6 +80,7 @@ export const AUDIENCES: Audience[] = [
       { label: 'docker-kotoshu-ci', href: 'https://github.com/kotoshu/docker-kotoshu-ci' },
     ],
     icon: 'gear',
+    useCases: ['ci-gate', 'docs-standards'],
   },
   {
     id: 'polyglot',
@@ -99,6 +104,7 @@ export const AUDIENCES: Audience[] = [
       { label: 'kotoshu-go', href: 'https://github.com/kotoshu/kotoshu-go' },
     ],
     icon: 'globe',
+    useCases: ['product-integration', 'offline-regulated'],
   },
   {
     id: 'multilingual',
@@ -121,5 +127,6 @@ export const AUDIENCES: Audience[] = [
       { label: 'frequency-list-kelly', href: 'https://github.com/kotoshu/frequency-list-kelly' },
     ],
     icon: 'letters',
+    useCases: ['multilingual'],
   },
 ]
