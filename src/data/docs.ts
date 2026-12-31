@@ -94,8 +94,8 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     nav: 'HTTP API',
     section: 'clients',
     description:
-      'kotoshu-server: seven JSON endpoints over Rack, Sinatra, and Puma — check, suggest, detect, health, version, languages. The contract every SDK speaks.',
-    keywords: 'http api server rest json sinatra puma rack endpoints v1 check suggest detect docker self-host',
+      'kotoshu-server: JSON endpoints over Rack, Sinatra, and Puma — check, suggest, detect, health, version, languages, plus the LanguageTool-compatible /v2/check and /v2/languages. The contract every SDK speaks.',
+    keywords: 'http api server rest json sinatra puma rack endpoints v1 v2 check suggest detect docker self-host languagetool',
   },
   {
     slug: 'clients/lsp',
