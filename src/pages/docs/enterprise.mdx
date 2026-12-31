@@ -1,0 +1,122 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="enterprise" title="Enterprise deployment and compliance" description="Air-gapped install of kotoshu-server with Docker and Helm, what is in the box, the provenance records (CycloneDX ML BOM, image SBOM, licences), the EU AI Act Article 50 note, and the procurement questions.">
+<p class="docs-lead">The server and the engine fit inside your own network. This page covers the air-gapped deployment pack, what is inside the box, the provenance records, the compliance posture, and the questions a procurement review asks.</p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">企業</span>Enterprise</p>
+
+## Text stays on the host
+
+The check path reads only the local cache and makes no network request. Resource acquisition is a separate, explicit step — `kotoshu setup <lang>` for the spelling dictionary and frequency list, `kotoshu grammar fetch <lang>` for a neural grammar model — and every downloaded file is verified against the repository's SHA-256 manifest before it is trusted. The HTTP server answers from the same cache: it sends no usage data and needs no account. With `KOTOSHU_OFFLINE=1`, which the Docker image sets by default, an attempt to download at request time fails instead of reaching the network.
+
+## What is in the box
+
+  <div class="overflow-x-auto mt-6"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Piece</th>
+        <th class="px-3 py-2.5 text-left">Contents</th>
+        <th class="px-3 py-2.5 text-left">Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">kotoshu-server</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The HTTP API on Rack, Sinatra and Puma: `/v1/*`, `/v2/check` and `/v2/languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`gem install kotoshu-server`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">kotoshu engine</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Ruby and Rust twins, the Hunspell-format engine, the rule-based grammar layer</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">installed with the server (`kotoshu ~> 1.0`)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">onnxruntime</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Runs the neural grammar and semantic models; installed in the server image</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">RubyGems</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Spelling dictionaries</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">One staged language module per language</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu setup <lang>` from `kotoshu/dictionaries`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Frequency lists</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Kelly frequency tiers per language</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu setup <lang>` from `kotoshu/frequency-list-kelly`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Semantic models</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Optional FastText-to-ONNX embedding models</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu setup <lang> --want spelling,frequency,model` from `kotoshu/models-fasttext-onnx`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Neural grammar models</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">One ONNX tagger per language, 0.2 to 0.85 GB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu grammar fetch <lang>` from `kotoshu/grammar-<code>`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Helm chart</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Deployment, Service, optional cache PVC and ServiceAccount, `/v1/health` probes</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`deploy/helm/kotoshu-server` in kotoshu-server</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Provenance records</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">CycloneDX 1.6 ML bill of materials (338 components) and the image SBOM</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`sbom/` in kotoshu, `/app/sbom.cdx.json` in the image</td></tr>
+    </tbody>
+  </table></div>
+
+## Air-gapped server install
+
+The server image builds from the repository Dockerfile. Build it on a connected host with the languages you need, save it, carry it across, and load it.
+
+```text
+docker build \
+  --build-arg KOTOSHU_SERVER_VERSION=1.2.3 \
+  --build-arg KOTOSHU_PREWARM_LANGS="en de" \
+  --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
+  -t kotoshu-server:1.2.3 .
+
+docker save kotoshu-server:1.2.3 | gzip > kotoshu-server-1.2.3.tar.gz
+sha256sum kotoshu-server-1.2.3.tar.gz > kotoshu-server-1.2.3.tar.gz.sha256
+# on the air-gapped host
+sha256sum -c kotoshu-server-1.2.3.tar.gz.sha256
+docker load < kotoshu-server-1.2.3.tar.gz
+```
+
+`KOTOSHU_PREWARM_LANGS` sets up the spelling dictionaries and frequency lists. `KOTOSHU_PREWARM_GRAMMAR_LANGS` fetches the neural grammar models and is optional, because each model is 0.2 to 0.85 GB. The build is the only step that touches the network; the container runs with `KOTOSHU_OFFLINE=1` and reports readiness on `/v1/health`.
+
+## Helm chart
+
+The chart in `deploy/helm/kotoshu-server` installs the Deployment, a Service on port 9292, HTTP probes on `/v1/health`, and an optional cache volume (a PVC at `/root/.cache/kotoshu`).
+
+  <div class="overflow-x-auto mt-6"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Value</th>
+        <th class="px-3 py-2.5 text-left">Default</th>
+        <th class="px-3 py-2.5 text-left">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`image.repository` / `image.tag`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu-server` / `latest`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The local image; there is no public registry image</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`image.pullPolicy`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`IfNotPresent`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Use `Never` after `docker load` on an air-gapped cluster</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`en`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`KOTOSHU_SERVER_LANGUAGES`, pre-warmed at boot</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammarLangs`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">empty</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`KOTOSHU_SERVER_GRAMMAR_LANGS`, neural grammar models</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`modelLangs` / `modelTier`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">empty / `fluency`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Semantic models</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`offline`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`true`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`KOTOSHU_OFFLINE`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`persistence.enabled` / `persistence.size`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`false` / `2Gi`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Cache volume</td></tr>
+    </tbody>
+  </table></div>
+
+```text
+helm install kotoshu deploy/helm/kotoshu-server \
+  --set image.repository=kotoshu-server \
+  --set image.tag=1.2.3 \
+  --set image.pullPolicy=Never \
+  --set languages="en de" \
+  --set grammarLangs="en"
+```
+
+Keep `persistence.enabled=false` with a baked image, because a fresh volume would hide the cache baked into the image. When the cache is not baked in, enable persistence and seed the volume from a connected host, or let the first boot download into it — that boot needs network.
+
+The chart is linted and rendered by `helm lint` and `helm template` in the server CI (the Helm chart job). The chart README in `deploy/helm/kotoshu-server` carries the full values table.
+
+## Provenance and licences
+
+The [CycloneDX 1.6 ML bill of materials](https://github.com/kotoshu/kotoshu/tree/main/sbom) in the kotoshu repository lists every declared training source — corpora, dictionaries, models, tool pins — with its licence, content hashes and lineage, and the training formulation of each published model. It is generated from the source registry and re-submitted by pull request whenever a source changes; the export is leak-tested against every private location string before it is accepted. `LICENSES-dictionaries.md` lists the per-package dictionary licences, and `NOTICE-public.md` and `NOTICE-contract.md` carry the attribution fragments. The server image carries its own CycloneDX 1.6 SBOM of the installed gem set at `/app/sbom.cdx.json`.
+
+The grammar models are research models: most are CC-BY-NC-SA-4.0, and the model card on the [grammar models page](/grammars) states the licence of the weights and the lineage the model was trained on. The `kotoshu/grammar-en-cc` line is published under Apache-2.0 for a clean commercial licence chain, with a lower measured score than the research English line. The Urdu model is not publicly distributed; it stays behind its licence boundary.
+
+## Compliance note
+
+**EU AI Act Article 50.** The European Commission's guidelines on the transparency obligations of Article 50, published on 5 November 2026, treat grammar correction and spellchecking as an assistive function for standard editing and not subject to the transparency-marking obligation. Kotoshu is a spell checker and grammatical-error corrector; this page records how the guidelines classify that function and is not legal advice.
+
+**Data protection.** Text is checked on the host that holds it. The engine makes no network request on the check path, the server sends no usage data, and there is no account.
+
+**Integrity.** Every downloaded file is verified against the SHA-256 manifest of its repository; a mismatch raises an integrity error and leaves the cache untouched. `kotoshu cache validate <lang>` re-checks what is already on disk.
+
+**Security contact.** Report a vulnerability to security@kotoshu.org; you will receive an acknowledgement within 72 hours. The policy is in [SECURITY.md](https://github.com/kotoshu/kotoshu/blob/main/SECURITY.md).
+
+## Procurement FAQ
+
+**Does any text leave the host?** No. The check path reads only the local cache and makes no network request, and the HTTP server adds no telemetry.
+
+**Does the server need internet access at runtime?** No, when the image was built with `KOTOSHU_PREWARM_LANGS` and, if you want neural grammar, `KOTOSHU_PREWARM_GRAMMAR_LANGS`. The container runs with `KOTOSHU_OFFLINE=1` and refuses any download.
+
+**What runtime does the server need?** Ruby 3.1 or newer; the server image builds on `ruby:3.4-slim`. No Python or Java runtime is required. The `onnxruntime` gem is installed in the image; a gem-installed server installs it separately with `gem install onnxruntime`.
+
+**Which licences apply?** The gem is BSD-2-Clause. The spelling dictionaries and the ML sources are listed with their licences in the [ML bill of materials](https://github.com/kotoshu/kotoshu/tree/main/sbom) and in `LICENSES-dictionaries.md`. The neural grammar models are mostly CC-BY-NC-SA-4.0 research models; the `grammar-en-cc` line is Apache-2.0. The Urdu model is not publicly distributed.
+
+**How do I verify a download?** Each repository ships a `manifest.json` with the SHA-256 of every file. A download whose hash does not match the manifest is rejected with an integrity error, and each verification outcome is written to the audit log. `kotoshu cache validate <lang>` re-checks cached files.
+
+**Where is the bill of materials?** The ML bill of materials is `sbom/kotoshu-bom.cdx.json` in the kotoshu repository; the server image carries the SBOM of its installed gems at `/app/sbom.cdx.json`.
+
+**Where do I report a vulnerability?** Email security@kotoshu.org; the policy is in [SECURITY.md](https://github.com/kotoshu/kotoshu/blob/main/SECURITY.md).
+</DocsLayout>

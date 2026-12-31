@@ -179,6 +179,7 @@ export const USE_CASES: UseCase[] = [
     ],
     audiences: ['ruby-devs', 'polyglot', 'ci-cd'],
     channels: [
+      { label: 'Enterprise & air-gapped', href: '/docs/enterprise' },
       { label: 'Caching & resources', href: '/docs/caching' },
       { label: 'Configuration', href: '/docs/configuration' },
       { label: 'HTTP API', href: '/docs/clients/http' },
