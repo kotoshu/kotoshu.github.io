@@ -125,6 +125,15 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'ruby api kotoshu module correct suggest check setup spellchecker facade bundler',
   },
   {
+    slug: 'grammar',
+    title: 'Grammar correction',
+    nav: 'Grammar correction',
+    section: 'reference',
+    description:
+      'Neural grammar correction with the published grammar models: setup and cache, decode thresholds, the grammar_correct API, CLI, HTTP and LSP surfaces, and the limits.',
+    keywords: 'grammar correction neural gector tagger grammar_correct onnx model serving thresholds fetch grammar models',
+  },
+  {
     slug: 'configuration',
     title: 'Configuration',
     nav: 'Configuration',

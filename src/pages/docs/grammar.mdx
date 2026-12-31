@@ -1,0 +1,68 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="grammar" title="Grammar correction" description="Neural grammar correction with the published grammar models: the models, setup and cache, decode thresholds, the Ruby API, CLI, HTTP and LSP surfaces, and the limits.">
+<p class="docs-lead">Neural grammar correction runs a single-file ONNX tagger per language through the gem — no Python runtime. This page covers the models, fetching one into the cache, the thresholds that steer decoding, the API on every surface, and the limits.</p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">文法</span>Grammar</p>
+
+## Rule-based and neural grammar
+
+Kotoshu ships two grammar layers. The rule-based layer (`Kotoshu.grammar_check`, the `"grammar": true` flag on the HTTP server) bundles POS-keyed YAML rule tiers with the gem and needs no download. The neural layer on this page is a trained sequence tagger — a GECToR-style edit classifier — published per language as one ONNX file (`gec-tagger.int8.onnx`) with its label map and tokenizer files. The measured scores and model cards live on the [grammar models page](/grammars).
+
+## Setup and cache
+
+Grammar models are fetched into the gem cache under `<cache>/grammar/<language>` (`~/.cache/kotoshu/grammar/en` by default; `KOTOSHU_CACHE_PATH` and the XDG variables override the cache root):
+
+```text
+kotoshu grammar fetch en
+```
+
+`fetch` lists the model repository (`kotoshu/grammar-en`, `grammar-fr`, …) through the Hugging Face API and downloads the tagger files: the ONNX model, `labels.json`, the tokenizer files (`pieces.json` and `charsmap.json` for deberta-v3 family artifacts, `vocab.json` and `merges.txt` for roberta-family ones), `serving.json`, and `accept_head.json` when present. `--force` re-downloads files that are already there. The available repositories cover English, French, Spanish, German, Russian, Portuguese, Dutch, Polish, Italian, Ukrainian, Turkish, Serbian, Greek and Korean (`grammar-<code>`), plus `grammar-cjk` for `zh`, `zh-hans`, `zh-hant` and `ja`.
+
+The Urdu model is not publicly distributed; it stays behind its licence boundary and `fetch ur` does not apply. The models are large (roughly 0.2 to 0.85 GB each), so fetch is an explicit step, never an implicit download.
+
+## Decode thresholds
+
+Decoding iterates the tagger over a sentence up to four times (`--rounds`, default 4): each round predicts an edit per token, applies the confident edits, and re-tags. The confidence floor comes from the artifact's `serving.json`:
+
+- `min_confidence` — the default floor for every edit label (the calibrated serving value shipped with the artifact);
+- `label_thresholds` — per-label floors that override `min_confidence`;
+- `accept_head` — the optional sentence-level acceptance head; when present and enabled, a sentence whose edit set scores below the head's threshold reverts to the source tokens.
+
+`--min-confidence` on the CLI (or `min_confidence:` in the API) overrides the artifact floor for one call. Passing `0.0` lets every predicted edit fire, which is the protocol used for the gate measurements on the grammar models page.
+
+## Ruby API
+
+`Kotoshu.grammar_correct(text, language:, model_dir:, rounds:, min_confidence:)` corrects text sentence by sentence and returns a hash:
+
+```ruby
+result = Kotoshu.grammar_correct("He go to school.", language: "en")
+result[:corrected]  # => "He goes to school."
+result[:edits]      # => [{ start_offset: 3, end_offset: 4, before: "go",
+                    #       after: "goes", label: "$REPLACE_goes", confidence: 0.98 }]
+```
+
+Offsets are character offsets into the input text. `end_offset` is inclusive and is `start_offset - 1` for a pure insertion. `label` and `confidence` come from the decoder's edit trace. Without `model_dir`, the gem cache location for the language is used; a missing model raises `Kotoshu::Grammar::Corrector::ModelUnavailable`. The lower-level classes are `Kotoshu::Grammar::Tagger` (the ONNX tagger) and `Kotoshu::Grammar::GectorDecoder` (the decode loop).
+
+## CLI
+
+```text
+kotoshu grammar fetch en
+kotoshu grammar correct "He go to school."
+kotoshu grammar correct "He go to school." --format json --min-confidence 0.8
+```
+
+`kotoshu grammar correct` reads TEXT or stdin, prints the corrected sentence in text mode, or the full result (`corrected`, `edits`) with `--format json`. `--language` defaults to `en`; `--model-dir` points at a model directory outside the cache; `--rounds` and `--min-confidence` set the decode parameters.
+
+## HTTP server
+
+`POST /v1/check` on [kotoshu-server](/docs/clients/http) accepts `"grammar_model": true`, or runs the neural model by default when a model is present server-side. The response adds `grammar_corrected` and `grammar_edits` (the same offsets, `before`, `after`, `label` and `confidence`) alongside the spelling errors and the rule-based `grammar_errors`. List languages in `KOTOSHU_SERVER_GRAMMAR_LANGS` and the server pre-warms their models at boot.
+
+## Editor (LSP)
+
+The [language server](/docs/clients/lsp) publishes neural grammar edits as diagnostics when a model is present in the gem cache for the document language: one diagnostic per edit, `code: "grammar"`, the replacement in `data.suggestions`. Set `KOTOSHU_LSP_GRAMMAR=0` to turn the grammar pass off.
+
+## Limits
+
+The grammar models are research models (most are CC-BY-NC-SA-4.0; the model cards and the [licence audit](https://github.com/kotoshu/sources/blob/main/gen/grammar-model-licences.md) record each model's training lineage and terms). Decode latency measured on x86-64 runners is 0.06 to 0.25 s per sentence at four rounds, and peak resident memory is roughly 0.9 to 1.3 GB per loaded model; the English large-encoder exception is 172 ms/sentence at about 3.3 GB. Correction is sentence-level token editing — the tagger emits `$REPLACE_`/`$APPEND_`/`$MERGE_`/`$DELETE` and transform labels over whitespace-tokenized sentences, so it corrects the error classes it was trained on and does not rewrite whole sentences. Each model is gated on the benchmark named on the grammar models page; the English model is measured on CoNLL-14 with the official M² scorer, the other languages on held-out corruption benchmarks.
+</DocsLayout>
