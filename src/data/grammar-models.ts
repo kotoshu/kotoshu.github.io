@@ -50,6 +50,8 @@ export interface GrammarModel {
     rounds: number
     peak_rss_mb: number
     platform: string
+    /** Optional measured decode option for the same artifact. */
+    note?: string
   }
 }
 
@@ -60,7 +62,13 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
     native: 'English',
     date: '2026-12-31',
     capabilities: { gec: true, spell: true, rules: true },
-    perf: { ms_per_sentence: 172.2, rounds: 4, peak_rss_mb: 3256.3, platform: "x86-64 runner" },
+    perf: {
+      ms_per_sentence: 172.2,
+      rounds: 4,
+      peak_rss_mb: 3256.3,
+      platform: "x86-64 runner",
+      note: "Length-sorted batch decoding (GectorDecoder#correct_batch, batch 8, 16 threads) over the same 1,312 CoNLL-14 sentences is token-identical and takes 122.7 ms/sentence (127.4 ms including model load; p50 105.1 ms, p95 216.2 ms decode wall time), peak RSS 3,263 MB; single-sentence decode with 16 threads is 153.6 ms/sentence (measured 2027-01-02 on an x86-64 runner).",
+    },
     size: '845 MB',
     status: 'published',
     benchmark: {
@@ -68,11 +76,11 @@ export const GRAMMAR_MODELS: GrammarModel[] = [
       metric: 'F0.5',
       score: '0.6082',
       comparison:
-        '3.6× LanguageTool (0.168) on the same full set; +2.47 pt over v0.5.0-deberta-real-mix (0.5835 gate) and +2.88 pt over its calibrated serving surface (0.5884). Leaderboard context: GECToR, the same sequence-tagging architecture, reports 65.3–66.5 on this benchmark (2019) and the state of the art is 72.8 (BEA 2024) — see "Where the models stand" below.',
+        '3.6× LanguageTool (0.168) on the same full set; +2.47 pt over v0.5.0-deberta-real-mix (0.5835 gate) and +3.54 pt over its calibrated serving surface (0.5884). Leaderboard context: GECToR, the same sequence-tagging architecture, reports 65.3–66.5 on this benchmark (2019) and the state of the art is 72.8 (BEA 2024) — see "Where the models stand" below.',
       protocol:
-        'Official M² scorer, full test set (1,312), decodes from this exact shipped artifact through the SpmBpe serving path, 4 rounds at MIN_CONFIDENCE 0.0 (P 0.6630, R 0.4570). Calibrated serving surface on the same artifact: 0.6172 at MIN_CONFIDENCE 0.8 shipped in serving.json (P 0.7069, R 0.4093; the 10-point sweep runs 0.6082 → 0.6091 → 0.6091 → 0.6095 → 0.6105 → 0.6126 → 0.6147 → 0.6167 → 0.6172 → 0.6144 at 0.0–0.9). The previous v0.5.0-deberta-real-mix weights (serving 0.5884 at 0.3; 0.6029 with the sentence-level accept head) remain in the repo history.',
+        'Official M² scorer, full test set (1,312), decodes from this exact shipped artifact through the SpmBpe serving path, 4 rounds at MIN_CONFIDENCE 0.0 with the sentence-level accept head disabled (tagger alone: P 0.6630, R 0.4570; the accept head is applied only when explicitly enabled, which the gate protocol does not do). Calibrated serving surface on the same artifact: 0.6172 at MIN_CONFIDENCE 0.8 without the head (P 0.7069, R 0.4093) and 0.6238 with the shipped sentence-level accept head at threshold 0.5 (P 0.7382, R 0.3852; 95% CI [0.6040, 0.6431]; paired bootstrap against the head-off serving row +0.0067, 95% CI [0.0002, 0.0130], p = 0.0432). The 10-point floor sweep runs 0.6082 → 0.6091 → 0.6091 → 0.6095 → 0.6105 → 0.6126 → 0.6147 → 0.6167 → 0.6172 → 0.6144 at 0.0–0.9, all head-off. The previous v0.5.0-deberta-real-mix weights (serving 0.5884 at 0.3; 0.6029 with the sentence-level accept head) remain in the repo history.',
     },
-    note: 'The merged large rung (v0.6.0-deberta-large-merged): deberta-v3-large, 1 round on the 2,795,005-row merged corpus — the real-mix (cLang-8 2,354,934 + the 400,000-row MEGA slice) plus the W&I+LOCNESS learner rows (34,067) and the real-error strict mined rows (6,004). +2.47 pt over v0.5.0-deberta-real-mix (0.5835 gate) and the calibrated best rises 0.5884 → 0.6172 (MIN_CONFIDENCE 0.8); +0.46 pt calibrated over the best single candidate, deberta-en-large (0.6126). The v0.5.0-deberta-real-mix weights (deberta-v3-base) remain in the repo history. 845 MB fp16, 110,783 pieces — the large-encoder English exception class. The corpus inherits the Lang-8 research-only terms and the model is published as a research model under CC-BY-NC-SA-4.0.',
+    note: 'The merged large rung (v0.6.0-deberta-large-merged): deberta-v3-large, 1 round on the 2,795,005-row merged corpus — the real-mix (cLang-8 2,354,934 + the 400,000-row MEGA slice) plus the W&I+LOCNESS learner rows (34,067) and the real-error strict mined rows (6,004). +2.47 pt over v0.5.0-deberta-real-mix (0.5835 gate) and the calibrated best rises 0.5884 → 0.6172 (MIN_CONFIDENCE 0.8), then 0.6238 with the shipped sentence-level accept head (threshold 0.5 in serving.json, accept_head.json; +0.66 pt over head-off serving, paired 95% CI +0.02 to +1.30 pt); +0.46 pt calibrated over the best single candidate, deberta-en-large (0.6126). The v0.5.0-deberta-real-mix weights (deberta-v3-base) remain in the repo history. 845 MB fp16, 110,783 pieces — the large-encoder English exception class. The corpus inherits the Lang-8 research-only terms and the model is published as a research model under CC-BY-NC-SA-4.0.',
   },
   {
     repo: 'grammar-fr',
