@@ -51,8 +51,8 @@ export function buildSearchIndex(): SearchEntry[] {
       title: 'Use cases — what teams use Kotoshu for',
       section: 'Pages',
       description:
-        'Six jobs Kotoshu is built for: technical documentation and standards, editors, pull-request quality gates, products and applications, multilingual teams, and offline or regulated environments.',
-      keywords: 'use cases solutions teams organizations adoption docs standards editors ci gate api product multilingual offline regulated air-gapped',
+        'Seven jobs Kotoshu is built for: technical documentation and standards, editors, pull-request quality gates, plain-language and accessibility review, products and applications, multilingual teams, and offline or regulated environments.',
+      keywords: 'use cases solutions teams organizations adoption docs standards editors ci gate plain language accessibility readability wcag api product multilingual offline regulated air-gapped',
     },
     {
       id: 'page-audiences',
