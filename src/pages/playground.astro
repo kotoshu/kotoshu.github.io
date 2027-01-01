@@ -128,6 +128,37 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
           <ol id="lab-pane-list" class="flex-1 divide-y divide-[var(--color-border-subtle)] overflow-y-auto"></ol>
         </aside>
         </div>
+
+        <!-- Explain panel (issue #526): corrected-sentence preview beside the
+             class breakdown. The browser engine is dictionary-only, so only
+             the spelling class can occur here; grammar classes come from the
+             cached grammar model and bundled rules in the kotoshu explain CLI. -->
+        <div id="lab-explain" class="border-t border-[var(--color-border-subtle)]">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-inset)] px-4 py-2">
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-text-3)]"><span class="jp" lang="ja">解説</span> explain — class breakdown</span>
+            <a href="/docs/explainable-edits" class="font-mono text-[10px] text-[var(--color-accent)] hover:underline">taxonomy, JSON shape &amp; limits →</a>
+          </div>
+          <div class="grid gap-0 md:grid-cols-2">
+            <div class="min-w-0 border-b border-[var(--color-border-subtle)] px-4 py-3 md:border-b-0 md:border-r">
+              <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-text-3)]">corrected sentence (preview)</p>
+              <p id="lab-corrected" class="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-[var(--color-text)]">—</p>
+              <p id="lab-corrected-note" class="mt-2 font-mono text-[10.5px] leading-4 text-[var(--color-text-3)]">Preview only — nothing is written or sent.</p>
+            </div>
+            <div class="min-w-0 px-4 py-3">
+              <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-text-3)]">counts by class</p>
+              <div id="lab-class-counts" class="mt-2 flex flex-wrap gap-1.5" aria-live="polite"></div>
+              <p id="lab-explain-why" class="mt-3 text-xs leading-5 text-[var(--color-text-2)]"></p>
+              <ol id="lab-explain-edits" class="mt-3 max-h-40 space-y-1 overflow-y-auto font-mono text-[11px] leading-5 text-[var(--color-text-2)]"></ol>
+              <details class="mt-3">
+                <summary class="cursor-pointer font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-text-3)]">JSON report</summary>
+                <pre id="lab-explain-json" class="mt-2 max-h-44 overflow-auto rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg)] p-2 font-mono text-[10px] leading-4 text-[var(--color-text-2)]"></pre>
+              </details>
+              <p class="mt-3 text-[11px] leading-5 text-[var(--color-text-3)]">
+                The browser engine is dictionary-only: this panel produces spelling-class edits and leaves the grammar classes at zero. Grammar classes (agreement, article, tense, ...) come from the neural grammar model and bundled rules in <code class="font-mono">kotoshu explain</code>; see <a href="/docs/explainable-edits" class="text-[var(--color-accent)] hover:underline">explainable edits</a>.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
       <p class="mt-4 text-center text-xs leading-6 text-[var(--color-text-3)]">
         Engine <a href="https://www.npmjs.com/package/@kotoshu/wasm/v/1.1.0" class="text-[var(--color-accent)] hover:underline">@kotoshu/wasm 1.1.0</a>
@@ -165,6 +196,13 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
             <p class="dict-anno">Ranked suggestions sweep the dictionary, so they appear on click — the status line counts the pane sweeps done-of-total and the popover counts elapsed time, so the wait is never a blank. Usually under a second for English, slower for very long or garbled words.</p>
           </div>
         </div>
+        <div class="dict-entry">
+          <span class="dict-headword">explain</span>
+          <div>
+            <p class="dict-sense">Class breakdown beside the corrected sentence <span class="pos">n.</span> — the same report shape as <code>kotoshu explain --format json</code>, in the panel under the editor.</p>
+            <p class="dict-anno">The browser engine is dictionary-only, so this panel produces spelling-class edits and leaves the grammar classes (tense, agreement, article, preposition, plural, word form, word choice, punctuation, capitalisation, other) at zero. Grammar classes come from the cached neural grammar model and the bundled rules in the gem's <code>kotoshu explain</code>; the taxonomy, the JSON shape and the limits are on <a href="/docs/explainable-edits" class="text-[var(--color-accent)] hover:underline">explainable edits</a>.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -176,6 +214,25 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
   // Same token definition as the worker — the two must agree.
   const WORD_RE = /[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu
 
+  // Same taxonomy order and short "why" as Kotoshu::Explain::Taxonomy
+  // (taxonomy v1, issue #526). The browser engine only produces the
+  // spelling class; the other classes stay at zero here.
+  const EXPLAIN_CLASSES = [
+    { id: 'tense', label: 'Tense', why: 'The verb tense or aspect does not match the time or the other verbs in the sentence.' },
+    { id: 'agreement', label: 'Agreement', why: 'The verb or pronoun does not agree with its subject or antecedent.' },
+    { id: 'article', label: 'Article / determiner', why: 'An article or determiner is missing, extra, or the wrong one.' },
+    { id: 'preposition', label: 'Preposition', why: 'A preposition is missing, extra, or not the one the phrase requires.' },
+    { id: 'plural', label: 'Plural / number', why: 'A noun is singular where it should be plural, or the reverse.' },
+    { id: 'word_form', label: 'Word form', why: 'The wrong form of a word is used: verb form, comparative, pronoun case, or derivation.' },
+    { id: 'word_choice', label: 'Word choice', why: 'A real word is used where another word fits the context: confusables, collocations, fixed expressions.' },
+    { id: 'spelling', label: 'Spelling', why: 'The word is not spelled in its standard form.' },
+    { id: 'punctuation', label: 'Punctuation', why: 'Punctuation is missing, extra, or the wrong mark.' },
+    { id: 'capitalisation', label: 'Capitalisation', why: 'A letter should be upper case or lower case.' },
+    { id: 'other', label: 'Other', why: 'Errors outside the classes above: redundancy, word order, style, and missing or extra words.' },
+  ] as const
+
+  type ExplainEdit = { start: number; end: number; before: string; after: string; line: number }
+
   const el = {
     lang: document.getElementById('lab-lang') as HTMLSelectElement,
     backdrop: document.getElementById('lab-backdrop')!,
@@ -184,6 +241,12 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
     progressFill: document.getElementById('lab-progress-fill')!,
     progressLabel: document.getElementById('lab-progress-label')!,
     paneList: document.getElementById('lab-pane-list')!,
+    corrected: document.getElementById('lab-corrected')!,
+    correctedNote: document.getElementById('lab-corrected-note')!,
+    classCounts: document.getElementById('lab-class-counts')!,
+    explainWhy: document.getElementById('lab-explain-why')!,
+    explainEdits: document.getElementById('lab-explain-edits')!,
+    explainJson: document.getElementById('lab-explain-json')!,
     text: document.getElementById('lab-text') as HTMLTextAreaElement,
     wrap: document.getElementById('lab-wrap')!,
     pop: document.getElementById('lab-pop')!,
@@ -204,6 +267,9 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
   )
 
   let misspelled = new Set<string>()
+  // Suggestions per flagged word, mirrored from the worker 'suggested'
+  // posts; renderExplain builds the corrected preview and JSON from it.
+  let paneSuggestions = new Map<string, Suggestion[]>()
   let debounce: ReturnType<typeof setTimeout> | undefined
   let popRange: { start: number; end: number } | null = null
   // Semantic layer state, mirrored from the worker semantic-status posts.
@@ -400,6 +466,7 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
       el.dot.style.background = '#c0392b'
     } else if (m.type === 'checked') {
       misspelled = new Set(m.words ?? [])
+      paneSuggestions = new Map()
       const n = misspelled.size
       idleStatus =
         n === 0
@@ -408,20 +475,24 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
       updateSuggestStatus()
       render()
       renderPane()
+      renderExplain()
     } else if (m.type === 'suggested') {
+      const word = m.word ?? ''
+      paneSuggestions.set(word, m.suggestions ?? [])
       const timing = {
         sweepMs: m.sweepMs ?? 0,
         semanticMs: m.semanticMs ?? 0,
         rerankMs: m.rerankMs ?? 0,
         semantic: m.semantic ?? false,
       }
-      if (popRange && el.popWord.textContent === m.word) renderSuggestions(m.suggestions ?? [], timing)
-      if (paneRequests.has(m.word ?? '')) {
-        paneRequests.delete(m.word ?? '')
+      if (popRange && el.popWord.textContent === word) renderSuggestions(m.suggestions ?? [], timing)
+      if (paneRequests.has(word)) {
+        paneRequests.delete(word)
         paneDone++
-        fillPaneItem(m.word ?? '', m.suggestions ?? [])
+        fillPaneItem(word, m.suggestions ?? [])
         updateSuggestStatus()
       }
+      renderExplain()
     }
   })
 
@@ -588,6 +659,126 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
         senses.append(btn)
       }
     }
+  }
+
+  // — explain panel (issue #526) ——————————————————
+  // Builds the learner-report shape from what the browser engine can
+  // produce: spelling-class edits with their top suggestion. The
+  // corrected-sentence preview replaces each resolved flagged word;
+  // unresolved words (still sweeping or without a suggestion) stay as
+  // typed. Counts for the grammar classes stay zero here.
+
+  function matchCase(original: string, suggestion: string): string {
+    if (!suggestion || !original) return suggestion
+    if (original === original.toUpperCase() && original !== original.toLowerCase()) {
+      return suggestion.toUpperCase()
+    }
+    if (
+      original[0] === original[0].toUpperCase() &&
+      original[0] !== original[0].toLowerCase() &&
+      suggestion[0] === suggestion[0].toLowerCase()
+    ) {
+      return suggestion[0].toUpperCase() + suggestion.slice(1)
+    }
+    return suggestion
+  }
+
+  function renderExplain() {
+    const text = el.text.value
+    const spans = [...el.backdrop.querySelectorAll<HTMLElement>('.misspelled')]
+    const edits: ExplainEdit[] = spans.map((span) => {
+      const start = Number(span.dataset.start)
+      const end = Number(span.dataset.end)
+      const before = span.textContent ?? text.slice(start, end)
+      const top = paneSuggestions.get(before)?.[0]?.word ?? ''
+      return {
+        start,
+        end,
+        before,
+        after: top ? matchCase(before, top) : '',
+        line: text.slice(0, start).split('\n').length,
+      }
+    })
+    const resolved = edits.filter((edit) => edit.after !== '')
+
+    el.corrected.replaceChildren()
+    if (edits.length === 0) {
+      el.corrected.textContent = text.length > 0 ? text : '—'
+    } else {
+      let last = 0
+      for (const edit of edits) {
+        if (edit.start > last) el.corrected.append(document.createTextNode(text.slice(last, edit.start)))
+        const span = document.createElement('span')
+        if (edit.after) {
+          span.className = 'text-[var(--color-accent)] font-medium'
+          span.textContent = edit.after
+          span.title = `spelling · ${edit.before} → ${edit.after}`
+        } else {
+          span.className = 'underline decoration-dotted'
+          span.textContent = edit.before
+          span.title = 'unresolved: still sweeping or no suggestion'
+        }
+        el.corrected.append(span)
+        last = edit.end
+      }
+      el.corrected.append(document.createTextNode(text.slice(last)))
+    }
+    const unresolved = edits.length - resolved.length
+    el.correctedNote.textContent =
+      langLoaded === null
+        ? 'waiting for the engine…'
+        : edits.length === 0
+          ? 'No edits: the sentence is unchanged in this engine.'
+          : `${resolved.length} of ${edits.length} flagged word(s) replaced with the top suggestion` +
+            (unresolved > 0 ? `; ${unresolved} still sweeping or without a suggestion` : '') +
+            '. Preview only — nothing is written or sent.'
+
+    const counts: Record<string, number> = Object.fromEntries(EXPLAIN_CLASSES.map((c) => [c.id, 0]))
+    counts.spelling = edits.length
+
+    el.classCounts.replaceChildren()
+    for (const c of EXPLAIN_CLASSES) {
+      const n = counts[c.id] ?? 0
+      const chip = document.createElement('span')
+      chip.className =
+        n > 0
+          ? 'rounded-full border border-[var(--color-accent)] bg-[var(--color-accent-soft)] px-2 py-0.5 font-mono text-[10px] text-[var(--color-accent)]'
+          : 'rounded-full border border-[var(--color-border)] px-2 py-0.5 font-mono text-[10px] text-[var(--color-text-3)]'
+      chip.textContent = `${c.id} ${n}`
+      chip.title = c.why
+      el.classCounts.append(chip)
+    }
+
+    const present = EXPLAIN_CLASSES.filter((c) => (counts[c.id] ?? 0) > 0)
+    el.explainWhy.textContent =
+      present.map((c) => `${c.label}: ${c.why}`).join(' ') || 'No edits yet.'
+    el.explainEdits.replaceChildren()
+    for (const edit of edits) {
+      const li = document.createElement('li')
+      li.textContent = `line ${edit.line} · ${edit.before} → ${edit.after || '…'} · spelling`
+      el.explainEdits.append(li)
+    }
+
+    const why: Record<string, string> = {}
+    for (const c of present) why[c.id] = c.why
+    const report = {
+      language: el.lang.value,
+      taxonomy_version: '1',
+      sources: { grammar: 'none', spelling: true },
+      counts,
+      why,
+      edits: edits.map((edit) => ({
+        start_offset: edit.start,
+        end_offset: edit.end - 1,
+        line: edit.line,
+        before: edit.before,
+        after: edit.after,
+        error_class: 'spelling',
+        source: 'spelling',
+      })),
+      frequency: { available: false },
+    }
+    el.explainJson.textContent = JSON.stringify(report, null, 2)
   }
 
   function jumpToWord(start: number) {
@@ -807,7 +998,9 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
   el.lang.addEventListener('change', () => {
     hidePopover()
     misspelled = new Set()
+    paneSuggestions = new Map()
     render()
+    renderExplain()
     load(el.lang.value)
   })
   el.detect.addEventListener('click', () => {
@@ -839,5 +1032,6 @@ import { PLAYGROUND_LANGUAGES } from '~/data/languages'
   if (match) el.lang.value = match
 
   render()
+  renderExplain()
   load(el.lang.value)
 </script>

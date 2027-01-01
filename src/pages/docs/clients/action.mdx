@@ -50,6 +50,7 @@ ignore directives close to the words they excuse — the whole toolkit is on
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">auto</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">any set-up language code, or `auto` to detect per file — pair it with `prewarm_languages` so the language is in cache</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`format`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">sarif</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">text, json, or sarif</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`fail_on_error`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">true</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">fail the step when errors are found</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`diff-only`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">false</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`true` checks only lines changed since the event's base commit; an explicit revision or `rev1:rev2` range is passed to `kotoshu check --diff`</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`version`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">latest</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">pin the kotoshu gem version to install</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`prewarm_languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">en</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">languages to set up before the check</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`offline`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">true</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">skip the network — cached dictionaries only</td></tr>
@@ -63,6 +64,31 @@ With `offline: true` the step still
 pre-warms with downloads allowed during the warm phase, then checks purely from cache — the
 pre-warm pattern from [Caching &amp; resources](/docs/caching),
 already assembled.
+
+  
+## Diff-only checks
+
+Set `diff-only` to check only errors on lines changed in the pull request or
+push:
+
+```text
+- uses: actions/checkout@v4
+with:
+fetch-depth: 0
+- uses: kotoshu/action-kotoshu@v2
+with:
+files: .
+language: en
+diff-only: true
+```
+
+`diff-only: true` passes the pull-request base commit or, on push, the previous
+commit to `kotoshu check --diff`; an explicit revision such as `HEAD` or a range
+such as `origin/main:HEAD` is passed through verbatim. The checkout must contain
+the base commit (`fetch-depth: 0`). The action reports an error if the installed
+kotoshu does not ship `check --diff`, or when `true` has no base commit. See
+[Developer workflow](/docs/developer-workflow) for the flag semantics and the
+measured comparison against typos-cli and codespell.
 
   
 ## Languages
