@@ -44,6 +44,16 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'cli command line kotoshu check setup interactive sarif json format cache exit code',
   },
   {
+    slug: 'developer-workflow',
+    title: 'Developer workflow',
+    nav: 'Developer workflow',
+    section: 'start',
+    description:
+      'Diff-aware checking with kotoshu check --diff and --staged, commit-message checks with --commit-msg and the opt-in convention tier, safe kotoshu fix with a confidence threshold, hook examples, the action diff-only input, and the measured comparison against typos-cli and codespell.',
+    keywords:
+      'diff staged git changed lines commit message commit-msg conventions subject imperative pre-commit hook fix auto-fix dry-run threshold json patch grammar action diff-only typos codespell benchmark',
+  },
+  {
     slug: 'windows',
     title: 'Kotoshu on Windows',
     nav: 'Windows',
@@ -213,6 +223,16 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     description:
       'Neural grammar correction with the published grammar models: setup and cache, decode thresholds, the grammar_correct API, CLI, HTTP and LSP surfaces, and the limits.',
     keywords: 'grammar correction neural gector tagger grammar_correct onnx model serving thresholds fetch grammar models',
+  },
+  {
+    slug: 'explainable-edits',
+    title: 'Explainable edits for learners',
+    nav: 'Explainable edits',
+    section: 'reference',
+    description:
+      'kotoshu explain and Kotoshu.explain: offline learner reports with an eleven-class taxonomy, edits with offsets and before/after text, a short why per class, Kelly vocabulary bands, the JSON shape and the opt-in local learner profile.',
+    keywords:
+      'explain explainable edits learner report taxonomy error class tense agreement article preposition plural word form word choice spelling punctuation capitalisation why frequency kelly bands profile json',
   },
   {
     slug: 'rule-packs',

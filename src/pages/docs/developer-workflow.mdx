@@ -1,0 +1,110 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="developer-workflow" title="Developer workflow" description="Diff-aware checks with kotoshu check --diff and --staged, commit-message checks with --commit-msg, safe kotoshu fix with a confidence threshold, hook examples, the action diff-only input, and the measured comparison against typos-cli and codespell.">
+<p class="docs-lead">
+    Three workflow features for teams: check only the lines a change touches, check the commit message itself, and apply the safe spelling fix. The same tools run from a pre-commit hook and from the GitHub Action.
+  </p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">作業</span>Workflow</p>
+
+## Diff-aware checking
+
+```text
+kotoshu check --diff HEAD --language en
+kotoshu check --diff origin/main:HEAD --language en
+kotoshu check --staged --language en
+```
+
+- `--diff REV` runs `git diff -U0 REV` (working tree against `REV`); `--diff REV1:REV2` runs `git diff -U0 REV1 REV2` (a committed range).
+- `--staged` runs `git diff -U0 --cached` (index against `HEAD`).
+- Only errors whose line is in a changed hunk's new-file line range are reported. The whole file still feeds the tokenizer, so error offsets and suggestion context stay exact.
+- With no file or directory targets, changed files with the known text extensions (`md markdown asciidoc adoc txt rst mdx`) are checked; with `--code`, any changed file is checked in code-aware mode. Explicit targets and directories narrow the selection.
+- Output uses the normal directory result shapes (`--format text|json|sarif`); when nothing is in scope the exit code is 0 and text mode says `No changed lines to check`.
+- Exit codes: 0 no errors in scope, 1 errors found, 2 usage error (not a git repository, invalid revision, `--diff` and `--staged` together), 3 language not set up.
+
+Untracked files are not part of `git diff` and are not selected; deleted files have no new-file lines and are skipped. A changed line is included whole, so an error carried over on a modified line is reported.
+
+## Commit messages
+
+```text
+kotoshu check --commit-msg .git/COMMIT_EDITMSG --language en
+kotoshu check --commit-msg .git/COMMIT_EDITMSG --commit-conventions
+```
+
+`--commit-msg FILE` reads a commit-message file, blanks git comment lines and everything from the scissors line (`# ------------------------ >8 ------------------------`) down at their original offsets, and reports spelling errors through the normal text, JSON and SARIF output. The opt-in `--commit-conventions` tier adds four original checks:
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Rule ID</th>
+        <th class="px-3 py-2.5 text-left">Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">CM_SUBJECT_LENGTH</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Subject line is longer than 72 characters</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">CM_SUBJECT_PERIOD</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Subject line ends with a period</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">CM_IMPERATIVE</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">First subject word looks like a past, gerund or third-person form (added, fixing, adds) rather than an imperative; a small allow list keeps words such as need, bring and thing quiet</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">CM_BLANK_LINE</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">A body line follows the subject without an intervening blank line</td></tr>
+    </tbody>
+  </table></div>
+
+Findings appear under a `conventions` key in JSON and in a `Commit message conventions:` block in text mode, and make the command exit 1. A pull-request title or description can be checked by saving it to a file and passing it to `--commit-msg`.
+
+### Hook examples
+
+The gem ships `examples/hooks/pre-commit` (runs `kotoshu check --staged`) and `examples/hooks/commit-msg` (runs `kotoshu check --commit-msg "$1"`):
+
+```text
+cp examples/hooks/pre-commit .git/hooks/pre-commit
+cp examples/hooks/commit-msg .git/hooks/commit-msg
+chmod +x .git/hooks/pre-commit .git/hooks/commit-msg
+```
+
+## Safe auto-fix
+
+```text
+kotoshu fix FILE [DIR ...]
+kotoshu fix --dry-run FILE
+kotoshu fix --diff FILE
+kotoshu fix --format json FILE
+kotoshu fix --grammar FILE
+```
+
+`kotoshu fix` applies the top spelling suggestion for each non-word misspelling when its confidence clears the threshold (default 0.55). It never touches a word on the personal dictionary, does not write a file when there is nothing to change (clean text stays byte-identical), mirrors the token's capitalisation, and applies fixes right-to-left so length changes do not shift earlier offsets. Grammar edits are applied only with `--grammar`, which requires a cached neural grammar model (exit 3 when absent); a grammar edit overlapping a spelling fix is skipped.
+
+Confidence is the base for the top suggestion's edit distance — distance 0: 1.00, distance 1: 0.95, distance 2: 0.75, distance 3: 0.45, further: 0.20 — multiplied by 0.6 when the runner-up ties at the same distance, and by the suggestion's own confidence. The default 0.55 accepts distance-1 suggestions (unique or tied) and unambiguous distance-2 suggestions, and rejects tied distance-2 and distance-3 edits. The value comes from a measured sample of 140 injected adjacent-transposition typos over Kelly top-1000 words: top-1 accuracy 100.0% (42/42) where the best suggestion had no distance tie and 95.9% (94/98) where another suggestion tied at distance 1.
+
+`--format json` emits a structured patch: `dryRun`, `files[]` with `path`, `changed`, `written`, `edits[]` (`offset`, `length`, `before`, `after`, `kind`, `confidence`, `error_class`, and `label` for grammar edits), `skipped[]` (`offset`, `before`, `reason`: `no_suggestion`, `below_threshold`, `personal_dictionary` or `overlap`), and a unified `diff` string, plus `appliedCount` and `skippedCount`. `--diff` prints the unified diffs without writing files.
+
+Limits: the fixer handles only tokens the dictionary reports as misspellings (non-word errors) and only the top suggestion. It does not change real-word confusions, style or grammar unless `--grammar` is given with a cached model.
+
+## action-kotoshu `diff-only`
+
+The GitHub Action's `diff-only` input passes `--diff` to `kotoshu check`. `diff-only: true` uses the pull-request base commit (`github.event.pull_request.base.sha`) or the push `before` commit; an explicit revision or `rev1:rev2` range is passed through verbatim; empty or `false` disables it. The checkout must contain the base commit, so use `fetch-depth: 0`. See [GitHub Action](/docs/clients/action).
+
+## Comparison with codespell and typos
+
+Measured on 2027-01-02 on macOS arm64 (Darwin 27.2.0), Ruby 4.1.0, kotoshu 1.0.24 working tree, typos-cli 1.54.0 and codespell 2.4.3 on the same 229-word plain-English corpus (`eval/tool_compare/corpus.txt` in the gem repository) with 12 deterministic adjacent-letter transposition typos (seed 20270102). Each tool ran as one cold process on identical files; true positives are flagged words equal to an injected typo, false positives are flags whose word was not injected, clean false positives are flags on the clean corpus, peak RSS is from `/usr/bin/time -l`.
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Tool</th>
+        <th class="px-3 py-2.5 text-left">TP (of 12)</th>
+        <th class="px-3 py-2.5 text-left">FP on corrupted</th>
+        <th class="px-3 py-2.5 text-left">FP on clean</th>
+        <th class="px-3 py-2.5 text-left">Wall time</th>
+        <th class="px-3 py-2.5 text-left">Peak RSS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">kotoshu 1.0.24</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">12</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">21855.4 ms</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">376912 KiB (368.1 MiB)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">typos-cli 1.54.0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">7</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">17.7 ms</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">18736 KiB (18.3 MiB)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">codespell 2.4.3</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">4</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">74.5 ms</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">35872 KiB (35.0 MiB)</td></tr>
+    </tbody>
+  </table></div>
+
+`typos-cli` missed `discsusion`, `teacehr`, `tbales`, `mistaeks` and `smlal`; `codespell` missed `discsusion`, `teacehr`, `tomororw`, `tbales`, `monring`, `mistaeks`, `sahre` and `smlal`. Kotoshu is a dictionary checker, so it flags every non-word typo on this corpus, including transpositions absent from the two list-based tools; the cost is speed and memory, because suggestion generation for each flagged word dominates its wall time. On clean plain prose all three reported zero false positives.
+
+The corpus, the script (`eval/tool_compare.rb`) and the recorded run (`eval/tool_compare/result.json`) live in the [kotoshu repository](https://github.com/kotoshu/kotoshu/tree/main/eval). Reproduce with `ruby -Ilib eval/tool_compare.rb --codespell /path/to/codespell` after `kotoshu setup en`.
+</DocsLayout>

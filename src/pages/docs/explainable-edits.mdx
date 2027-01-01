@@ -1,0 +1,158 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="explainable-edits" title="Explainable edits for learners" description="kotoshu explain and Kotoshu.explain: an offline learner report with an eleven-class error taxonomy, edits with offsets and before/after text, a short why per class, Kelly vocabulary bands, the JSON shape, and an opt-in local learner profile.">
+<p class="docs-lead">
+    A repaired sentence is only half the answer for a learner. <code>kotoshu explain</code> reports what changed, where, which class of error it is, why that class matters, and which words are rarer than the rest of the text — locally, without sending the document anywhere.
+  </p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">解説</span>Explain</p>
+
+## Quick start
+
+```text
+kotoshu explain essay.txt
+kotoshu explain essay.txt --format json
+kotoshu explain essay.txt --profile
+cat essay.txt | kotoshu explain --format text
+```
+
+`explain` takes the text itself, a path to a UTF-8 file, or stdin when no argument is given. `--language` defaults to the configured language (`en` when unset), `--model-dir` points at a grammar model directory outside the cache, and `--profile` appends the report to the local learner profile. `--format json` emits the documented shape below; `--format text` prints the counts, the edit list, the class notes and the vocabulary section.
+
+The Ruby API is the same report:
+
+```ruby
+report = Kotoshu.explain("He go to school. This is a apple.")
+report.counts["agreement"]   # => 1
+report.edits.first.before    # => "He go"
+report.why["agreement"]      # => "The verb or pronoun does not agree ..."
+report.to_h                   # => the JSON shape below
+```
+
+Grammar edits come from the cached neural grammar model when one is present, otherwise from the bundled rule checker. Spelling edits come from the cached dictionary with the top suggestion as `after`, and are omitted when the language is not set up. `sources` records `{"grammar": "model" | "rules" | "none", "spelling": true | false}`.
+
+## The class taxonomy (version 1)
+
+Every report counts all eleven classes in this order, including zeros. The classes come from the model's edit labels and the rule IDs; they are a teaching aid, not a graded rubric.
+
+  <div class="overflow-x-auto mt-6"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Class</th>
+        <th class="px-3 py-2.5 text-left">Short why</th>
+        <th class="px-3 py-2.5 text-left">What maps here</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">tense</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The verb tense or aspect does not match the time or the other verbs in the sentence.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Verb tense, aspect, and missing or extra auxiliaries that set time (have/do/modal, past and progressive forms).</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">agreement</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The verb or pronoun does not agree with its subject or antecedent.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Subject-verb agreement (person and number), be/have/do/auxiliary agreement, and pronoun agreement.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">article</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">An article or determiner is missing, extra, or the wrong one.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">a/an/the, this/that/these/those, possessives and quantifiers.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">preposition</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">A preposition is missing, extra, or not the one the phrase requires.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Missing, extra or wrong prepositions, including fixed verb/adjective + preposition phrases.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">plural</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">A noun is singular where it should be plural, or the reverse.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Noun number: singular/plural noun forms.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">word_form</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The wrong form of a word is used: verb form, comparative, pronoun case, or derivation.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Base form after a modal/to, -ing form, comparatives/superlatives, pronoun case, derivations.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">word_choice</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">A real word is used where another word fits the context: confusables, collocations, fixed expressions.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Real words swapped for other real words.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">spelling</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The word is not spelled in its standard form.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Non-word misspellings, diacritics, and word-boundary/compound spelling.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">punctuation</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Punctuation is missing, extra, or the wrong mark.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Punctuation marks and apostrophes: missing, extra, doubled or wrong.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">capitalisation</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">A letter should be upper case or lower case.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Sentence starts, proper nouns, acronyms, and case-only changes.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 font-mono text-[var(--color-gold)]">other</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Errors outside the classes above: redundancy, word order, style, and missing or extra words.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Redundancy, word order, style, missing or extra words, and anything without a more specific class.</td></tr>
+    </tbody>
+  </table></div>
+
+## How edits map to classes
+
+The mapping is deterministic and versioned with the taxonomy:
+
+- **GECToR edit labels.** `$TRANSFORM_CASE_*` is capitalisation; `$TRANSFORM_VERB_S` is agreement; `$TRANSFORM_VERB_ED` and `$TRANSFORM_VERB_ING` are tense; `$TRANSFORM_VERB_BASE` is word form. `$APPEND_` of an article/determiner, preposition or punctuation is that class; appended be/have/do/modal auxiliaries are agreement (be) or tense (have, do, modal); other appended words are `other`. `$DELETE` follows the deleted word the same way. `$MERGE_` with punctuation or an apostrophe is punctuation, otherwise spelling. `$REPLACE_` between confusables (their/there, its/it's, to/too, then/than, ...) is word choice; between articles/determiners is article; between prepositions is preposition; a 3sg form after a subject pronoun is agreement; past/participle forms are tense; -ing/base/comparative forms are word form; a non-word corrected to a dictionary word is spelling; a real word swapped for another real word is word choice.
+- **Rule IDs.** Each rule's YAML category maps to a class (`agreement`, `articles`, `prepositions`, `capitalization`, `punctuation`, `confusion`, `spelling`, `style`, `redundancy`, ...), with explicit overrides where the class is more specific (for example noun-plural `_PLURAL` rules map to plural, `EN_HAVE_WENT` to tense, `EN_ALOT` to spelling, `EN_COULD_OF` to word choice).
+- **Closed-class tagger names.** Labels such as `$AGREEMENT_*`, `$TENSE_*`, `$ARTICLE_*`, `$PREPOSITION_*`, `$PLURAL_*`, `$WORD_FORM_*`, `$SPELLING_*`, `$PUNCT_*` and `$CAPITALIZATION_*` map by name.
+
+Every shipped rule ID in every language pack plus the legacy envelope rules maps to a class; the gem's unit specs pin the label table, the override table, and the English per-class distribution (150 rules: 14 agreement, 19 preposition, 39 word choice, 6 article, 4 plural, 6 capitalisation, 11 tense, 4 punctuation, 5 spelling, 33 other, 9 word form).
+
+## JSON shape (`--format json`)
+
+```json
+{
+  "language": "en",
+  "taxonomy_version": "1",
+  "sources": { "grammar": "rules", "spelling": true },
+  "counts": {
+    "tense": 1, "agreement": 2, "article": 1, "preposition": 2,
+    "plural": 0, "word_form": 0, "word_choice": 1, "spelling": 1,
+    "punctuation": 1, "capitalisation": 1, "other": 0
+  },
+  "why": {
+    "tense": "The verb tense or aspect does not match the time or the other verbs in the sentence.",
+    "spelling": "The word is not spelled in its standard form."
+  },
+  "edits": [
+    {
+      "start_offset": 0,
+      "end_offset": 4,
+      "line": 1,
+      "before": "He go",
+      "after": "goes",
+      "error_class": "agreement",
+      "source": "rule",
+      "rule_id": "EN_SV_AGREEMENT_3SG",
+      "message": "Subject-verb agreement: 'He' requires a third-person verb form"
+    }
+  ],
+  "frequency": {
+    "available": true,
+    "tiers": ["top_50", "top_200", "top_1000"],
+    "counts": { "top_50": 12, "top_200": 10, "top_1000": 5, "rare": 11 },
+    "document_band": "top_1000",
+    "rarer_words": [
+      { "word": "photosynthesis", "band": "rare", "count": 1 }
+    ]
+  }
+}
+```
+
+- `edits[].start_offset` and `end_offset` are character offsets into the input, `end_offset` inclusive; a pure insertion has `end_offset = start_offset - 1`.
+- `source` is `model` or `rule` for grammar edits and `spelling` for dictionary edits; grammar edits carry `label` and `confidence`, rule edits carry `rule_id` and `message`.
+- `why` holds the short description for each class present; `counts` always lists all eleven classes.
+- Empty collections and nil keys are omitted by the serializer (`edits`, `why`, `rarer_words`, `label`, `rule_id`, `confidence`, `message`, `document_band`).
+- `frequency` is built from the embedded frozen Kelly tiers for English; other languages report `{"available": false}`.
+
+## Vocabulary bands
+
+For English, every content word in the text is placed in the first Kelly tier that contains it (`top_50`, `top_200`, `top_1000`), or in `rare` when it is outside all three. Function words (articles, determiners, prepositions, pronouns, auxiliaries, conjunctions) are excluded, because the tiers are content-word lists and inflected forms such as `was` or `went` are not in them.
+
+The document band is the median band of the tokens outside `top_50` (falling back to all tokens when every token is `top_50`). `rarer_words` lists the words in a band rarer than the document band, with their band and count. `rare` means "outside the embedded top-1000 Kelly list", not a judgement that the word is difficult.
+
+## Learner profile
+
+`--profile` (or `Kotoshu.explain(..., profile: true)`) appends one record to `~/.config/kotoshu/learner-profile.json` (honouring `XDG_CONFIG_HOME`; override the file with `KOTOSHU_LEARNER_PROFILE`). Without the flag nothing is written.
+
+The profile is local-only: the class and its dependencies contain no network code and no upload path. The file is plain JSON and is also the export format. Each record stores the timestamp, language, per-class counts, and the `(word, after, class)` pairs that triggered edits:
+
+```json
+{
+  "version": 1,
+  "records": [
+    {
+      "at": "2027-01-02T03:04:05Z",
+      "language": "en",
+      "counts": { "agreement": 2, "spelling": 1 },
+      "words": [
+        { "word": "he go", "after": "goes", "error_class": "agreement", "count": 1 }
+      ]
+    }
+  ]
+}
+```
+
+`Kotoshu::Explain::Profile.load_file(path)` reloads it; `#class_totals` sums per-class counts across records, `#top_words(limit:)` aggregates recurring words, and `#export` returns the same JSON.
+
+## Playground
+
+The [playground](/playground) renders this report shape beside a corrected-sentence preview while you type. The browser engine is the dictionary-only WebAssembly checker, so the playground can only produce spelling-class edits: the counts for the grammar classes stay at zero there, and its JSON report sets `frequency.available` to false because the browser bundle does not carry the Kelly tier tables. Grammar classes (agreement, article, tense, ...) and vocabulary bands come from the cached neural grammar model or the bundled rules in `kotoshu explain` and `Kotoshu.explain`.
+
+## Limits
+
+- The classes are assigned by deterministic rules over edit labels, edit surfaces and rule metadata. A multi-token edit is attributed to one class, and the mapping approximates how a teacher might describe the change.
+- Rule-based edits report the rule's matched span as `before` and its first suggestion as `after`, so a suggestion that replaces a span can be shorter than `before`.
+- Grammar correction needs a cached model; without one the report covers the bundled rules plus spelling. Spelling needs a set-up dictionary; without one only grammar classes appear.
+- The English grammar model (`kotoshu/grammar-en`) is published under CC BY-NC-SA 4.0 on its model repository (checked 2027-01-02); that model's terms apply to model-based reports. The bundled rule packs are original data shipped with the gem. Consult the model repository for the licence of each language artifact before redistribution.
+- The vocabulary bands use the embedded Kelly tiers (English); they are a frequency reference, not a CEFR or grade-level assignment.
+</DocsLayout>

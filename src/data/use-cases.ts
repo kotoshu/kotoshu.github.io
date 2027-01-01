@@ -52,6 +52,7 @@ export const USE_CASES: UseCase[] = [
     audiences: ['editors', 'ci-cd'],
     channels: [
       { label: 'CLI reference', href: '/docs/cli' },
+      { label: 'Developer workflow', href: '/docs/developer-workflow' },
       { label: 'Ignores & baselines', href: '/docs/ignores' },
       { label: 'Editor (LSP)', href: '/docs/clients/lsp' },
       { label: 'GitHub Action', href: '/docs/clients/action' },
@@ -78,6 +79,7 @@ export const USE_CASES: UseCase[] = [
     audiences: ['editors'],
     channels: [
       { label: 'Editor (LSP)', href: '/docs/clients/lsp' },
+      { label: 'Explainable edits', href: '/docs/explainable-edits' },
       { label: 'Configuration', href: '/docs/configuration' },
       { label: 'Ignores & baselines', href: '/docs/ignores' },
     ],
@@ -102,6 +104,7 @@ export const USE_CASES: UseCase[] = [
     audiences: ['ci-cd'],
     channels: [
       { label: 'GitHub Action', href: '/docs/clients/action' },
+      { label: 'Developer workflow', href: '/docs/developer-workflow' },
       { label: 'Ignores & baselines', href: '/docs/ignores' },
       { label: 'Caching & resources', href: '/docs/caching' },
       { label: 'CLI reference', href: '/docs/cli' },
