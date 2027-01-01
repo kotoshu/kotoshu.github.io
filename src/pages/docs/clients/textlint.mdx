@@ -1,0 +1,82 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/textlint" title="textlint rule" description="textlint-rule-kotoshu — run Kotoshu from textlint: per-misspelling messages with the CLI's positions and suggestions, and a fixer for the top suggestion.">
+<p class="docs-lead">
+    `textlint-rule-kotoshu` adds Kotoshu to an existing textlint pipeline. It runs
+    `kotoshu check --format json` on each Markdown text node, reports the same
+    words and positions, and fixes each misspelling with its top suggestion.
+  </p>
+
+## Install
+
+```text
+npm install --save-dev textlint textlint-rule-kotoshu
+gem install kotoshu && kotoshu setup en
+```
+
+The `kotoshu` binary comes from the Ruby gem (`gem install kotoshu`). Set
+`KOTOSHU_BIN` when it is not on `PATH`. The npm package is not published yet —
+the repository is ready and publishing is owner-gated on npm credentials.
+
+## Configuration
+
+```json
+{
+  "rules": {
+    "kotoshu": {
+      "language": "en"
+    }
+  }
+}
+```
+
+<div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Option</th>
+        <th class="px-3 py-2.5 text-left">Default</th>
+        <th class="px-3 py-2.5 text-left">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`en`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">language passed to `kotoshu check --language`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`command`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`KOTOSHU_BIN`, then `kotoshu`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">CLI executable, or `[executable, ...args]`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`maxSuggestions`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`3`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">suggestions shown per message (0–20); the first is the fix</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`timeoutMs`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`30000`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">CLI timeout in milliseconds</td></tr>
+    </tbody>
+  </table></div>
+
+## What it reports
+
+For each misspelling the message reads `recieve -> receive, relieve, recife`
+(the top suggestions in CLI order). The reported line and column are the CLI's
+0-based `position` in the node mapped through the node's own location, and the
+fixer replaces the word with the top suggestion. `textlint --fix` rewrites the
+file.
+
+## Exit-code contract
+
+The rule follows the CLI's exit codes: `0` clean, `1` findings (JSON on
+stdout, reported as messages), `2` usage error and `3` language not set up —
+both throw a `KotoshuCliError`. A missing binary or unparseable output also
+throws instead of passing silently. The `kotoshu` gem 1.0.24 exits 1 with a
+stack trace for an unset language instead of 3; the rule recognises that
+message and reports it as exit 3.
+
+## Limits
+
+- Each Markdown `Str` node (prose) is checked independently: code spans and
+  code blocks are not checked, and a word split by inline markup is not
+  joined. `kotoshu check --format json file.md` on the raw file checks the raw
+  text, including inline code.
+- Replacements use the CLI's suggestion verbatim; case is not adjusted.
+- The CLI is spawned once per distinct node text.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — the rule (issue #523): 16 node:test cases, 14 green
+    against the fixture CLI and the 2 real-CLI parity tests green against the
+    kotoshu 1.0.24 gem with the English dictionary; a textlint CLI run and
+    --fix run also pass.
+    [textlint-rule-kotoshu repo](https://github.com/kotoshu/textlint-rule-kotoshu)
+  </p>
+</DocsLayout>

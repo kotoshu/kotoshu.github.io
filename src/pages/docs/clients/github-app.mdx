@@ -1,0 +1,137 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/github-app" title="GitHub App" description="kotoshu-github-app — a self-hosted GitHub App that proofreads pull request changes and posts one review with inline suggested-change comments, with baseline, include/exclude and kotoshu:disable-* support.">
+<p class="docs-lead">
+    The GitHub App puts Kotoshu's suggestions directly into the pull-request review thread: one review,
+    one inline comment per changed line, and a GitHub `suggested change` block that applies the fix in one
+    click. The Action still covers CI gates and SARIF; the App needs no workflow file per repository.
+  </p>
+
+  
+## Self-host
+
+  
+The repository is the deployment; no hosted instance is provided (that is owner-gated). Create a
+GitHub App, point its webhook at the service, and run the service next to your repositories.
+
+  
+### 1. Create the GitHub App
+
+  
+GitHub → **Settings** → **Developer settings** → **GitHub Apps** → **New GitHub App**:
+
+  
+- Webhook URL: `https://<your-host>/webhooks/github`; set a random webhook secret.
+- Repository permissions: **Contents** read-only, **Pull requests** read and write, **Metadata** read-only.
+- Subscribe to the **Pull request** event. Install the App on the repositories it should review.
+
+  
+### 2. Run the service
+
+  
+```text
+docker build -t kotoshu-github-app .
+docker run --rm -p 3000:3000 \
+  -e APP_ID=12345 \
+  -e WEBHOOK_SECRET=... \
+  -e PRIVATE_KEY_PATH=/run/secrets/kotoshu-app.pem \
+  -v "$PWD/kotoshu-app.pem:/run/secrets/kotoshu-app.pem:ro" \
+  -e KOTOSHU_SERVER_URL=http://kotoshu-server:9292 \
+  -e KOTOSHU_GRAMMAR_MODEL=true \
+  kotoshu-github-app
+```
+
+  
+| Variable | Default | Purpose |
+|---|---|---|
+| `APP_ID` | _(required)_ | GitHub App ID. |
+| `PRIVATE_KEY_PATH` / `PRIVATE_KEY` | _(required)_ | The App private key `.pem` (path or PEM contents). |
+| `WEBHOOK_SECRET` | _(required)_ | Verifies `X-Hub-Signature-256`. |
+| `KOTOSHU_SERVER_URL` | _(empty)_ | kotoshu-server base URL; when set, checks go through `POST /v1/check`. |
+| `KOTOSHU_GRAMMAR_MODEL` | `false` | `true` runs neural grammar (`grammar_model: true`); requires `KOTOSHU_SERVER_URL`. |
+| `KOTOSHU_LANGUAGE` | `en` | Language passed to the checker. |
+| `KOTOSHU_MAX_COMMENTS` | `20` | Maximum inline line comments per review. |
+| `KOTOSHU_CLI_BIN` | `kotoshu` | CLI binary for spelling-only mode (no server). |
+| `PORT` | `3000` | HTTP listen port. |
+
+  
+The stock image is `node:22-slim` without Ruby and talks to
+[kotoshu-server](/docs/clients/http). Without a server, the app runs the `kotoshu` gem CLI
+(`kotoshu check --format json`) in spelling-only mode — a custom image adds Ruby, the gem and a
+pre-warmed dictionary. Grammar mode always uses the server: `grammar_model: true` with no server URL
+is rejected with an error naming the variable, and the server must have the model prewarmed
+(`KOTOSHU_SERVER_GRAMMAR_LANGS`).
+
+  
+## Repository configuration
+
+  
+An optional `.github/kotoshu-app.yml` (read at the PR head sha, falling back to the base sha) overrides
+the environment per repository:
+
+  
+```text
+language: en
+grammar_model: true
+max_comments: 20
+include: ["**/*.md", "docs/**"]
+exclude: ["docs/generated/**"]
+```
+
+  
+`include` replaces the default text-extension filter (`.md .mdx .adoc .asciidoc .rst .txt`);
+`exclude` always wins. Globs without a `/` match the basename, with a `/` the path from the repository
+root. The file supports a small YAML subset: `key: value`, `[a, b]` inline lists, and `- item` lists.
+
+  
+## Baseline and inline directives
+
+  
+Both follow the same semantics as `kotoshu check` and
+[the Action](/docs/clients/action):
+
+  
+- Committed `.kotoshu-baseline.json` — a budget per (file, word) of `count` occurrences; the first
+  `count` occurrences in the file are absorbed, later ones are reported. Inline-suppressed errors do
+  not consume budget.
+- Inline `kotoshu:disable-line`, `kotoshu:disable-next-line [words...]`,
+  `kotoshu:disable-file` / `kotoshu:enable-file`, in bare lines, HTML comments and `//` comments (the
+  gem facade's `:auto` profile).
+
+  
+## What gets posted
+
+  
+- One review per PR, event `COMMENT` (never approve or request changes), framed by a
+  `<!-- kotoshu-app:review -->` marker and a one-line summary.
+- One inline comment per changed line: every finding on the line (`word` → top suggestion; grammar
+  edits as `before` → `after` with label) and one `suggested change` block with the full corrected
+  line.
+- Only added lines of changed files are reported; unchanged lines are never commented.
+- At most `max_comments` line comments; the review body states how many lines and issues were omitted.
+- Re-runs replace the earlier marked review (delete, then create) rather than duplicating it; a run
+  with zero findings deletes the earlier review and posts nothing.
+
+  
+## Limits
+
+  
+- Changed files need a text `patch` from the PR files API and pass the include/exclude filter; each
+  file is checked whole at the head sha with a 256 KB cap.
+- Suggestion blocks replace a whole line: a corrected line containing triple backticks, a grammar edit
+  spanning lines, or a finding without a ranked suggestion is listed without a block.
+- The CLI backend is spelling-only; grammar needs kotoshu-server with the model prewarmed. Grammar
+  models are research models — each model card states its licence.
+- The app only acts on webhooks for its own installation; it never scans or posts to repositories that
+  have not installed it. State is in memory only (installation token cache, in-flight dedupe); run one
+  instance per App.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — kotoshu-github-app: 88 node:test cases green (unit tests plus end-to-end
+    webhook deliveries against a fixture GitHub REST API, a mock kotoshu-server and the real kotoshu
+    gem CLI), covering review creation, suggestion blocks, baseline and directives, comment cap,
+    idempotent re-runs and zero-finding cleanup. Not exercised: a live GitHub App installation and
+    webhook delivery (owner-gated credentials).
+    [kotoshu-github-app repo](https://github.com/kotoshu/kotoshu-github-app)
+  </p>
+</DocsLayout>

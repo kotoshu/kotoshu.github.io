@@ -1,7 +1,7 @@
 import DocsLayout from '~/layouts/DocsLayout.astro'
 
 <DocsLayout title="Documentation" description="Kotoshu documentation index — Ruby API, CLI reference, configuration, caching, plugins, migration, and tool comparison.">
-<p class="docs-lead">Guides and reference for the Kotoshu engine on every channel — the Ruby gem and CLI, the Python, JavaScript, Rust, and Go clients, the HTTP server, the editor LSP, the GitHub Action, and the MCP server.</p>
+<p class="docs-lead">Guides and reference for the Kotoshu engine on every channel — the Ruby gem and CLI, the Python, JavaScript, Rust, and Go clients, the HTTP server, the editor LSP, the GitHub Action, the MCP server, the browser extension, the GitHub App, and the docs and CI bridges (textlint, Vale, MkDocs, Sphinx, Docusaurus).</p>
 
   <div class="mt-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-inset)] p-5 text-sm leading-7 text-[var(--color-text-2)]">
     <p>
@@ -14,7 +14,7 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
 
   <p class="eyebrow mb-3"><span class="jp" lang="ja">接続</span>Clients & channels</p>
   
-## Eight ways in, one engine
+## Every way in, one engine
 
   
 Whatever you install talks to the same checking core. Each channel page carries an install
@@ -55,6 +55,34 @@ are not sure which is yours.
     <div>
       [MCP server](/docs/clients/mcp)
       <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-mcp — a local-first Model Context Protocol server over stdio: check_text, suggest_word, grammar_correct and detect_language, reading only the gem cache.</p>
+    </div>
+    <div>
+      [Browser extension](/docs/clients/browser)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-browser — offline Manifest V3 proofreading in textarea, input and contenteditable fields with the wasm engine; no text leaves the page.</p>
+    </div>
+    <div>
+      [GitHub App](/docs/clients/github-app)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-github-app — a self-hosted App: one PR review with inline suggested-change comments, baseline and directive aware.</p>
+    </div>
+    <div>
+      [textlint rule](/docs/clients/textlint)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">textlint-rule-kotoshu — Kotoshu findings and a fixer inside an existing textlint pipeline, with the CLI's positions and exit codes.</p>
+    </div>
+    <div>
+      [Vale bridge](/docs/clients/vale)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-vale — Kotoshu diagnostics in Vale's JSON and line output shapes, optionally merged with vale --output=JSON.</p>
+    </div>
+    <div>
+      [MkDocs plugin](/docs/clients/mkdocs)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">mkdocs-kotoshu — check Markdown sources before the build, log warnings, and fail the build on findings.</p>
+    </div>
+    <div>
+      [Sphinx extension](/docs/clients/sphinx)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">sphinx-kotoshu — check Sphinx sources when the builder is initialised, log warnings, and fail the build on findings.</p>
+    </div>
+    <div>
+      [Docusaurus plugin](/docs/clients/docusaurus)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-docusaurus-plugin — check docs and blog sources at postBuild, log diagnostics, and fail the build on findings.</p>
     </div>
   </div>
 

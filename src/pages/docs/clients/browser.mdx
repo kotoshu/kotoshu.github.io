@@ -1,0 +1,152 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/browser" title="Browser extension" description="kotoshu-browser — an offline Manifest V3 extension that underlines misspellings and offers ranked suggestions in textarea, input and contenteditable fields with the Kotoshu wasm engine. No text leaves the page.">
+<p class="docs-lead">
+    `kotoshu-browser` checks text fields in the browser with the same wasm engine as the playground:
+    misspellings are underlined in place and ranked suggestions appear beside the field.
+    Checking runs in the extension itself — the text you type never leaves the page.
+  </p>
+
+  
+## Install from source (load unpacked)
+
+  
+The extension is not on the Chrome Web Store or addons.mozilla.org yet (the
+store listings are owner-gated). Build the unpacked package from source:
+
+  
+```text
+git clone https://github.com/kotoshu/kotoshu-browser
+cd kotoshu-browser
+npm ci
+npm run build          # dist/chromium and dist/firefox
+```
+
+  
+Chromium: open `chrome://extensions`, enable **Developer mode**, click
+**Load unpacked** and choose `dist/chromium/`. Firefox: `npm run build`
+produces `dist/firefox/`; load `dist/firefox/manifest.json` from
+`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…**
+(Firefox 140 or newer).
+
+  
+To try it, serve the bundled fixture page and type `I recieved teh seperate leters`
+into the textarea:
+
+  
+```text
+python3 -m http.server 8000 --directory tests/fixtures
+# open http://localhost:8000/
+```
+
+  
+## What it does
+
+  
+- Underlines misspellings in `textarea`, text-like `input` fields (`text`,
+  `search`, `email`, `url`) through a mirror overlay, and in `contenteditable`
+  fields through the CSS Custom Highlight API (Chromium 105+, Firefox 140+).
+- Lists each flagged word with its top five ranked suggestions from the
+  engine; clicking a suggestion replaces the word in the field.
+- **Add to personal words** from the suggestion panel; personal words are
+  never flagged on any site.
+- Toolbar popup: engine status and a per-site disable toggle.
+
+  
+## Options
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Option</th>
+        <th class="px-3 py-2.5 text-left">Default</th>
+        <th class="px-3 py-2.5 text-left">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`en`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">pinned language code, or `auto` to detect with lid-176 (falls back to `en`)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`tier`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`semantic`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`semantic` (mini-tier context rerank) or `dictionary` (no model download)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`personalWords`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">empty</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">one word per line, matched case-insensitively and never flagged</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`disabledSites`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">empty</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">one hostname per line; a hostname also disables its subdomains; Kotoshu does nothing on a disabled site</td></tr>
+    </tbody>
+  </table></div>
+  
+Options are stored in `chrome.storage.sync`; changes apply to open tabs
+immediately.
+
+  
+## Privacy
+
+  
+All checking, language detection and suggestion work runs in the
+extension's background context — on Chromium a hidden offscreen document
+hosts the bundled `@kotoshu/wasm` engine (MV3 service workers cannot
+dynamically import the wasm glue module), and on Firefox the engine runs in
+the background script module. The content script only sends runtime
+messages to the extension's own worker and performs no network requests; no
+typed text leaves the browser.
+
+  
+The only network calls are the engine's artifact downloads from the pinned
+mirrors: the registry JSON (`models-fasttext-onnx` tag `v1.8.0`), the
+checksummed language packs for `en`, `de` and `pt`, the mini model files
+and the lid-176 model, from `raw.githubusercontent.com`; and dictionary
+files from `cdn.jsdelivr.net` for languages without a pack. Those two hosts
+are the extension's only host permissions, the build fails if any shipped
+file references another remote origin, and the smoke test asserts through
+the DevTools protocol that no extension context contacts anything else.
+There is no telemetry, no analytics and no remote code.
+
+  
+## Build and test
+
+  
+```text
+npm run test:unit      # 19 unit tests: text helpers, manifests, bundle invariants
+npx playwright install chromium
+npm run test:smoke     # unpacked dist/chromium in headless Chromium against the fixture
+npm test               # unit + smoke
+npm run package        # zips dist/chromium and dist/firefox into artifacts/ with SHA-256
+```
+
+  
+The smoke test types into the fixture page's textarea, input and
+contenteditable fields, asserts the overlay and CSS Custom Highlight
+underlines, the ranked suggestions (semantic tier active, `receive` first
+for `recieve`), suggestion replacement, personal words, `auto` detection
+(lid-176 → `en`), site disable, and the network allowlist.
+
+  
+## Limits
+
+  
+- **Dictionary and semantic mini tier only.** The wasm engine build ships
+  the dictionary sweep, the mini-tier semantic rerank, language packs and
+  lid-176 detection. Neural grammar correction is not shipped in the wasm
+  build and is not offered by this extension.
+- Language packs exist for `en`, `de` and `pt` in registry v1.8.0; other
+  languages use per-resource dictionary files, with the semantic tier only
+  where the registry carries a `mini` tier.
+- Only the first 5000 UTF-16 code units of the focused field are checked.
+- Contenteditable underlining requires the CSS Custom Highlight API
+  (Chromium 105+, Firefox 140+); without it the panel still works but no
+  underline is drawn there.
+- Personal words are exact case-insensitive whole-word matches.
+- First use of a language needs network access to the artifact mirrors;
+  after the artifacts are cached in Cache Storage, checks run offline.
+- Store listings (Chrome Web Store and AMO) are not submitted; build
+  artefacts and listing metadata are prepared in `artifacts/` and `store/`
+  of the repository, and the submission credentials are owner-gated.
+- The automated smoke test ran the Chromium build only; the Firefox build
+  is built and its manifest validated by unit tests, with manual fixture
+  steps documented in the README.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — kotoshu-browser 0.1.0: 19 unit tests and 8 Playwright smoke tests
+    green against the unpacked Chromium build (real registry v1.8.0 en language pack, semantic
+    rerank, lid-176 auto detection, DevTools-protocol network assertion: registry JSON, en pack
+    and lid-176 model from raw.githubusercontent.com only). The Firefox build was built and
+    manifest-checked but not executed in Firefox.
+    [kotoshu-browser repo](https://github.com/kotoshu/kotoshu-browser)
+  </p>
+</DocsLayout>

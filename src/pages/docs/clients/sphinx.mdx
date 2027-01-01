@@ -1,0 +1,123 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/sphinx" title="Sphinx extension" description="sphinx-kotoshu — run Kotoshu over Sphinx documentation sources before the build: diagnostics in build output with the CLI's offsets and exit-code contract, failing the build on findings by default.">
+<p class="docs-lead">
+    `sphinx-kotoshu` checks every matching source file in the Sphinx source
+    directory with the Kotoshu CLI when the builder is initialised, logs one
+    warning per finding, and fails the build on findings by default.
+  </p>
+
+  
+## Install
+
+  
+```text
+pip install sphinx-kotoshu
+gem install kotoshu       # the CLI the extension runs
+kotoshu setup en          # dictionary for the language you check
+```
+
+  
+Enable it in `conf.py`:
+
+  
+```text
+extensions = ["sphinx_kotoshu"]
+```
+
+  
+The extension runs the `kotoshu` command from the Ruby gem; it does not
+depend on the PyPI `kotoshu` package (the word-level engine and HTTP client).
+The CLI never downloads a dictionary on its own, so set the language up
+first or point `kotoshu_command` at a wrapper that sets it up.
+
+  
+## Configure
+
+  
+```text
+# conf.py
+extensions = ["sphinx_kotoshu"]
+kotoshu_language = "en"
+kotoshu_fail_on_error = True
+kotoshu_include_extensions = [".rst", ".md", ".txt"]
+kotoshu_exclude = ["_build/*"]
+kotoshu_command = "kotoshu"
+```
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Config value</th>
+        <th class="px-3 py-2.5 text-left">Default</th>
+        <th class="px-3 py-2.5 text-left">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`kotoshu_language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`"en"`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">passed to `kotoshu check --language`; must be set up in the cache</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`kotoshu_fail_on_error`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`True`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">raise a `SphinxError` (build fails, exit code 2) when findings exist; warnings are still logged when `False`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`kotoshu_command`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`"kotoshu"`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">CLI executable or argv list (e.g. `["bundle", "exec", "kotoshu"]`)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`kotoshu_include_extensions`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`[".rst", ".md", ".txt"]`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">source suffixes to check</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`kotoshu_exclude`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`[]`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">globs relative to the source directory to skip; always wins over include</td></tr>
+    </tbody>
+  </table></div>
+
+  
+## Diagnostics
+
+For each file the extension runs `kotoshu check --format json --language <language> <file>` and
+logs one Sphinx warning per finding, with the CLI's own character offset turned into a
+1-based `line:column` relative to the source directory and up to three ranked suggestions:
+
+  
+```text
+WARNING: index.rst:4:42: recieve -> receive, relieve, recife
+```
+
+  
+Offsets, word boundaries, inline `kotoshu:disable-line`, `kotoshu:disable-next-line` and
+`kotoshu:disable-file` directives are the CLI's — the extension only formats its JSON document.
+The check runs at `builder-inited`, before any source is read, so a failed check writes no output.
+
+  
+## Exit-code contract
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">`kotoshu` exit</th>
+        <th class="px-3 py-2.5 text-left">Meaning</th>
+        <th class="px-3 py-2.5 text-left">Extension behaviour</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`0`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">no findings</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">file passes</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`1`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">findings (JSON report)</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">warnings logged; build fails (`SphinxError`, exit code 2) when `kotoshu_fail_on_error` is `True`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`1` without JSON</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">uncaught CLI failure</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`SphinxError` with the CLI's message; never treated as clean</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`2`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">usage error</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`SphinxError` always</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`3`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">language not set up</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`SphinxError` naming the CLI's message, always</td></tr>
+    </tbody>
+  </table></div>
+
+  
+## Limits
+
+  
+- Only source files matched by `kotoshu_include_extensions` / `kotoshu_exclude`
+  are checked; rendered output, generated pages and external links are not.
+- A committed `.kotoshu-baseline.json` is not passed to the CLI (`--baseline`
+  is not wired); use inline directives or `kotoshu_fail_on_error = False`.
+- Sphinx's `exclude_patterns` is not consulted; list those files in
+  `kotoshu_exclude` if they contain prose.
+- One CLI process runs per file, so build time grows with the number of
+  source files and the suggestion work each finding triggers.
+- Not published to PyPI yet — listing credentials are owner-gated; the
+  package builds with `python -m build`.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — pytest against Sphinx 9.2.0 (real `sphinx-build`) and kotoshu 1.0.24
+    (real CLI): 58 tests green, including a parity check that the logged diagnostics equal
+    the CLI's JSON positions and suggestions for the same files.
+    [kotoshu-sphinx repo](https://github.com/kotoshu/kotoshu-sphinx)
+  </p>
+</DocsLayout>
