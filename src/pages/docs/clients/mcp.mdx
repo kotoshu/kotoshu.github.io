@@ -1,0 +1,122 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/mcp" title="MCP server" description="kotoshu-mcp — a local-first Model Context Protocol server over stdio: spell checking, suggestions, neural grammar correction and language detection as MCP tools, reading only the gem cache.">
+<p class="docs-lead">
+    `kotoshu-mcp` serves the gem's local tools to agents and editors over the Model Context Protocol.
+    It speaks newline-delimited JSON-RPC 2.0 on stdin/stdout, reads only the gem cache, and never sends
+    text anywhere.
+  </p>
+
+  
+## Install
+
+  
+```text
+gem install kotoshu
+kotoshu setup en            # dictionary for check_text and suggest_word
+kotoshu grammar fetch en    # optional: neural grammar model for grammar_correct
+```
+
+  
+The server ships in the gem as the `kotoshu-mcp` executable and as
+`kotoshu mcp`. Both start the same stdio server; point an MCP client at
+`kotoshu-mcp`.
+
+  
+## Client configuration
+
+  
+Any MCP stdio client uses the same shape:
+
+  
+```json
+{
+  "mcpServers": {
+    "kotoshu": { "command": "kotoshu-mcp" }
+  }
+}
+```
+
+  
+`KOTOSHU_CACHE_PATH`, `KOTOSHU_CONFIG_PATH` and `KOTOSHU_PERSONAL_DIC`
+are honoured exactly as in the CLI. Diagnostics go to stderr; stdout
+carries the protocol only.
+
+  
+## Tools
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Tool</th>
+        <th class="px-3 py-2.5 text-left">Arguments</th>
+        <th class="px-3 py-2.5 text-left">Returns</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`check_text`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`text`, `language?` (default `en`), `code?`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">misspellings with `word`, `position` and ranked `suggestions` — the fields of `kotoshu check --format json`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`suggest_word`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`word`, `language?`, `max?` (1–20, default 5)</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">ranked suggestions from the configured strategies</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar_correct`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`text`, `language?`, `rounds?` (1–8, default 4), `min_confidence?`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`corrected` and character-offset `edits` (`before`, `after`, `label`, `confidence`)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`detect_language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`text`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`{ language, score }` — lid-176 when the model is cached, the heuristic otherwise</td></tr>
+    </tbody>
+  </table></div>
+  
+Every tool is annotated read-only (`readOnlyHint: true`, `openWorldHint: false`).
+`check_text` with `code: true` splits camelCase, snake_case and acronym
+identifiers into word parts and checks each at its own offset — the same
+mode as `kotoshu check --code`. `grammar_correct` leaves `min_confidence`
+out to use the artifact's `serving.json` calibrated floor; pass `0.0` for
+the gate protocol. A missing dictionary or grammar model is an `isError`
+result whose message names the command to run (`kotoshu setup …`,
+`kotoshu grammar fetch …`).
+
+  
+## Resources
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">URI</th>
+        <th class="px-3 py-2.5 text-left">Contents</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`kotoshu://languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">the registered language codes and the languages with a published neural grammar model</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`kotoshu://grammar/cache`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">the grammar model directories in the local gem cache, each with a `ready` flag</td></tr>
+    </tbody>
+  </table></div>
+  
+## Protocol
+
+The server implements the MCP lifecycle and answers protocol versions
+`2025-06-18`, `2025-03-26` and `2024-11-05` with the requested revision;
+anything else falls back to `2025-06-18`. Methods: `initialize`, `ping`,
+`tools/list`, `tools/call`, `resources/list`, `resources/templates/list`,
+`resources/read`. Notifications get no response. Errors use the JSON-RPC
+codes `-32700` (parse), `-32600` (invalid request), `-32601` (unknown
+method), `-32602` (unknown tool or bad params) and `-32002` (unknown
+resource). A tool that fails at run time returns a normal result with
+`"isError": true` and the message in `content[0].text`; successful results
+carry the payload in `structuredContent` and in `content[0].text`.
+
+  
+## Limits
+
+  
+- Grammar correction is token-level editing by the cached ONNX model: it
+  fixes the error classes the model was trained on and does not rewrite
+  whole sentences. The grammar models are research models (most under
+  CC-BY-NC-SA-4.0); each model card states the licence.
+- `check_text` and `suggest_word` need the dictionary cached
+  (`kotoshu setup <language>`); `grammar_correct` needs the grammar model
+  cached (`kotoshu grammar fetch <language>`). Nothing is downloaded
+  implicitly — the check path stays offline.
+- The server exposes the same engines and numbers as the gem and the CLI;
+  no score is improved by going through MCP.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — the MCP server in the kotoshu gem (issue #520): initialize/tools/list/tools/call
+    handshakes executed over stdio against the fixture dictionary, 15 specs green.
+    [kotoshu repo](https://github.com/kotoshu/kotoshu)
+  </p>
+</DocsLayout>

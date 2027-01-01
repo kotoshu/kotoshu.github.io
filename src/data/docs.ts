@@ -116,6 +116,15 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'github action ci sarif security tab workflow yaml prewarm cache fail_on_error',
   },
   {
+    slug: 'clients/mcp',
+    title: 'MCP server',
+    nav: 'MCP server',
+    section: 'clients',
+    description:
+      'kotoshu-mcp: a local-first Model Context Protocol server over stdio — check_text, suggest_word, grammar_correct and detect_language as read-only MCP tools, reading only the gem cache.',
+    keywords: 'mcp model context protocol agent claude stdio json-rpc tools check grammar detect suggest local offline',
+  },
+  {
     slug: 'api',
     title: 'Ruby API',
     nav: 'Ruby API',

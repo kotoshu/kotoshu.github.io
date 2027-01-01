@@ -1,7 +1,7 @@
 import DocsLayout from '~/layouts/DocsLayout.astro'
 
 <DocsLayout title="Documentation" description="Kotoshu documentation index — Ruby API, CLI reference, configuration, caching, plugins, migration, and tool comparison.">
-<p class="docs-lead">Guides and reference for the Kotoshu engine on every channel — the Ruby gem and CLI, the Python, JavaScript, Rust, and Go clients, the HTTP server, the editor LSP, and the GitHub Action.</p>
+<p class="docs-lead">Guides and reference for the Kotoshu engine on every channel — the Ruby gem and CLI, the Python, JavaScript, Rust, and Go clients, the HTTP server, the editor LSP, the GitHub Action, and the MCP server.</p>
 
   <div class="mt-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-inset)] p-5 text-sm leading-7 text-[var(--color-text-2)]">
     <p>
@@ -51,6 +51,10 @@ are not sure which is yours.
     <div>
       [GitHub Action](/docs/clients/action)
       <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu/action-kotoshu@v2 — directory mode, CI baselines, and SARIF in the Security tab, with dictionaries cached between runs.</p>
+    </div>
+    <div>
+      [MCP server](/docs/clients/mcp)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-mcp — a local-first Model Context Protocol server over stdio: check_text, suggest_word, grammar_correct and detect_language, reading only the gem cache.</p>
     </div>
   </div>
 
