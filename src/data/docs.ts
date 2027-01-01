@@ -98,6 +98,15 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'http api server rest json sinatra puma rack endpoints v1 v2 check suggest detect docker self-host languagetool',
   },
   {
+    slug: 'clients/migrate-from-languagetool',
+    title: 'Migrating from LanguageTool',
+    nav: 'From LanguageTool',
+    section: 'clients',
+    description:
+      'Moving a self-hosted LanguageTool deployment to kotoshu-server: endpoint and option mapping, model and memory sizing, the known gaps, and an air-gapped checklist.',
+    keywords: 'migrate migration languagetool language tool v2 check v2 languages endpoint mapping options air-gapped memory sizing rss grammar models batch metrics',
+  },
+  {
     slug: 'clients/lsp',
     title: 'Editor integration via LSP',
     nav: 'Editor (LSP)',
