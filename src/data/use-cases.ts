@@ -110,6 +110,31 @@ export const USE_CASES: UseCase[] = [
     projects: ['action-kotoshu', 'docker-kotoshu-ci', 'kotoshu'],
   },
   {
+    id: 'plain-language',
+    kanji: '平易',
+    title: 'Plain language and accessibility review',
+    headline: 'A draft is checked for long sentences, passive voice, rare words and undefined acronyms, with readability scores for the reviewer.',
+    problem:
+      'Plain-writing and accessibility programmes ask writers to keep sentences short, use common words, state who acts and define acronyms, and reviewers need a deterministic first pass over long documents. A general grammar model does not report sentence length, passive voice or readability, and most plain-language linters are English-only, word-list driven and disconnected from the rest of the checker.',
+    approach:
+      'The `plain` rule pack runs on the same original rule engine as the grammar tier: sentence length, long paragraphs, passive voice as a part-of-speech pattern, nominalisations, complex words by frequency band, undefined acronyms, double negatives and nested clauses. Local readability scores are reported per document and per paragraph with the formula and its language applicability named, and each finding carries the advisory WCAG 3.1 guideline it relates to. Nothing in the tier is a conformance test or a substitute for a reader.',
+    capabilities: [
+      '`kotoshu check --profile plain` works on the CLI, the Ruby API, the HTTP server and the LSP server, in text, JSON and SARIF; JSON and SARIF carry the readability block.',
+      'Readability scores are Flesch Reading Ease, Flesch-Kincaid grade, LIX, Automated Readability Index and Coleman-Liau, per document and per paragraph; syllable scores apply to English only and the character-based scores apply to every language.',
+      'Each finding carries its stable rule ID, rationale and the advisory WCAG 3.1 relation; the ISO/IEC house-style, OIML SMART and legal-drafting packs cover requirement wording, defined terms and cross-references on the same engine.',
+      'AsciiDoc and Markdown sources are checked on prose only, and `Kotoshu::Tasks::MetanormaTask` fails a Metanorma document build on error-severity findings.',
+    ],
+    audiences: ['editors', 'ci-cd'],
+    channels: [
+      { label: 'Rule packs & plain language', href: '/docs/rule-packs' },
+      { label: 'CLI reference', href: '/docs/cli' },
+      { label: 'HTTP API', href: '/docs/clients/http' },
+      { label: 'Editor (LSP)', href: '/docs/clients/lsp' },
+    ],
+    install: 'gem install kotoshu',
+    projects: ['kotoshu', 'kotoshu-server', 'kotoshu-lsp'],
+  },
+  {
     id: 'product-integration',
     kanji: '組込',
     title: 'Products and applications',
@@ -238,7 +263,7 @@ export const CUSTOMER_SEGMENTS: CustomerSegment[] = [
     title: 'Standards and technical publications',
     body:
       'The teams that write specifications, standards and manuals keep long-lived prose under review in Git; the checker runs on the same files in the editor and in the build, and a baseline records what was accepted.',
-    useCases: ['docs-standards', 'ci-gate'],
+    useCases: ['docs-standards', 'ci-gate', 'plain-language'],
   },
   {
     id: 'software-teams',
