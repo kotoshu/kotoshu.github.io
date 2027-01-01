@@ -189,6 +189,12 @@ and on the [grammar models page](/grammars):
     </tbody>
   </table></div>
 
+The table's ms/sentence is single-sentence decode. Length-sorted batch decoding
+through `GectorDecoder#correct_batch` (batch 8, 16 threads) decodes the same English
+sentences token-identically at 122.7 ms/sentence (127.4 ms including model load;
+p50 105.1 ms, p95 216.2 ms); see the [grammar models page](/grammars) and
+[grammar docs](/docs/grammar).
+
 Sizing rules:
 
 - **Budget one model per language per process.** A pod that serves English, German and
@@ -219,7 +225,8 @@ What LanguageTool has and kotoshu-server does not, as of server 1.2.5:
 - **Neural grammar is per language.** Fifteen public neural grammar models exist
   (the table above); languages without a model have no neural grammar correction.
   Rule-based grammar still works where rule tiers exist. English's large model scores
-  F0.5 0.6082 on CoNLL-14 (0.6172 at its calibrated operating point); LanguageTool's
+  F0.5 0.6082 on CoNLL-14 (0.6238 at its calibrated operating point with the shipped
+  accept head; 0.6172 head-off); LanguageTool's
   rule breadth remains wider — see [Comparison](/docs/comparison).
 - **`/v2/words` personal dictionary API is not exposed.** The gem's personal
   dictionary is a local file, not an HTTP resource.

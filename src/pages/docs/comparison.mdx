@@ -41,7 +41,7 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
       </tr>
       <tr class="border-t border-[var(--color-border)]">
         <td class="px-3 py-2.5 text-[var(--color-text)]">Grammar correction</td>
-        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Neural GECToR-style models, one single-file ONNX per language (15 public models; English CoNLL-14 M² F0.5 0.6082, calibrated 0.6172), plus POS-keyed grammar rules in the engine</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Neural GECToR-style models, one single-file ONNX per language (15 public models; English CoNLL-14 M² F0.5 0.6082 gate, 0.6238 calibrated with the shipped accept head), plus POS-keyed grammar rules in the engine</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">— (spelling only)</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">Yes — thousands of grammar, punctuation and style rules across dozens of languages</td>
@@ -104,7 +104,8 @@ dictionaries, frequency lists, and models on demand beats vendoring them,
 if you want suggestions reranked by context, or if you want grammar
 correction from a per-language ONNX model measured on a published protocol:
 the English model reports F0.5 0.6082 on the official CoNLL-14 M² scorer
-(0.6172 at its calibrated operating point).
+(0.6238 at its calibrated operating point with the shipped accept head;
+0.6172 head-off).
 
   
 Choose the incumbents when tooling maturity matters more than semantic
