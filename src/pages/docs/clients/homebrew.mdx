@@ -1,0 +1,127 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/homebrew" title="Homebrew tap" description="kotoshu/homebrew-tap — Homebrew formulae for the kotoshu CLI and kotoshu-server: precompiled platform gems with pinned checksums, installed into Homebrew's own GEM_HOME.">
+<p class="docs-lead">
+    `kotoshu/homebrew-tap` packages the `kotoshu` CLI (1.0.24) and `kotoshu-server` (1.2.5)
+    as Homebrew formulae. Both install the gem's precompiled platform gem plus its runtime gem
+    closure into Homebrew's `libexec` — no Rust toolchain and no changes to any system or user
+    gem directory.
+  </p>
+
+## Install
+
+```text
+brew tap kotoshu/tap
+brew trust kotoshu/tap        # Homebrew 7+: third-party taps are not loaded until trusted
+brew install kotoshu
+```
+
+`kotoshu-server` pulls in `kotoshu`:
+
+```text
+brew install kotoshu-server
+```
+
+On Homebrew 7 a third-party tap is not loaded until trusted; `brew trust
+kotoshu/tap` (or `brew trust --formula kotoshu/tap/kotoshu`) is required
+before install. On older Homebrew, `brew tap` alone is enough.
+
+## What the formulae install
+
+<table>
+    <thead>
+      <tr>
+        <th>Formula</th>
+        <th>Gem</th>
+        <th>Installs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>`kotoshu`</td><td>`kotoshu` 1.0.24</td><td>the platform gem for `arm64-darwin`, `x86_64-darwin`, `aarch64-linux` or `x86_64-linux` plus its 27-gem runtime closure</td></tr>
+      <tr><td>`kotoshu-server`</td><td>`kotoshu-server` 1.2.5</td><td>the server gem plus 8 server-only gems (`sinatra`, `puma`, `nio4r`, `rack`, `rack-protection`, `mustermann`, `tilt`, `logger`); `kotoshu` comes from the tap</td></tr>
+    </tbody>
+  </table>
+
+Every gem is pinned by exact version and SHA-256 from the RubyGems API.
+Native components that publish platform gems (`kotoshu`, `lutaml`, `parsanol`,
+`precono`, `leptris`, `yeptris`, `ffi`) are installed precompiled; three small
+C extensions (`bigdecimal`, `strscan`, `memo_wise`) compile against Homebrew's
+Ruby during install.
+
+The formulae depend on `ruby@3.4` rather than Homebrew's default `ruby`:
+`ffi` 1.17.4's platform gems declare `ruby >= 3.0, < 4.1.dev`, and `kotoshu`
+1.0.24 supports Ruby 3.1–4.1, so Ruby 3.4 is the newest Homebrew Ruby that
+every precompiled platform gem accepts. On macOS the `kotoshu` formula also
+rewrites the `leptris` platform gem's `libleptris.dylib` dependency from
+`@rpath/libutf8proc.3.dylib` to the bundled `@loader_path/libutf8proc.3.dylib`
+and re-signs it ad hoc (`ruby-macho`); the upstream macOS gem points its rpath
+at the CI build directory and otherwise fails to load, making `moxml` print a
+fallback warning on every command. The Linux gem uses `$ORIGIN` and needs no
+patch.
+
+## After install
+
+```text
+kotoshu setup en          # downloads the English dictionary (~5 MB) to ~/.cache/kotoshu
+kotoshu check README.md
+```
+
+The dictionary cache and environment variables are the same as with
+`gem install kotoshu`. The server runs in the foreground on port 9292:
+
+```text
+KOTOSHU_SERVER_PORT=9292 kotoshu-server
+```
+
+`KOTOSHU_SERVER_LAZY=1` skips the boot-time pre-warm; the remaining server
+environment variables (`KOTOSHU_SERVER_BIND`, `KOTOSHU_SERVER_LANGUAGES`,
+`KOTOSHU_SERVER_MODEL_LANGS`, `KOTOSHU_SERVER_GRAMMAR_LANGS`, ...) are
+documented on the [HTTP API server](/docs/clients/http) page and in the
+kotoshu-server README.
+
+## Verification
+
+Executed on macOS arm64 (Homebrew 7.0.25, `ruby@3.4` 3.4.13) on 2027-01-02:
+
+- `brew style Formula/kotoshu.rb Formula/kotoshu-server.rb`: 2 files, no offenses.
+- `brew audit --strict --tap=kotoshu/tap`: exit 0, no findings.
+- `brew install kotoshu`, `brew test kotoshu` (asserts `kotoshu --version` reports
+  `Kotoshu version 1.0.24` with Ruby 3.4.13), and a real
+  `kotoshu check --language en --format json` on a sample sentence giving
+  `recieve` → `receive` and `teh` → `the`.
+- `brew install kotoshu-server`, `brew test kotoshu-server` (starts the server
+  on a free port and asserts `GET /` returns the `kotoshu-server` name and
+  `1.2.5`), and a manual run: `GET /` returned `kotoshu_version` 1.0.24 and
+  `POST /v1/check` returned `recieve` (position 17) → `receive`.
+- `.github/workflows/ci.yml` (macos-latest): syntax, `brew style`,
+  `brew tap` + `brew trust` + `brew audit --strict --tap=kotoshu/tap`,
+  `brew install` and `brew test` for both formulae.
+
+Not executed: Linux and Intel macOS installs (platform gem URLs and checksums
+are pinned; Linux `leptris` uses `$ORIGIN`, verified by inspecting the published
+gem, but no Linux Homebrew machine was available); CI is macOS only. The
+`brew audit --online --new` pass was run before the final revision; the final
+revision was audited with `--strict`.
+
+## Limits
+
+- **No `onnxruntime`.** Semantic reranking and neural grammar correction are
+  soft dependencies of the `kotoshu` gem and are not installed by the formula.
+  Dictionary checking, ranked suggestions, language detection and the
+  rule-based grammar layer work; semantic and neural-grammar features are not
+  available from this install (the server's `grammar_model: true` needs a
+  `kotoshu` install with `onnxruntime`, such as the Docker image or the gem).
+- Dictionaries and grammar models are not bundled — `kotoshu setup <lang>` and
+  `kotoshu grammar fetch <lang>` download them at run time into the user cache.
+- `kotoshu-lsp` is not in this tap.
+- This is a third-party tap; it is not in homebrew-core, and a homebrew-core
+  submission has not been made.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — kotoshu/homebrew-tap on macOS arm64 (Homebrew 7.0.25, ruby@3.4 3.4.13):
+    brew style and brew audit --strict clean, brew install and brew test for both formulae green,
+    real kotoshu check and kotoshu-server /v1/check requests answered from the Homebrew install.
+    Linux and Intel macOS installs were not executed.
+    [homebrew-tap repo](https://github.com/kotoshu/homebrew-tap)
+  </p>
+</DocsLayout>

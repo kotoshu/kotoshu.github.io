@@ -1,0 +1,99 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/jetbrains" title="JetBrains plugin" description="kotoshu-jetbrains — a JetBrains IDE plugin that starts kotoshu-lsp through the IntelliJ Platform LSP API, so diagnostics, quick-fixes and hover suggestions work in IntelliJ IDEA 2025.3+.">
+<p class="docs-lead">
+    `kotoshu-jetbrains` wires the Kotoshu language server (`kotoshu-lsp`, see
+    [Editor integration via LSP](/docs/clients/lsp)) into JetBrains IDEs through the
+    IntelliJ Platform LSP API. Opening a Markdown, AsciiDoc, reStructuredText or plain text file
+    starts one project-wide `kotoshu-lsp` process; diagnostics, quick-fixes and hover come from the
+    language server.
+  </p>
+
+## Requirements
+
+- IntelliJ Platform 2025.3 or newer (any IDE with the `com.intellij.modules.lsp` module, e.g.
+  IntelliJ IDEA Community or Ultimate).
+- `kotoshu-lsp` on the IDE's `PATH`:
+
+```text
+gem install kotoshu-lsp
+kotoshu setup en
+```
+
+`kotoshu-lsp` reads only the gem cache and never downloads a dictionary implicitly, so set the
+language up first.
+
+## Build
+
+```text
+git clone https://github.com/kotoshu/kotoshu-jetbrains
+cd kotoshu-jetbrains
+./gradlew test          # 12 unit and descriptor tests
+./gradlew buildPlugin   # build/distributions/kotoshu-jetbrains-0.1.0.zip
+```
+
+Requires JDK 21. The build is pinned to Gradle 9.9.4 (wrapper), IntelliJ Platform Gradle Plugin
+2.20.1 and IntelliJ IDEA 2025.3 (build 253.28294.334); `since-build` is `253`. CI runs
+`./gradlew test buildPlugin` on `ubuntu-latest` with Temurin 21 and uploads the plugin zip.
+
+## Install from disk
+
+1. Install the plugin zip: **Settings → Plugins → ⋮ → Install Plugin from Disk…**
+2. Restart the IDE and open a `.md`, `.mdx`, `.adoc`, `.asciidoc`, `.rst` or `.txt` file.
+
+The plugin starts `kotoshu-lsp` with no arguments. Binary resolution order: the
+`kotoshu.lsp.path` JVM system property, then `KOTOSHU_LSP_PATH`, then `kotoshu-lsp` on `PATH`.
+An IDE launched from the macOS Dock or a Linux desktop entry usually does not inherit the shell
+`PATH`; add the absolute path in **Help → Edit Custom VM Options…**:
+
+```text
+-Dkotoshu.lsp.path=/full/path/to/kotoshu-lsp
+```
+
+The server's own environment variables are inherited from the IDE process: `KOTOSHU_OFFLINE`,
+`KOTOSHU_LSP_GRAMMAR` (`1` by default; `0` disables neural grammar diagnostics),
+`KOTOSHU_LSP_LOG` and `KOTOSHU_LSP_LOG_LEVEL`.
+
+## How it works
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Piece</th>
+        <th class="px-3 py-2.5 text-left">Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KotoshuLspServerSupportProvider`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">implements `com.intellij.platform.lsp.api.LspServerSupportProvider`; registered on `com.intellij.platform.lsp.serverSupportProvider`; starts the server when a supported file opens</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KotoshuLspServerDescriptor`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">extends `ProjectWideLspServerDescriptor` (presentable name "Kotoshu"); `createCommandLine()` launches the resolved binary; `isSupportedFile()` filters by extension</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KotoshuFiles`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">supported extensions, case-insensitive: `md`, `mdx`, `adoc`, `asciidoc`, `rst`, `txt`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KotoshuBinary`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">system property → environment variable → `PATH`</td></tr>
+    </tbody>
+  </table></div>
+
+The plugin declares `com.intellij.modules.platform` and `com.intellij.modules.lsp` as dependencies.
+
+## Limits
+
+- A wiring skeleton: it does not bundle `kotoshu-lsp` or a Ruby runtime and adds no settings UI;
+  diagnostics, quick-fixes and hover are whatever the language server provides.
+- One `kotoshu-lsp` process runs per project; files outside the extension list are not sent to it.
+- Dictionaries and the optional neural grammar model live in the gem cache (`kotoshu setup`,
+  `kotoshu grammar fetch`); grammar diagnostics appear only when a model is cached and
+  `KOTOSHU_LSP_GRAMMAR` is not `0`.
+- Not yet tried inside a running IDE: the build, unit tests and descriptor checks ran against the
+  real IntelliJ IDEA 2025.3 platform jars, but no IntelliJ IDE was available to load the plugin
+  and observe a live server session.
+- Marketplace publication is owner-gated: a JetBrains Marketplace vendor account and
+  `PUBLISH_TOKEN` (plus the certificate chain and private key for a signed plugin) are required;
+  the plugin is not published.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — kotoshu-jetbrains 0.1.0: built against IntelliJ IDEA 2025.3 (build
+    253.28294.334) with the IntelliJ Platform Gradle Plugin 2.20.1 and Gradle 9.9.4; 12 JUnit
+    tests green (`./gradlew test buildPlugin`, also run in GitHub Actions CI), plugin zip
+    produced. Not exercised: loading the plugin in a running IntelliJ IDE and a live kotoshu-lsp
+    session (no IDE installation in the build environment).
+    [kotoshu-jetbrains repo](https://github.com/kotoshu/kotoshu-jetbrains)
+  </p>
+</DocsLayout>

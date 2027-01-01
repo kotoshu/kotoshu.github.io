@@ -1,7 +1,7 @@
 import DocsLayout from '~/layouts/DocsLayout.astro'
 
 <DocsLayout title="Documentation" description="Kotoshu documentation index — Ruby API, CLI reference, configuration, caching, plugins, migration, and tool comparison.">
-<p class="docs-lead">Guides and reference for the Kotoshu engine on every channel — the Ruby gem and CLI, the Python, JavaScript, Rust, and Go clients, the HTTP server, the editor LSP, the GitHub Action, the MCP server, the browser extension, the GitHub App, and the docs and CI bridges (textlint, Vale, MkDocs, Sphinx, Docusaurus).</p>
+<p class="docs-lead">Guides and reference for the Kotoshu engine on every channel — the Ruby gem and CLI, the Python, JavaScript, Rust, and Go clients, the HTTP server, the editor LSP, the GitHub Action, the MCP server, the browser extension, the GitHub App, the docs and CI bridges (textlint, Vale, MkDocs, Sphinx, Docusaurus), the Obsidian and JetBrains plugins, and the Nix flake and Homebrew tap.</p>
 
   <div class="mt-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-inset)] p-5 text-sm leading-7 text-[var(--color-text-2)]">
     <p>
@@ -83,6 +83,22 @@ are not sure which is yours.
     <div>
       [Docusaurus plugin](/docs/clients/docusaurus)
       <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-docusaurus-plugin — check docs and blog sources at postBuild, log diagnostics, and fail the build on findings.</p>
+    </div>
+    <div>
+      [Obsidian plugin](/docs/clients/obsidian)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-obsidian — desktop Obsidian plugin; underlines misspellings in the editor and offers ranked suggestions through the local CLI.</p>
+    </div>
+    <div>
+      [JetBrains plugin](/docs/clients/jetbrains)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-jetbrains — starts kotoshu-lsp through the IntelliJ Platform LSP API (IntelliJ Platform 2025.3+); built and tested in CI.</p>
+    </div>
+    <div>
+      [Nix flake](/docs/clients/nix)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">kotoshu-nix — the CLI and server from pinned RubyGems packages, built without network access; verified in CI on x86_64-linux.</p>
+    </div>
+    <div>
+      [Homebrew tap](/docs/clients/homebrew)
+      <p class="mt-1 text-sm leading-7 text-[var(--color-text-2)]">brew tap kotoshu/tap — formulae for the CLI and server with precompiled platform gems and pinned checksums.</p>
     </div>
   </div>
 

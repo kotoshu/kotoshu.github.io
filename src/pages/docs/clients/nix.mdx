@@ -1,0 +1,113 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/nix" title="Nix flake" description="kotoshu/kotoshu-nix — a Nix flake providing the kotoshu CLI (1.0.24) and kotoshu-server (1.2.5) from pinned RubyGems packages with no network during the build.">
+<p class="docs-lead">
+    `kotoshu/kotoshu-nix` packages the `kotoshu` CLI and `kotoshu-server` as a Nix flake for
+    `x86_64-linux`, `aarch64-linux`, `x86_64-darwin` and `arm64-darwin`. Every gem is fetched by
+    URL and SHA-256 from RubyGems; native components use the published precompiled platform gems.
+  </p>
+
+## Usage
+
+```text
+nix run github:kotoshu/kotoshu-nix#kotoshu -- --version
+nix profile install github:kotoshu/kotoshu-nix#kotoshu
+
+# the server
+nix run github:kotoshu/kotoshu-nix#kotoshu-server
+```
+
+In a NixOS configuration (with the flake added as an input named `kotoshu-nix`):
+
+```nix
+environment.systemPackages = [
+  inputs.kotoshu-nix.packages.${pkgs.system}.kotoshu
+  inputs.kotoshu-nix.packages.${pkgs.system}.kotoshu-server
+];
+```
+
+The same attribute paths work in `home-manager` `home.packages`. After install,
+set up a language as usual — the download goes to the user cache, not the Nix
+store:
+
+```text
+kotoshu setup en
+kotoshu check README.md
+```
+
+## Outputs
+
+<table>
+    <thead>
+      <tr>
+        <th>Output</th>
+        <th>Contents</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>`packages.&lt;system&gt;.kotoshu`</td><td>`kotoshu` 1.0.24 and its 27-gem runtime closure</td></tr>
+      <tr><td>`packages.&lt;system&gt;.kotoshu-server`</td><td>`kotoshu-server` 1.2.5, `kotoshu` and the server-only gems (`sinatra`, `puma`, `nio4r`, `rack`, `rack-protection`, `mustermann`, `tilt`, `logger`)</td></tr>
+      <tr><td>`apps.&lt;system&gt;`</td><td>`kotoshu` and `kotoshu-server` `nix run` entry points</td></tr>
+      <tr><td>`checks.&lt;system&gt;`</td><td>`kotoshu-version` (`kotoshu --version`) and `kotoshu-server-smoke` (boots the server, asserts `GET /` reports name, 1.2.5 and kotoshu_version 1.0.24)</td></tr>
+      <tr><td>`formatter.&lt;system&gt;`</td><td>`nixfmt-rfc-style`</td></tr>
+    </tbody>
+  </table>
+
+## How it is built
+
+`nix/gems.nix` lists every gem file with its RubyGems URL and SRI SHA-256,
+generated from resolved `Gemfile.lock` closures of `gem "kotoshu", "1.0.24"`
+and `gem "kotoshu-server", "1.2.5"` for the four systems. Each package installs
+its gems with `gem install --local --ignore-dependencies --no-document` into
+its own gem home; nothing is fetched during the build. Native components
+(`kotoshu`, `lutaml`, `parsanol`, `precono`, `leptris`, `yeptris`, `ffi`) use
+the precompiled platform gem for the system, so no Rust toolchain is needed.
+The source C extensions (`bigdecimal`, `strscan`, `memo_wise`, plus `nio4r`
+and `puma` for the server) compile against nixpkgs `ruby_3_3`. Binstubs are
+wrapped with `makeWrapper` to run under Nix's Ruby with `GEM_HOME`/`GEM_PATH`
+set to the package.
+
+nixpkgs is pinned to `github:NixOS/nixpkgs/nixos-25.05` and `flake.lock` pins
+the revision.
+
+## Verification
+
+`.github/workflows/ci.yml` runs on `ubuntu-latest` (`x86_64-linux`): it installs
+Nix with `DeterminateSystems/nix-installer-action`, runs
+`nix flake check --print-build-logs` (which builds both packages and runs both
+checks) and `nix run .#kotoshu -- --version`, and uploads the generated
+`flake.lock` as an artifact on pushes to `main`.
+
+No Nix toolchain was available on the development machine (macOS), so the flake
+was verified only through GitHub Actions on `x86_64-linux`. The
+`aarch64-linux`, `x86_64-darwin` and `arm64-darwin` packages use the same
+generator and pinned hashes but were not built or executed in this pass.
+
+## Limits
+
+- **No `onnxruntime`.** Semantic reranking and neural grammar correction are
+  soft dependencies of the `kotoshu` gem and are not in the bundle.
+  Dictionary checking, ranked suggestions, language detection and the
+  rule-based grammar layer work; semantic and neural-grammar features are not
+  available from this flake (`kotoshu-server` `grammar_model: true` needs a
+  `kotoshu` install with `onnxruntime`).
+- Dictionaries and grammar models are not in the Nix store: `kotoshu setup
+  <lang>` and `kotoshu grammar fetch <lang>` download them at run time into the
+  user cache (`~/.cache/kotoshu`, or `KOTOSHU_CACHE_PATH`). Builds are fully
+  offline; runtime setup is not.
+- The native accelerator is the precompiled one from the platform gem (Ruby
+  3.1–4.1); nixpkgs `ruby_3_3` uses its 3.3 build, and the pure-Ruby engine
+  remains the fallback the gem already implements.
+- `kotoshu-lsp` is not packaged.
+- The flake is not in nixpkgs; no upstream nixpkgs submission has been made.
+- No NixOS module or systemd unit is included; `kotoshu-server` is a foreground
+  process.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — kotoshu/kotoshu-nix in GitHub Actions on x86_64-linux: nix flake check
+    (both packages built, kotoshu --version and the kotoshu-server GET / smoke check green) and
+    nix run .#kotoshu -- --version. aarch64-linux, x86_64-darwin and arm64-darwin were not built
+    or executed; no Nix toolchain was available on the development machine.
+    [kotoshu-nix repo](https://github.com/kotoshu/kotoshu-nix)
+  </p>
+</DocsLayout>
