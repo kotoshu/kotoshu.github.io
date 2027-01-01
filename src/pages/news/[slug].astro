@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import VerticalAccent from '~/components/VerticalAccent.astro'
 import { NEWS, newsNeighbors, type NewsEntry } from '~/data/news'
+import { SITE } from '~/data/site'
 
 export function getStaticPaths() {
   return NEWS.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }))
@@ -26,12 +27,58 @@ const renderInline = (text: string) =>
       ? { code: true, text: chunk.slice(1, -1) }
       : { code: false, text: chunk },
   )
+
+// Structured data for the article: a NewsArticle plus the BreadcrumbList
+// Home → News → article. Dates carry an explicit UTC offset because the
+// news record stores the publication day only (00:00:00+00:00, the same
+// midnight the RSS and Atom feeds use).
+const siteUrl = SITE.url.replace(/\/$/, '')
+const articleUrl = new URL(`/news/${entry.slug}/`, SITE.url).href
+const datePublished = `${entry.date}T00:00:00+00:00`
+const logoUrl = `${siteUrl}/assets/kotoshu-logo_logo-light.png`
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'NewsArticle',
+      '@id': `${articleUrl}#article`,
+      headline: entry.title,
+      description: entry.summary,
+      url: articleUrl,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+      datePublished,
+      dateModified: datePublished,
+      inLanguage: 'en',
+      author: { '@type': 'Organization', name: 'Kotoshu', url: SITE.url },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Kotoshu',
+        url: SITE.url,
+        logo: { '@type': 'ImageObject', url: logoUrl },
+      },
+      image: [logoUrl],
+      breadcrumb: { '@id': `${articleUrl}#breadcrumb` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${articleUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: 'News', item: `${siteUrl}/news/` },
+        { '@type': 'ListItem', position: 3, name: entry.title, item: articleUrl },
+      ],
+    },
+  ],
+}
+const jsonLdJson = JSON.stringify(jsonLd).replace(/</g, '\\u003c')
 ---
 
 <BaseLayout title={entry.title} description={entry.summary}>
   <Fragment slot="head">
     <link rel="alternate" type="application/rss+xml" title="Kotoshu — news" href="/news/rss.xml" />
     <link rel="alternate" type="application/atom+xml" title="Kotoshu — news" href="/news/atom.xml" />
+    <link rel="canonical" href={articleUrl} />
+    <script type="application/ld+json" is:inline set:html={jsonLdJson} />
   </Fragment>
 
   <section class="relative overflow-hidden border-b border-[var(--color-border)]">
