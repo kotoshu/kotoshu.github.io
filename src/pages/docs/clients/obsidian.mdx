@@ -1,0 +1,119 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/obsidian" title="Obsidian plugin" description="kotoshu-obsidian — an Obsidian desktop plugin that underlines misspellings in the Markdown editor and offers ranked Kotoshu suggestions through the local kotoshu CLI, with settings for language, command and personal words.">
+<p class="docs-lead">
+    `kotoshu-obsidian` checks the active Markdown note with the local `kotoshu` CLI, underlines
+    misspellings in the editor and lists each flagged word with its ranked suggestions. Nothing leaves
+    the machine: the plugin runs the CLI and reads its output.
+  </p>
+
+  
+## Install
+
+  
+The plugin is desktop-only (Obsidian 1.4.0 or newer) and runs the `kotoshu` CLI, so install the gem
+and set up your language first:
+
+  
+```text
+gem install kotoshu
+kotoshu setup en          # once per language
+```
+
+  
+The plugin is not in the Obsidian community plugin list yet (submission is owner-gated). Copy
+`main.js`, `manifest.json` and `styles.css` from the repository into your vault and enable the
+plugin:
+
+  
+```text
+<vault>/.obsidian/plugins/kotoshu/
+  main.js
+  manifest.json
+  styles.css
+```
+
+  
+`npm ci && npm run build` rebuilds `main.js` from `src/`; `main.js` is committed at the repository
+root. BRAT installs `kotoshu/kotoshu-obsidian` from a GitHub release whose tag matches
+`manifest.json`, and no release has been published yet.
+
+  
+## Commands
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Command</th>
+        <th class="px-3 py-2.5 text-left">What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`Kotoshu: Check current note`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">checks the active Markdown note, underlines misspellings, and reports the count in a notice and the status bar</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`Kotoshu: Show suggestions`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">lists each misspelled word with its ranked suggestions; clicking one replaces the word in the editor and re-checks (runs a check first if the note is unchecked)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`Kotoshu: Clear misspelling marks`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">removes the underlines from all open Markdown notes</td></tr>
+    </tbody>
+  </table></div>
+  
+With **Check while typing** on (the default), the active note is checked 600 ms after an edit or
+when you switch to it.
+
+  
+## Settings
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Setting</th>
+        <th class="px-3 py-2.5 text-left">Default</th>
+        <th class="px-3 py-2.5 text-left">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`Language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`en`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">language code passed to `kotoshu check --language`; a custom code already stored in `data.json` is kept</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`Kotoshu command`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">executable name on `PATH` or an absolute path to the binary</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`Personal words`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">empty</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">words never flagged, one per line (spaces, commas and semicolons also separate); filtered after the check, case-insensitively</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`Check while typing`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">on</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">re-check 600 ms after edits and on note switch; turn off for manual checks only</td></tr>
+    </tbody>
+  </table></div>
+
+  
+## How it works
+
+  
+The plugin spawns `kotoshu check --language <lang> --format json` with the note text on stdin
+(15 s timeout). Exit 0 (clean) and exit 1 with a JSON report are parsed; exit 2 (usage error),
+exit 3 (language not set up), a missing binary, a timeout and unreadable output are reported as
+errors, never as clean. Because the CLI receives the raw text, inline `kotoshu:disable-line`,
+`kotoshu:disable-next-line` and `kotoshu:disable-file` directives are honoured by the CLI itself.
+
+  
+Each CLI position is verified against the note text (the word must match case-insensitively at
+the offset, or be found on the reported line; out-of-range and overlapping entries are dropped)
+and applied through a CodeMirror 6 `StateField` rendering `Decoration.mark` with the
+`.kotoshu-misspelling` class. Choosing a suggestion maps the range back to a 0-based
+line/character position and calls `editor.replaceRange`, then re-checks.
+
+  
+## Limits
+
+  
+- **Spelling only**: `kotoshu check --format json` (dictionary sweep and ranked suggestions); neural grammar correction is not run.
+- **One configured language** per check; no per-note detection.
+- **Whole-note check, not incremental**: each check spawns a fresh CLI process with the note (or its first 100,000 UTF-16 code units). Notes with many misspellings take longer because the CLI computes suggestions for each one; edits wait for the 600 ms debounce.
+- **Editor only**: underlines appear in the Markdown editor (Live Preview and Source mode); Reading view and PDF export are not decorated. Nothing is replaced unless you click a suggestion.
+- **Desktop only** (`isDesktopOnly: true`): the plugin calls `child_process` to run the CLI.
+- **Baselines**: inline directives are handled by the CLI, but a committed `.kotoshu-baseline.json` is not passed (`--baseline` is not wired); use directives or personal words.
+- **kotoshu 1.0.24 exit-code bug**: an unset language exits 1 with a Ruby stack trace instead of exit 3 ([kotoshu/kotoshu#542](https://github.com/kotoshu/kotoshu/issues/542)); the plugin recognises that output and reports "language … is not set up; run `kotoshu setup <lang>`", never clean.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — kotoshu-obsidian 0.1.0: TypeScript typecheck against obsidian 1.16.0
+    types clean; esbuild bundle main.js deterministic; 31 node:test tests green with the real
+    kotoshu 1.0.24 gem CLI (30 pass + 1 skipped without it), including the exit-code contract,
+    the unset-language stack trace, personal words, range verification and the manifest. Not
+    executed inside Obsidian (Obsidian is not installed in this environment): loading the plugin
+    in a vault, the decoration rendering, modal, settings tab and status bar remain to be checked
+    by hand; community plugin list submission is owner-gated and not submitted.
+    [kotoshu-obsidian repo](https://github.com/kotoshu/kotoshu-obsidian)
+  </p>
+</DocsLayout>

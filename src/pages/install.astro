@@ -137,10 +137,42 @@ const channels: Channel[] = [
     command: 'npm install -D kotoshu-docusaurus-plugin',
     docs: { label: 'Docusaurus plugin', href: '/docs/clients/docusaurus' },
   },
+  {
+    code: 'obsidian',
+    jp: '黒曜',
+    name: 'Obsidian — community plugin',
+    note: 'kotoshu-obsidian 0.1.0 (desktop): checks the active note with the local kotoshu CLI, underlines misspellings with CodeMirror 6 decorations, and lists ranked suggestions in a modal; settings for language, command and personal words.',
+    command: 'npm run build   # copy main.js, manifest.json, styles.css into the vault',
+    docs: { label: 'Obsidian plugin', href: '/docs/clients/obsidian' },
+  },
+  {
+    code: 'jetbrains',
+    jp: '知性',
+    name: 'JetBrains — IDE plugin',
+    note: 'kotoshu-jetbrains 0.1.0: starts kotoshu-lsp through the IntelliJ Platform LSP API for prose files in IntelliJ IDEA 2025.3+; built and tested in CI, not yet run inside a live IDE.',
+    command: 'gradle buildPlugin   # then Install Plugin from Disk',
+    docs: { label: 'JetBrains plugin', href: '/docs/clients/jetbrains' },
+  },
+  {
+    code: 'nix',
+    jp: '雪',
+    name: 'Nix — flake',
+    note: 'kotoshu/kotoshu-nix: the kotoshu CLI 1.0.24 and kotoshu-server 1.2.5 from pinned RubyGems packages with no network during the build; verified in CI on x86_64-linux.',
+    command: 'nix run github:kotoshu/kotoshu-nix#kotoshu -- --version',
+    docs: { label: 'Nix flake', href: '/docs/clients/nix' },
+  },
+  {
+    code: 'homebrew',
+    jp: '醸造',
+    name: 'Homebrew — tap',
+    note: 'kotoshu/homebrew-tap: formulae for the kotoshu CLI 1.0.24 and kotoshu-server 1.2.5 with precompiled platform gems and pinned checksums, installed into Homebrew’s own GEM_HOME.',
+    command: 'brew tap kotoshu/tap && brew install kotoshu',
+    docs: { label: 'Homebrew tap', href: '/docs/clients/homebrew' },
+  },
 ]
 ---
 
-<BaseLayout title="Install & quickstart" description="Every channel to install Kotoshu — the Ruby gem, Python and JavaScript packages, the Rust crate, the Go client, the HTTP server, the editor LSP, the GitHub Action, the browser extension, the GitHub App, and the textlint, Vale, MkDocs, Sphinx and Docusaurus bridges.">
+<BaseLayout title="Install & quickstart" description="Every channel to install Kotoshu — the Ruby gem, Python and JavaScript packages, the Rust crate, the Go client, the HTTP server, the editor LSP, the GitHub Action, the browser extension, the GitHub App, the textlint, Vale, MkDocs, Sphinx and Docusaurus bridges, the Obsidian and JetBrains plugins, and the Nix flake and Homebrew tap.">
   <section class="relative overflow-hidden">
     <div class="zen-glow" aria-hidden="true"></div>
     <VerticalAccent text="導入" />

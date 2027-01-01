@@ -207,6 +207,42 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'docusaurus plugin kotoshu spellcheck docs blog postbuild fail build',
   },
   {
+    slug: 'clients/obsidian',
+    title: 'Obsidian plugin',
+    nav: 'Obsidian',
+    section: 'clients',
+    description:
+      'kotoshu-obsidian: an Obsidian desktop plugin that underlines misspellings in the Markdown editor and offers ranked Kotoshu suggestions through the local kotoshu CLI, with settings for language, command and personal words.',
+    keywords: 'obsidian plugin kotoshu spell check editor markdown cli desktop suggestions personal words',
+  },
+  {
+    slug: 'clients/jetbrains',
+    title: 'JetBrains plugin',
+    nav: 'JetBrains',
+    section: 'clients',
+    description:
+      'kotoshu-jetbrains: a JetBrains IDE plugin that starts kotoshu-lsp through the IntelliJ Platform LSP API, so diagnostics, quick-fixes and hover suggestions work in IntelliJ IDEA 2025.3+.',
+    keywords: 'jetbrains intellij idea plugin lsp kotoshu-lsp editor diagnostics quick fixes hover',
+  },
+  {
+    slug: 'clients/nix',
+    title: 'Nix flake',
+    nav: 'Nix',
+    section: 'clients',
+    description:
+      'kotoshu/kotoshu-nix: a Nix flake providing the kotoshu CLI (1.0.24) and kotoshu-server (1.2.5) from pinned RubyGems packages with no network during the build.',
+    keywords: 'nix flake nixos kotoshu kotoshu-server devshell package pinned rubygems',
+  },
+  {
+    slug: 'clients/homebrew',
+    title: 'Homebrew tap',
+    nav: 'Homebrew',
+    section: 'clients',
+    description:
+      "kotoshu/homebrew-tap: Homebrew formulae for the kotoshu CLI and kotoshu-server — precompiled platform gems with pinned checksums, installed into Homebrew's own GEM_HOME.",
+    keywords: 'homebrew tap brew formula kotoshu kotoshu-server ruby gem install macos linux',
+  },
+  {
     slug: 'api',
     title: 'Ruby API',
     nav: 'Ruby API',
