@@ -1,0 +1,102 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="rule-packs" title="Rule packs and plain language" description="Named rule tiers on the original grammar engine: ISO/IEC house style, OIML SMART writing style, legal drafting and plain language — with readability scores, advisory WCAG relations, AsciiDoc/Metanorma checks and inline disabling.">
+<p class="docs-lead">Rule packs are named authoring tiers that a document is checked against as a whole. They are original YAML rules on the same rule engine as the core grammar tier, and they are selectable on the CLI, the Ruby API, the HTTP server and the LSP server. The <em>plain</em> pack adds a plain-language and accessibility linter with local readability scores.</p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">規則</span>Rule packs</p>
+
+## The packs
+
+| Profile | Purpose |
+|---|---|
+| `default` | the core per-language grammar rules (no option needed) |
+| `plain` | plain language: sentence length, passive voice, nominalisations, complex words, undefined acronyms, double negatives, nested clauses, long paragraphs, negative contractions, and readability scores |
+| `iso` | ISO/IEC house style: requirement wording (`shall` vs `must`/`will`), standard reference forms, unit and date style, heading sentence case, defined-term consistency, explicit cross-references, heading numbering |
+| `oiml` | OIML SMART writing style: complete sentences, an agent stated for every requirement, no fragments, no coined labels, no marketing register |
+| `legal` | legal drafting: `shall`/`may`/`must` obligations, defined terms, cross-reference forms, numbering, no contractions |
+
+Every pack rule has a stable ID, a severity, a rationale and a clean-text example pair. `Kotoshu.rule_packs` lists the packs and `Kotoshu.rule_pack(name)` returns the rule documentation (ID, rationale, examples) for tooling. The packs are English-only and ship with the gem; no download is needed.
+
+## Selecting a pack
+
+```text
+kotoshu check --profile iso draft.adoc
+kotoshu check --profile plain --format json report.md
+kotoshu check --rules ISO_SHALL_NOT_MUST draft.adoc
+kotoshu check --rules LEGAL_MAY_NOT,LEGAL_AND_OR draft.adoc
+```
+
+`--profile NAME` selects a pack; `--rules` accepts a pack name or a comma-separated list of rule IDs. An unknown pack or rule ID exits 2. On the Ruby API the same selection is `Kotoshu.grammar_check(text, profile: :iso)` or `rules: [...]`; `Kotoshu.grammar_result` also returns the readability report for the `plain` profile. Each finding carries `rule_id`, `severity`, `message`, `rationale`, character offsets (`start_offset`, inclusive `end_offset`), 1-based `line` and `column`, `target_word`, `suggestions`, and `wcag` where the rule has an advisory accessibility relation.
+
+`kotoshu check --profile NAME` reports spelling errors and rule findings together. Text output lists one line per finding; JSON adds `profile`, `ruleFindingCount`, `ruleFindings` and (for `plain`) `readability`; SARIF adds one result per finding, the active pack's rules to `tool.driver.rules`, and the profile and readability to `run.properties`.
+
+On the HTTP server (`kotoshu-server`), `/v1/check` and `/v1/check/batch` accept `profile` or `rules`, and `/v2/check` accepts `kotoshuProfile` or `kotoshuRules` alongside `kotoshuGrammar=true`. On the LSP server (`kotoshu-lsp`), set `KOTOSHU_LSP_PROFILE` / `KOTOSHU_LSP_RULES` or `settings.kotoshu.profile` / `settings.kotoshu.rules`; diagnostics carry the rule ID as `code` and the advisory WCAG relation in the message and in `data.wcag`.
+
+## Plain language and accessibility
+
+`--profile plain` is an original plain-language tier. Each finding relates to a WCAG 3.1 guideline in an advisory capacity only; the relation is not a claim that passing these rules satisfies the guideline, and nothing in this tier is a conformance test.
+
+| Rule ID | What it checks | Advisory WCAG relation |
+|---|---|---|
+| `PLAIN_SENTENCE_LENGTH` | sentences over 25 words | WCAG 3.1.5 Reading Level (AAA) |
+| `PLAIN_LONG_PARAGRAPH` | paragraphs over 6 sentences or 150 words | WCAG 3.1.5 Reading Level (AAA) |
+| `PLAIN_PASSIVE_VOICE` | `be` (not `have`) + optional adverb + past participle, as a part-of-speech pattern, not a word list | WCAG 3.1.5 Reading Level (AAA) |
+| `PLAIN_NOMINALISATION` | nouns in `-tion/-sion/-ment/-ance/-ence/-ity/-ness` outside a common-noun exception list | WCAG 3.1.5 Reading Level (AAA) |
+| `PLAIN_COMPLEX_WORD` | 12+ letter words outside the top 1,000 English frequency band (nominalisations excluded) | WCAG 3.1.3 Unusual Words (AAA) |
+| `PLAIN_UNDEFINED_ACRONYM` | an all-caps acronym whose first use has no `full name (ACR)` or `ACR (full name)` definition | WCAG 3.1.4 Abbreviations (AAA) |
+| `PLAIN_DOUBLE_NEGATIVE` | two negative elements in one clause | WCAG 3.1.5 Reading Level (AAA) |
+| `PLAIN_NESTED_CLAUSE` | more than 3 subordinate clauses in a sentence | WCAG 3.1.5 Reading Level (AAA) |
+| `PLAIN_CONTRACTIONS` | negative contractions (`can't`, `don't`, `won't`) | WCAG 3.1.5 Reading Level (AAA) |
+
+### Readability scores
+
+`Kotoshu.readability(text, language:)` and the `readability` block of `Kotoshu.grammar_result(text, profile: :plain)` return document-level scores and one entry per paragraph, with the formula and its language applicability named:
+
+- **Flesch Reading Ease** — `206.835 - 1.015 * (words/sentences) - 84.6 * (syllables/words)`;
+- **Flesch-Kincaid Grade** — `0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59`;
+- **LIX** — `(words/sentences) + 100 * (longWords/words)`, long words having more than 6 letters;
+- **Automated Readability Index (ARI)** — `4.71 * (characters/words) + 0.5 * (words/sentences) - 21.43`;
+- **Coleman-Liau Index** — `0.0588 * (characters/words * 100) - 0.296 * (sentences/words * 100) - 15.8`.
+
+Flesch Reading Ease and Flesch-Kincaid need syllable counts and apply to English only: for other languages they are `null` and their `applicability` entries are `false`. LIX and the two character-based scores, ARI and Coleman-Liau, need no syllable counting and are computed for every language. English syllables are estimated by counting vowel groups with a silent final `-e` adjustment, a documented heuristic that misreads some words. Scores are rounded to two decimals. The JSON and SARIF outputs carry the same block under `readability` / `run.properties.readability`.
+
+Scores are advisory heuristics: they measure surface features of the prose, not comprehension, and do not replace a reader or user testing. The `plain` profile is English-only.
+
+## AsciiDoc and Metanorma
+
+AsciiDoc sources (`.adoc`, `.asciidoc`) are read through `Kotoshu::Documents::AsciidocDocument`, which checks only prose: paragraphs, section titles, list items, admonition bodies and table cells are kept with source offsets, line and column; source, listing, literal and passthrough blocks, comment blocks and `//` comments, attribute entries (`:name: value`), attribute and anchor lines, directives and inline monospace, passthrough, math and link targets are skipped. Markdown sources are read the same way by `Kotoshu::Documents::MarkdownDocument` (fenced and inline code, link targets, comments and front matter skipped). Inline code is ignored for word counts and sentence boundaries.
+
+The `Kotoshu::Tasks::MetanormaTask` Rake hook runs the ISO pack over AsciiDoc sources without requiring a spelling dictionary and fails the build on error-severity findings:
+
+```ruby
+# Rakefile
+require "kotoshu/tasks"
+
+Kotoshu::Tasks::MetanormaTask.new   # rake kotoshu:metanorma
+task html: "kotoshu:metanorma"
+```
+
+`Kotoshu::Tasks::RuleTask` configures the pack, files and severity floor, and `CheckTask` accepts `profile` and `rules` as well.
+
+## Disabling a rule inline
+
+Inline ignore directives work for rule findings as well as spelling; name the rule ID in the word list:
+
+```asciidoc
+// kotoshu:disable-next-line ISO_SHALL_NOT_MUST
+The device must be watertight.
+```
+
+```markdown
+<!-- kotoshu:disable-next-line ISO_SHALL_NOT_MUST -->
+The device must be watertight.
+```
+
+`kotoshu:disable-line` suppresses every finding on its line; `kotoshu:disable-next-line` suppresses the next line (optionally only the listed rule IDs or words); `kotoshu:disable-file` / `kotoshu:enable-file` bracket a block.
+
+## Limits
+
+The packs are deterministic checks with a false-positive budget, not a substitute for an editor. The passive-voice check is a POS pattern and can flag adjectival participles (`the value is unchanged`); the packs check English prose; the spelling pass of `kotoshu check` still reads the whole file on AsciiDoc input. The advisory WCAG relation is a pointer for a reviewer, not a conformance claim.
+
+See the [use cases page](/use-cases#plain-language) for the reader this serves.
+</DocsLayout>

@@ -152,6 +152,15 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'grammar correction neural gector tagger grammar_correct onnx model serving thresholds fetch grammar models',
   },
   {
+    slug: 'rule-packs',
+    title: 'Rule packs and plain language',
+    nav: 'Rule packs',
+    section: 'reference',
+    description:
+      'Named rule tiers on the grammar engine: ISO/IEC house style, OIML SMART writing style, legal drafting and plain language, with readability scores, advisory WCAG relations, AsciiDoc/Metanorma checks and inline disabling.',
+    keywords: 'rule packs profile plain language readability flesch lix wcag a11y iso oiml legal metanorma asciidoc shall passive nominalisation acronym',
+  },
+  {
     slug: 'configuration',
     title: 'Configuration',
     nav: 'Configuration',
