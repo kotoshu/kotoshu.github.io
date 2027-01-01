@@ -72,6 +72,9 @@ const published = GRAMMAR_MODELS.filter((m) => m.status === 'published')
                 </p>
               )}
             </div>
+            {m.perf?.note && (
+              <p class="col-span-full -mt-1 text-[12px] leading-5 text-[var(--color-text-3)]">{m.perf.note}</p>
+            )}
             {m.benchmark?.protocol && (
               <details class="col-span-full text-[12px] leading-5 text-[var(--color-text-3)]">
                 <summary class="cursor-pointer select-none hover:text-[var(--color-text-2)]">Measurement protocol</summary>
