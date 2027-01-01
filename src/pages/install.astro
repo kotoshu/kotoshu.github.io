@@ -81,10 +81,66 @@ const channels: Channel[] = [
     command: 'uses: kotoshu/action-kotoshu@v2',
     docs: { label: 'GitHub Action', href: '/docs/clients/action' },
   },
+  {
+    code: 'browser',
+    jp: '閲覧',
+    name: 'Browser — offline extension',
+    note: 'kotoshu-browser 0.1.0: Manifest V3 extension using @kotoshu/wasm and @kotoshu/worker; underlines misspellings and offers ranked suggestions in textarea, input and contenteditable fields. No text leaves the page.',
+    command: 'npm run build   # load dist/chromium unpacked',
+    docs: { label: 'Browser extension', href: '/docs/clients/browser' },
+  },
+  {
+    code: 'app',
+    jp: '審査',
+    name: 'Pull requests — GitHub App',
+    note: 'kotoshu-github-app: self-hosted App that posts one PR review with inline suggested-change comments, honouring baselines, include/exclude and kotoshu:disable-* directives.',
+    command: 'node src/server.js   # self-host',
+    docs: { label: 'GitHub App', href: '/docs/clients/github-app' },
+  },
+  {
+    code: 'textlint',
+    jp: '校閲',
+    name: 'textlint — rule',
+    note: 'textlint-rule-kotoshu 0.1.0: runs the Kotoshu CLI per text node, reports the same words and positions, and fixes each misspelling with its top suggestion.',
+    command: 'npm install -D textlint textlint-rule-kotoshu',
+    docs: { label: 'textlint rule', href: '/docs/clients/textlint' },
+  },
+  {
+    code: 'vale',
+    jp: '様式',
+    name: 'Vale — format bridge',
+    note: 'kotoshu-vale 0.1.0: maps Kotoshu diagnostics into Vale JSON and line output, optionally merged with vale --output=JSON.',
+    command: 'node bin/kotoshu-vale.js docs/',
+    docs: { label: 'Vale bridge', href: '/docs/clients/vale' },
+  },
+  {
+    code: 'mkdocs',
+    jp: '文書',
+    name: 'MkDocs — build plugin',
+    note: 'mkdocs-kotoshu 0.1.0: checks docs_dir Markdown sources before the build, logs warnings, and fails the build on findings by default.',
+    command: 'pip install mkdocs-kotoshu',
+    docs: { label: 'MkDocs plugin', href: '/docs/clients/mkdocs' },
+  },
+  {
+    code: 'sphinx',
+    jp: '書誌',
+    name: 'Sphinx — build extension',
+    note: 'sphinx-kotoshu 0.1.0: checks source files when the builder is initialised, logs warnings, and fails the build on findings by default.',
+    command: 'pip install sphinx-kotoshu',
+    docs: { label: 'Sphinx extension', href: '/docs/clients/sphinx' },
+  },
+  {
+    code: 'docusaurus',
+    jp: '公開',
+    name: 'Docusaurus — build plugin',
+    note: 'kotoshu-docusaurus-plugin 0.1.0: checks docs and blog sources at postBuild, logs file:line:column diagnostics, and fails the build on findings.',
+    command: 'npm install -D kotoshu-docusaurus-plugin',
+    docs: { label: 'Docusaurus plugin', href: '/docs/clients/docusaurus' },
+  },
 ]
 ---
 
-<BaseLayout title="Install & quickstart" description="Every channel to install Kotoshu — the Ruby gem, Python and JavaScript packages, the Rust crate, the Go client, the HTTP server, the editor LSP, and the GitHub Action.">
+<BaseLayout title="Install & quickstart" description="Every channel to install Kotoshu — the Ruby gem, Python and JavaScript packages, the Rust crate, the Go client, the HTTP server, the editor LSP, the GitHub Action, the browser extension, the GitHub App, and the textlint, Vale, MkDocs, Sphinx and Docusaurus bridges.">
   <section class="relative overflow-hidden">
     <div class="zen-glow" aria-hidden="true"></div>
     <VerticalAccent text="導入" />
@@ -93,7 +149,7 @@ const channels: Channel[] = [
         jp="導入"
         eyebrow="Install"
         title="Choose an installation channel"
-        lead="Eight channels, one engine. The checking core has two native implementations — the Ruby gem and the Rust crate — proven byte-identical on a frozen conformance contract, and every channel below builds on one of them."
+        lead="Every channel, one engine. The checking core has two native implementations — the Ruby gem and the Rust crate — proven byte-identical on a frozen conformance contract, and every channel below builds on one of them."
       />
       <div class="mx-auto mt-12 max-w-2xl">
         <InstallTabs

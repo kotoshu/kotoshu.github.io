@@ -134,6 +134,69 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'mcp model context protocol agent claude stdio json-rpc tools check grammar detect suggest local offline',
   },
   {
+    slug: 'clients/browser',
+    title: 'Browser extension',
+    nav: 'Browser',
+    section: 'clients',
+    description:
+      'kotoshu-browser: an offline Manifest V3 extension that underlines misspellings and offers ranked suggestions in textarea, input and contenteditable fields with the Kotoshu wasm engine. No text leaves the page.',
+    keywords: 'browser extension chrome firefox manifest v3 offline spell check suggestions contenteditable textarea wasm privacy',
+  },
+  {
+    slug: 'clients/github-app',
+    title: 'GitHub App',
+    nav: 'GitHub App',
+    section: 'clients',
+    description:
+      'kotoshu-github-app: a self-hosted GitHub App that proofreads pull request changes and posts one review with inline suggested-change comments, with baseline, include/exclude and kotoshu:disable-* support.',
+    keywords: 'github app pull request review bot suggested change inline comment baseline directives self-host grammar',
+  },
+  {
+    slug: 'clients/textlint',
+    title: 'textlint rule',
+    nav: 'textlint',
+    section: 'clients',
+    description:
+      'textlint-rule-kotoshu: run Kotoshu from textlint — per-misspelling messages with the CLI positions and suggestions, and a fixer for the top suggestion.',
+    keywords: 'textlint rule kotoshu spellcheck fixer npm node markdown',
+  },
+  {
+    slug: 'clients/vale',
+    title: 'Vale bridge',
+    nav: 'Vale',
+    section: 'clients',
+    description:
+      'kotoshu-vale: map Kotoshu spell-check diagnostics into Vale JSON and line output formats, optionally merged with vale --output=JSON.',
+    keywords: 'vale kotoshu bridge json line merge ci spellcheck',
+  },
+  {
+    slug: 'clients/mkdocs',
+    title: 'MkDocs plugin',
+    nav: 'MkDocs',
+    section: 'clients',
+    description:
+      'mkdocs-kotoshu: run Kotoshu over MkDocs documentation sources before the build — diagnostics in build output with the CLI offsets and exit-code contract, failing the build on findings by default.',
+    keywords: 'mkdocs mkdocs-plugin kotoshu spell check documentation build plugin diagnostics',
+  },
+  {
+    slug: 'clients/sphinx',
+    title: 'Sphinx extension',
+    nav: 'Sphinx',
+    section: 'clients',
+    description:
+      'sphinx-kotoshu: run Kotoshu over Sphinx documentation sources before the build — diagnostics in build output with the CLI offsets and exit-code contract, failing the build on findings by default.',
+    keywords: 'sphinx sphinx-extension kotoshu spell check documentation build extension diagnostics',
+  },
+  {
+    slug: 'clients/docusaurus',
+    title: 'Docusaurus plugin',
+    nav: 'Docusaurus',
+    section: 'clients',
+    description:
+      'kotoshu-docusaurus-plugin: spell-check Docusaurus docs and blog sources at postBuild with the Kotoshu CLI, log file:line:column diagnostics, and fail the build on findings.',
+    keywords: 'docusaurus plugin kotoshu spellcheck docs blog postbuild fail build',
+  },
+  {
     slug: 'api',
     title: 'Ruby API',
     nav: 'Ruby API',

@@ -1,0 +1,89 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/docusaurus" title="Docusaurus plugin" description="kotoshu-docusaurus-plugin — spell-check Docusaurus docs and blog sources at postBuild with the Kotoshu CLI, log file:line:column diagnostics, and fail the build on findings.">
+<p class="docs-lead">
+    `kotoshu-docusaurus-plugin` runs `kotoshu check --format json` on each docs and blog source
+    file after the Docusaurus build. Every finding is logged as `file:line:column word -> suggestions`
+    and, by default, the build fails.
+  </p>
+
+## Install
+
+```text
+npm install --save-dev kotoshu-docusaurus-plugin
+gem install kotoshu && kotoshu setup en
+```
+
+The `kotoshu` binary comes from the Ruby gem (`gem install kotoshu`). Set
+`KOTOSHU_BIN` or the `command` option when it is not on `PATH`. The npm package is not
+published yet — publishing is owner-gated on npm credentials.
+
+## Configuration
+
+```js
+// docusaurus.config.js
+export default {
+  plugins: [
+    [
+      "kotoshu-docusaurus-plugin",
+      {
+        language: "en",
+        failOnError: true,
+        docsDir: "docs",
+        blogDir: "blog",
+        exclude: ["docs/legacy/**"],
+      },
+    ],
+  ],
+};
+```
+
+<div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Option</th>
+        <th class="px-3 py-2.5 text-left">Default</th>
+        <th class="px-3 py-2.5 text-left">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`docsDir`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`docs`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">docs source directory relative to the site root; `false` disables it</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`blogDir`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`blog`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">blog source directory; `false` disables it</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`en`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">language passed to `kotoshu check --language`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`failOnError`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`true`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">fail the build on findings; `false` warns only</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`command`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`$KOTOSHU_BIN`, then `kotoshu`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">kotoshu CLI executable</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`include`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`.md .mdx .adoc .asciidoc .rst .txt`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">extensions or path globs to check</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`exclude`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`[]`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">path globs to skip; exclude wins over include</td></tr>
+    </tbody>
+  </table></div>
+
+## Diagnostics and exit codes
+
+```text
+docs/guide.md:1:18 recieve -> receive, relieve, recife
+```
+
+Paths are relative to the site root, `line` and `column` are 1-based (computed from the
+CLI's `position`), and suggestions come from the CLI in its order. A clean file is silent.
+
+The plugin follows the CLI's exit codes: `0` clean, `1` findings (warnings, then
+`KotoshuPluginError` when `failOnError` is true), `2` usage error and `3` language not
+set up — both throw `KotoshuPluginError` regardless of `failOnError`. A missing binary
+or unparseable output throws too. The `kotoshu` gem 1.0.24 exits 1 with a stack trace
+for an unset language; the plugin reports it as exit 3.
+
+## Limits
+
+- Build-time only (`postBuild`); there is no dev-server hook.
+- Source files are checked as raw text with the CLI — inline code is included, as in
+  `kotoshu check --format json file.md`; MDX component props are not treated specially.
+- One CLI process per matching file; large sites pay the CLI startup cost per file.
+- Spelling path only (`kotoshu check --format json`); neural grammar is not called.
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — the plugin (issue #523): 11 node:test cases, 10 green against
+    the fixture CLI and the real-CLI parity test green against the kotoshu 1.0.24 gem
+    with the English dictionary.
+    [kotoshu-docusaurus repo](https://github.com/kotoshu/kotoshu-docusaurus)
+  </p>
+</DocsLayout>
