@@ -106,6 +106,7 @@ npm run test:unit      # 19 unit tests: text helpers, manifests, bundle invarian
 npx playwright install chromium
 npm run test:smoke     # unpacked dist/chromium in headless Chromium against the fixture
 npm test               # unit + smoke
+npm run test:firefox   # optional manual Firefox check (see below)
 npm run package        # zips dist/chromium and dist/firefox into artifacts/ with SHA-256
 ```
 
@@ -137,16 +138,22 @@ for `recieve`), suggestion replacement, personal words, `auto` detection
 - Store listings (Chrome Web Store and AMO) are not submitted; build
   artefacts and listing metadata are prepared in `artifacts/` and `store/`
   of the repository, and the submission credentials are owner-gated.
-- The automated smoke test ran the Chromium build only; the Firefox build
-  is built and its manifest validated by unit tests, with manual fixture
-  steps documented in the README.
+- The automated CI smoke test ran the Chromium build only. The Firefox build
+  was verified manually with `tests/firefox-check.mjs` (`npm run test:firefox`
+  after `npm install --no-save selenium-webdriver geckodriver`) on Firefox
+  162.0.2: 6/6 checks passed against the unpacked `dist/firefox` loaded as a
+  temporary add-on (overlay underlines, `receive` ranked first for `recieve`,
+  semantic tier active, click-to-replace, contenteditable CSS Custom
+  Highlight and replacement). Network-allowlist assertion runs in Chromium
+  only; Firefox runs the same bundle and code.
 
   <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
     Verified 2027-01-02 — kotoshu-browser 0.1.0: 19 unit tests and 8 Playwright smoke tests
     green against the unpacked Chromium build (real registry v1.8.0 en language pack, semantic
     rerank, lid-176 auto detection, DevTools-protocol network assertion: registry JSON, en pack
-    and lid-176 model from raw.githubusercontent.com only). The Firefox build was built and
-    manifest-checked but not executed in Firefox.
+    and lid-176 model from raw.githubusercontent.com only), plus 6/6 manual checks green in
+    Firefox 162.0.2 against the unpacked dist/firefox (textarea overlay marks and suggestion,
+    semantic tier, click-to-replace, contenteditable CSS highlight and replacement).
     [kotoshu-browser repo](https://github.com/kotoshu/kotoshu-browser)
   </p>
 </DocsLayout>
