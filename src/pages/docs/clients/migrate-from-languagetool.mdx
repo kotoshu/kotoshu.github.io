@@ -1,0 +1,322 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="clients/migrate-from-languagetool" title="Migrating from LanguageTool" description="Moving a self-hosted LanguageTool deployment to kotoshu-server: endpoint mapping, option mapping, model and memory sizing, the known gaps, and an air-gapped checklist.">
+<p class="docs-lead">
+    `kotoshu-server` answers the two LanguageTool HTTP endpoints editor clients and
+    services call — `POST /v2/check` and `GET /v2/languages` — so most clients move by
+    changing the base URL. This page maps every endpoint and option, gives the measured
+    model and memory figures, lists what is not there yet, and walks through an
+    air-gapped deployment.
+  </p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">移行</span>Migrate</p>
+
+## What changes under the hood
+
+LanguageTool is a Java service built around a hand-written rule library (XML rules
+compiled into Java) and optional n-gram data — about 8 GB per language for the n-gram
+tier, which drives its language-model rules. Self-hosted Premium is restricted to
+enterprise plans.
+
+`kotoshu-server` is a Ruby/Rack/Sinatra/Puma service (image on `ruby:3.4-slim`) built
+around Hunspell-format dictionaries (a few MB per language), POS-keyed rule tiers
+bundled in the gem for fourteen languages, and one neural grammar model per language —
+a single-file ONNX artifact, 0.2–0.85 GB each, optional per language. The server keeps
+no state about your text and makes no network request on the check path.
+
+The practical consequences:
+
+- **Java goes away.** The container is Ruby only; no JVM, no n-gram data directory.
+- **Languages are explicit resources.** Dictionaries (and grammar models) are set up at
+  build time for air-gapped images (`KOTOSHU_PREWARM_LANGS`,
+  `KOTOSHU_PREWARM_GRAMMAR_LANGS`) or pre-warmed at boot
+  (`KOTOSHU_SERVER_LANGUAGES`, `KOTOSHU_SERVER_GRAMMAR_LANGS`).
+- **Grammar findings are a different surface.** Rule-based findings are opt-in on
+  `/v2/check` (`kotoshuGrammar=true`) and carry kotoshu rule IDs; the neural grammar
+  models return corrections and edits on `/v1/check` (`grammar_model`) not matches with
+  replacements.
+
+## Endpoint mapping
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Purpose</th>
+        <th class="px-3 py-2.5 text-left">LanguageTool</th>
+        <th class="px-3 py-2.5 text-left">kotoshu-server</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">Check one text</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`POST /v2/check`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`POST /v2/check` — same path and shape, drop-in. Native `POST /v1/check` adds `model`, `grammar` and `grammar_model` flags.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">List languages</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`GET /v2/languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`GET /v2/languages` — same shape (`name`, `code`, `longCode`, `isVariant`). Native `GET /v1/languages` reports cached languages and semantic-model availability.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">Check many texts</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">one `POST /v2/check` per text</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`POST /v1/check/batch` — one request, per-item results and errors, bounded by `KOTOSHU_SERVER_BATCH_MAX_ITEMS` (default 100) and `KOTOSHU_SERVER_MAX_BODY_BYTES` (default 1 MiB).</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">Personal dictionary</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`GET` / `PUT` / `DELETE /v2/words`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Not exposed over HTTP. The kotoshu personal dictionary is a local file (see [Configuration](/docs/configuration)).</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">Rule / n-gram downloads, admin, info</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`/v2/download/...`, `/v2/admin/...`, `/v2/info`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Not implemented. Resources are pre-warmed at boot or baked into the image; there is no runtime download endpoint.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">Health and version</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">your probe / info endpoint</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`GET /v1/health` (readiness per configured language), `GET /v1/version`. Both stay public when API-key auth is on.</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">Metrics</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`GET /metrics` — Prometheus text 0.0.4: request counts and latency histograms by route, model load time, process RSS.</td></tr>
+    </tbody>
+  </table></div>
+
+The field-by-field support table for `/v2/check` and `/v2/languages` lives in the
+server repository:
+[`docs/LANGUAGETOOL-COMPATIBILITY.md`](https://github.com/kotoshu/kotoshu-server/blob/main/docs/LANGUAGETOOL-COMPATIBILITY.md).
+
+## Option mapping (`POST /v2/check`)
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">LanguageTool option</th>
+        <th class="px-3 py-2.5 text-left">kotoshu-server behaviour</th>
+        <th class="px-3 py-2.5 text-left">Native `/v1/check` equivalent</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`text`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Required; checked by the dictionary and rule tiers. Missing text answers 400.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`text`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`language`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`en`, `en-US`, `de-DE`, case-insensitive; `auto` runs language detection and adds `language.detectedLanguage`.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`language` (or `POST /v1/detect`)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`preferredVariants`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">With `language=auto`, picks the listed variant of the detected language (e.g. `en-US,de-DE`). Ignored for an explicit language.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`enabledRules`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Whitelist of rule IDs only when `enabledOnly=true`; otherwise accepted and ignored (LanguageTool's default is every rule on).</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`disabledRules`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Rule IDs removed from `matches`: `KOTOSHU_SPELLING` for spelling, or a grammar rule ID such as `EN_SV_AGREEMENT_3SG`.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`enabledCategories` / `disabledCategories`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Category IDs `TYPOS` (spelling) and `GRAMMAR` (rule-based grammar); enabled is a whitelist only with `enabledOnly=true`, disabled always removes.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`enabledOnly`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`true` switches `enabledRules` / `enabledCategories` to whitelist semantics (a match outside both lists is dropped).</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`level`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Accepted; `default` and `picky` behave identically — kotoshu has no picky rule tier.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`motherTongue`, `dicts`, other unknown fields</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Accepted and ignored.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">— (kotoshu extension)</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshuGrammar=true` adds the rule-based grammar findings (`issueType: "grammar"`, the grammar rule ID). Off by default.</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`grammar: true` (rules); `grammar_model: true` (neural grammar: `grammar_corrected`, `grammar_edits`); `model: true` (semantic suggestion rerank)</td></tr>
+    </tbody>
+  </table></div>
+
+Offsets and lengths are UTF-16 code units, as LanguageTool clients expect; `context` and
+`sentence` follow the LanguageTool shape. Unknown languages answer 422, missing text 400,
+an oversized body 413, and an exhausted rate limit 429 with `Retry-After`.
+
+## A drop-in client
+
+Existing clients need only the new base URL. Form-encoded requests, the encoding
+LanguageTool clients send:
+
+```text
+curl -X POST http://localhost:9292/v2/check \
+  -d 'text=helo wrold&language=en-US'
+```
+
+Python, standard library only:
+
+```text
+import json
+import urllib.parse
+import urllib.request
+
+body = urllib.parse.urlencode({"text": "helo wrold", "language": "en-US"}).encode()
+request = urllib.request.Request(
+    "http://localhost:9292/v2/check",
+    data=body,
+    headers={"Content-Type": "application/x-www-form-urlencoded"},
+)
+with urllib.request.urlopen(request) as response:
+    result = json.load(response)
+
+for match in result["matches"]:
+    replacements = [r["value"] for r in match["replacements"]]
+    print(match["offset"], match["length"], match["message"], replacements)
+```
+
+JavaScript (`fetch`):
+
+```text
+const body = new URLSearchParams({ text: "helo wrold", language: "en-US" });
+const response = await fetch("http://localhost:9292/v2/check", {
+  method: "POST",
+  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body,
+});
+const result = await response.json();
+console.log(result.matches);
+```
+
+Clients configured with a custom server URL — LTeX and the other editor plugins that
+accept a LanguageTool endpoint — point at `http://<host>:9292`. When API-key auth is
+enabled, every API request carries `Authorization: Bearer <key>` (or `X-API-Key: <key>`);
+`/v1/health`, `/v1/version` and `/` stay public for probes.
+
+## Model and memory sizing
+
+### Dictionaries and the base server
+
+A spelling dictionary is a few MB per language; `KOTOSHU_SERVER_LANGUAGES` pre-warms
+them at boot. With the semantic tier (`KOTOSHU_SERVER_MODEL_LANGS`) budget roughly 15 MB
+resident per language at the default `fluency` tier, plus the one-time model load. The
+server exposes its own resident set size as `kotoshu_server_resident_memory_bytes` on
+`GET /metrics`, so size a deployment from the real figure after pre-warm.
+`KOTOSHU_SERVER_LANGUAGES` is the pre-warm list; a language that is not set up answers
+422 until it is configured and the server restarted.
+
+### Neural grammar models
+
+One grammar model per language, 183–845 MB on disk (0.2–0.85 GB). Memory is the larger
+constraint: each loaded model takes roughly 0.86–1.25 GB RSS, and the English
+large-encoder model takes about 3.3 GB. Every row below is measured from the shipped
+artifact on the project's x86-64 runner (4 decode rounds; Urdu 1 round), and is
+recorded in the [technical report](https://github.com/kotoshu/suggesters-benchmark/blob/main/paper/kotoshu-2027-technical-report.md)
+and on the [grammar models page](/grammars):
+
+  <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+    <thead>
+      <tr class="text-xs uppercase tracking-wider text-[var(--color-text-3)]">
+        <th class="px-3 py-2.5 text-left">Model</th>
+        <th class="px-3 py-2.5 text-left">Languages</th>
+        <th class="px-3 py-2.5 text-left">On disk</th>
+        <th class="px-3 py-2.5 text-left">Peak RSS</th>
+        <th class="px-3 py-2.5 text-left">Decode</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-en`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">English</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">845 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">3,256 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">172.2 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-fr`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">French</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">284 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1,169 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">119.4 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-es`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Spanish</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">279 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1,146 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">145.7 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-de`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">German</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">282 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1,145 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">69.5 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-it`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Italian</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">284 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1,151 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">87.7 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-ru`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Russian</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">223 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">998 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">89.1 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-cjk`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Chinese · Japanese · Korean</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">487 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1,248 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">251.5 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-ko`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Korean</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">264 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1,196 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">86.3 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-pt`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Portuguese</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">197 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">917 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">76.0 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-nl`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Dutch</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">200 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">924 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">77.6 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-pl`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Polish</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">194 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">908 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">87.7 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-tr`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Turkish</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">194 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">906 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">79.4 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-el`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Greek</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">183 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">869 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">103.7 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-uk`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Ukrainian</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">184 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">864 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">79.8 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-sr`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Serbian</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">184 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">865 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">87.8 ms/sentence</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammar-ur`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Urdu (not publicly distributed)</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">184 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">881 MB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">56.9 ms/sentence (1 round)</td></tr>
+    </tbody>
+  </table></div>
+
+Sizing rules:
+
+- **Budget one model per language per process.** A pod that serves English, German and
+  French grammar with the neural models needs the base server plus about
+  3.3 + 1.1 + 1.2 GB of RSS; `values-airgap.yaml` sets a 6 GiB limit for English alone.
+- **The grammar model loads on first use per language** (or at boot when its language is
+  in `KOTOSHU_SERVER_GRAMMAR_LANGS`); `kotoshu_server_model_load_seconds{model="grammar"}`
+  on `/metrics` records the first call, and `{model="semantic"}` the semantic analyzer
+  load. Expect the first request after a restart to be slower.
+- **The `kotoshu/grammar-en-cc` line is the commercial-clean choice.** Most grammar
+  models are CC-BY-NC-SA-4.0 research models; the `grammar-en-cc` weights are Apache-2.0
+  with a lower measured score. Check the licence before baking a model into a
+  product.
+- **Scale out, not up.** Each replica loads its own models; use more replicas behind
+  the Service rather than one pod with many languages if memory is tight. The Helm
+  chart's token-bucket rate limit is per pod (per client identity).
+
+## Known gaps
+
+What LanguageTool has and kotoshu-server does not, as of server 1.2.5:
+
+- **No n-gram language-model rules.** LanguageTool's confused-word rules (the ones
+  that need n-gram data, roughly 8 GB per language) have no equivalent. Kotoshu's
+  suggestion ranking is edit-distance/semantic, not n-gram rule matching.
+- **No Java rule sets.** The LanguageTool XML rule library is not loaded. kotoshu
+  ships POS-keyed rule tiers bundled in the gem for fourteen languages, with its own
+  rule IDs, category IDs (`TYPOS`, `GRAMMAR`) and messages.
+- **Neural grammar is per language.** Fifteen public neural grammar models exist
+  (the table above); languages without a model have no neural grammar correction.
+  Rule-based grammar still works where rule tiers exist. English's large model scores
+  F0.5 0.6082 on CoNLL-14 (0.6172 at its calibrated operating point); LanguageTool's
+  rule breadth remains wider — see [Comparison](/docs/comparison).
+- **`/v2/words` personal dictionary API is not exposed.** The gem's personal
+  dictionary is a local file, not an HTTP resource.
+- **`/v2/download/...`, `/v2/admin/...`, `/v2/info` are not implemented.** There is no
+  runtime rule or resource download; resources are pre-warmed or baked in.
+- **Optional response fields are not emitted:** `software.buildDate`,
+  `software.premiumHint`, `software.status`, and per-match `rule.subId`, `rule.url`,
+  `rule.tags`, `rule.isPremium`. Unknown request fields are ignored.
+- **`level=picky` has no effect.** kotoshu has no picky tier; `default` and `picky`
+  return the same findings.
+- **Rule IDs differ.** Clients that hard-code LanguageTool rule IDs (for example
+  `MORFOLOGIK_RULE_EN_US` or a specific `EN_...` rule) will not match kotoshu's IDs:
+  spelling is `KOTOSHU_SPELLING` (category `TYPOS`), grammar findings carry the
+  kotoshu grammar rule ID (category `GRAMMAR`) and only appear when
+  `kotoshuGrammar=true`.
+- **Language list differs.** `/v2/languages` returns Kotoshu's supported languages and
+  variants, not LanguageTool's full list; check it before migrating a language.
+
+## Air-gapped checklist
+
+1. **Build the image on a connected host** with the dictionaries and grammar models you
+   need baked into `/root/.cache/kotoshu`:
+
+   ```text
+   docker build \
+     --build-arg KOTOSHU_SERVER_VERSION=1.2.5 \
+     --build-arg KOTOSHU_PREWARM_LANGS="en de" \
+     --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
+     -t kotoshu-server:1.2.5 .
+   ```
+
+   On an arm64 host add `--platform linux/amd64` (the image targets x86-64 Linux).
+
+2. **Save, checksum, transfer and load:**
+
+   ```text
+   docker save kotoshu-server:1.2.5 | gzip > kotoshu-server-1.2.5.tar.gz
+   sha256sum kotoshu-server-1.2.5.tar.gz > kotoshu-server-1.2.5.tar.gz.sha256
+   # on the air-gapped host
+   sha256sum -c kotoshu-server-1.2.5.tar.gz.sha256
+   docker load < kotoshu-server-1.2.5.tar.gz
+   ```
+
+3. **Create the API-key Secret** (never put keys in a committed values file):
+
+   ```text
+   kubectl create secret generic kotoshu-api-keys \
+     --from-literal=api-keys="$(openssl rand -hex 24)"
+   ```
+
+4. **Install the Helm chart with `values-airgap.yaml`** (loaded image with
+   `pullPolicy: Never`, baked `languages`/`grammarLangs`, `offline: true`,
+   `persistence.enabled: false`, auth from the Secret, Prometheus annotations, a rate
+   limit, memory sized for the grammar model):
+
+   ```text
+   helm install kotoshu deploy/helm/kotoshu-server \
+     -f deploy/helm/kotoshu-server/values-airgap.yaml
+   ```
+
+5. **Verify inside the cluster** after `kubectl port-forward`:
+
+   ```text
+   curl http://127.0.0.1:9292/v1/health
+   curl http://127.0.0.1:9292/v1/version
+   curl -H "Authorization: Bearer <key>" -X POST http://127.0.0.1:9292/v2/check \
+     -d 'text=helo wrold&language=en-US'
+   curl -H "Authorization: Bearer <key>" http://127.0.0.1:9292/metrics
+   ```
+
+   `ready` in `/v1/health` lists the configured languages; a language not baked into
+   the image answers 422 rather than downloading.
+
+6. **Close the network and keep it closed.** The image sets `KOTOSHU_OFFLINE=1`; keep
+   `offline: true` in the chart. A fresh PVC with `persistence.enabled: true` would
+   hide the baked cache — leave persistence off with a baked image, or seed the volume
+   from a connected host.
+
+7. **Wire monitoring and limits.** Scrape `/metrics`; keep
+   `metrics.requireAuth=false` only if the scrape has no bearer token. Set
+   `rateLimit.requestsPerSecond`/`burst` for the expected client count and
+   `limits.maxBodyBytes`/`batchMaxItems` for the largest batch the clients send.
+
+8. **Check provenance and licences before production.** The image carries a CycloneDX
+   1.6 SBOM of its installed gems at `/app/sbom.cdx.json`; the ML bill of materials
+   and dictionary licences are in the kotoshu repository. Most grammar models are
+   CC-BY-NC-SA-4.0 research models (the `grammar-en-cc` line is Apache-2.0; Urdu is
+   not publicly distributed). See [Enterprise deployment and compliance](/docs/enterprise).
+
+  <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
+    Verified 2027-01-02 — the compatibility suite (17 checks) passes against the
+    kotoshu-server 1.2.4 image on the LanguageTool request/response schemas; the
+    Helm chart is linted and rendered in CI, but a live helm install against a
+    Kubernetes cluster was not part of the verification. Model sizes and RSS are the
+    measured rows on the grammar models page, not estimates.
+    [kotoshu-server repo](https://github.com/kotoshu/kotoshu-server) ·
+    [HTTP API docs](/docs/clients/http) ·
+    [Compatibility table](https://github.com/kotoshu/kotoshu-server/blob/main/docs/LANGUAGETOOL-COMPATIBILITY.md)
+  </p>
+</DocsLayout>

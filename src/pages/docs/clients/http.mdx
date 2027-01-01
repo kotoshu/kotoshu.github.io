@@ -12,7 +12,7 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
 
   
 `gem install kotoshu-server`
-installs the current release (1.2.4). The 0.1.0 gem was empty (an empty file list from a `git ls-files`
+installs the current release (1.2.5). The 0.1.0 gem was empty (an empty file list from a `git ls-files`
 gemspec built outside git) and stays listed because that version predates the 30-day window rubygems allows for yanking; 0.1.1 fixed the packaging, and every later release carries the fix. From source works too:
 
   
@@ -28,7 +28,7 @@ bundle exec exe/kotoshu-server
 
   
 The Docker image installs the gem from RubyGems unpinned, so it now pulls the
-current release (1.2.4) — only a build pinned to 0.1.0 inherits the empty gem. Languages are set up through the `kotoshu`
+current release (1.2.5) — only a build pinned to 0.1.0 inherits the empty gem. Languages are set up through the `kotoshu`
 gem underneath — `kotoshu setup en de` before
 boot, or `KOTOSHU_SERVER_LANGUAGES="en de"` to
 pre-warm on start.
@@ -51,8 +51,10 @@ pre-warm on start.
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`GET`</td><td class="px-3 py-2.5">`/v1/version`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; server, kotoshu, ruby &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`GET`</td><td class="px-3 py-2.5">`/v1/languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; cached: [...] &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/check`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; text, language?, format? &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; file, word_count, errors: [...] &#125;</code></td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/check/batch`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; texts: [string | object], ... &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; results: [...], count, failed &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/suggest`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; word, language?, max? &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; word, suggestions: [...] &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/detect`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; text &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; language, confidence, engine &#125;</code></td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`GET`</td><td class="px-3 py-2.5">`/metrics`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Prometheus text 0.0.4 (request counts, latency, model load, RSS)</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`GET`</td><td class="px-3 py-2.5">`/v2/languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">[ &#123; name, code, longCode, isVariant &#125; ]</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v2/check`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">text, language? (form or JSON)</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; software, language, matches, warnings &#125;</code></td></tr>
     </tbody>
@@ -99,12 +101,13 @@ curl -X POST http://127.0.0.1:9292/v1/suggest \
 
 Editor plugins built for LanguageTool — the VS Code LanguageTool extension, LTeX and other clients — speak the LanguageTool JSON API. `kotoshu-server` implements the subset they need over the same engine as the `/v1` routes:
 
-- `POST /v2/check` accepts the LanguageTool form encoding (`text=...&language=en-US`) or JSON, and returns `software`, `language`, `matches` and `warnings`. Each match carries `message`, `shortMessage`, `replacements` (`value`), `offset`, `length`, `context`, `sentence`, `type` and `rule` (id `KOTOSHU_SPELLING`, `issueType` `misspelling`, category `TYPO`). Offsets and lengths are UTF-16 code units, as the LanguageTool clients expect.
-- `language` accepts a variant such as `en-US` or `auto`, which runs `Kotoshu.detect_language` on the text.
+- `POST /v2/check` accepts the LanguageTool form encoding (`text=...&language=en-US`) or JSON, and returns `software`, `language`, `matches` and `warnings`. Each match carries `message`, `shortMessage`, `replacements` (`value`), `offset`, `length`, `context`, `sentence`, `type` and `rule` (id `KOTOSHU_SPELLING`, `issueType` `misspelling`, category `TYPOS`). Offsets and lengths are UTF-16 code units, as the LanguageTool clients expect.
+- `language` accepts a variant such as `en-US` or `auto`, which runs `Kotoshu.detect_language` on the text; with `auto`, `preferredVariants` (`en-US,de-DE`) picks the matching variant of the detected language.
 - Grammar findings from the rule-based `Kotoshu.grammar_check` are added when the request sets `kotoshuGrammar=true`. They carry `issueType` `grammar` and the grammar rule id.
+- Rule and category filters follow LanguageTool: `disabledRules` and `disabledCategories` always remove matches; `enabledRules` and `enabledCategories` are a whitelist only when `enabledOnly=true`. `level` is accepted and has no effect (kotoshu has no picky tier).
 - `GET /v2/languages` returns the supported languages in the LanguageTool list shape (`name`, `code`, `longCode`, `isVariant`).
 
-The rule and category filters (`enabledRules`, `disabledRules`, `enabledCategories`, `disabledCategories`), the `/v2/words` personal-dictionary endpoints, and the `premiumHint` and `buildDate` fields are not implemented. Request fields for them are accepted and ignored.
+The `/v2/words` personal-dictionary endpoints and the optional `premiumHint`, `buildDate` and `status` fields are not implemented; unknown request fields are accepted and ignored. The field-by-field support table is in the server repository (`docs/LANGUAGETOOL-COMPATIBILITY.md`), and the [LanguageTool migration guide](/docs/clients/migrate-from-languagetool) covers endpoint and option mapping, model and memory sizing, the known gaps and the air-gapped checklist.
 
 ```text
 curl -X POST http://127.0.0.1:9292/v2/check \
@@ -122,6 +125,66 @@ The response follows the LanguageTool shape:
 ```
 
   
+## Batch checks
+
+`POST /v1/check/batch` checks many texts in one request. `texts` holds strings
+(checked with the top-level `language`, `format`, `model`, `grammar` and
+`grammar_model` options) or objects that override them per item. A failing item
+carries its own `status` and `error` object and does not fail the batch:
+
+```text
+curl -X POST http://127.0.0.1:9292/v1/check/batch \
+-H 'Content-Type: application/json' \
+-d '{"texts": ["helo wrold", {"text": "ciaoo", "language": "it"}]}'
+```
+
+```text
+{"results":[
+{"index":0,"status":200,"result":{"file":null,"word_count":2,"errors":[...]}},
+{"index":1,"status":200,"result":{"file":null,"word_count":1,"errors":[...]}}],
+"count":2,"failed":0}
+```
+
+The batch is bounded by `KOTOSHU_SERVER_BATCH_MAX_ITEMS` (default 100 items; 400
+`batch_too_large` above) and by the body limit (default 1 MiB; 413 `payload_too_large`
+above). One batch request consumes one token from the rate limiter.
+
+  
+## Auth, rate limits, logs and metrics
+
+All off by default; the server behaves as before until configured.
+
+- **API-key auth** — `KOTOSHU_SERVER_API_KEYS="key-one key-two"` requires
+  `Authorization: Bearer <key>` or `X-API-Key: <key>` on every API route (401 with
+  `WWW-Authenticate` otherwise). `/`, `/v1/health` and `/v1/version` stay public for
+  probes; `/metrics` stays public unless `KOTOSHU_SERVER_METRICS_REQUIRE_AUTH=1`.
+  Keys are compared as SHA-256 digests and never logged.
+- **Rate limits** — `KOTOSHU_SERVER_RATE_LIMIT` (requests per second) and
+  `KOTOSHU_SERVER_RATE_BURST` set a per-client token bucket (API-key digest when auth
+  is on, otherwise the client address). Over the limit answers 429 with
+  `Retry-After`; operational routes are exempt.
+- **Request limits** — `KOTOSHU_SERVER_MAX_BODY_BYTES` (default 1 MiB) rejects
+  oversized bodies with 413 before Sinatra parses form parameters.
+- **Structured logs** — one JSON line per request on stderr with `request_id`,
+  `method`, `path`, `endpoint`, `status`, `duration_ms` and, when known, `client`,
+  `auth` and `items`. Every response carries `X-Request-Id` (a well-formed value is
+  echoed; anything else is replaced with a UUID).
+- **Prometheus** — `GET /metrics` returns text exposition 0.0.4:
+  `kotoshu_server_requests_total{method,endpoint,status}`,
+  `kotoshu_server_request_duration_seconds` (histogram by method and route),
+  `kotoshu_server_model_load_seconds{model}` (`semantic` and `grammar`),
+  `kotoshu_server_resident_memory_bytes` (process RSS) and
+  `kotoshu_server_info{version,kotoshu_version}`.
+
+```text
+KOTOSHU_SERVER_API_KEYS="secret-key" \
+KOTOSHU_SERVER_RATE_LIMIT=20 KOTOSHU_SERVER_RATE_BURST=40 \
+kotoshu-server
+
+curl -H 'Authorization: Bearer secret-key' http://127.0.0.1:9292/metrics
+```
+
+  
 ## Configuration
 
   <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
@@ -136,16 +199,27 @@ The response follows the LanguageTool shape:
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_PORT`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">9292</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">listen port</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_BIND`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0.0.0.0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">bind address</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_LANGUAGES`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">en</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">languages to pre-warm on boot</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_MODEL_LANGS`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">unset</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">languages to set up with a semantic model (kotoshu >= 0.7)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_GRAMMAR_LANGS`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">unset</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">languages whose neural grammar model is fetched at boot</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_LAZY`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">skip pre-warm; load on first request</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_DEFAULT_LANG`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">en</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">when the client omits `language`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_API_KEYS`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">unset</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">space/comma-separated API keys; unset disables auth</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_METRICS_REQUIRE_AUTH`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`1` requires an API key on `/metrics` when auth is enabled</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_RATE_LIMIT` / `_BURST`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">0 / rate ceiling</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">per-client token bucket (requests per second, capacity)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_MAX_BODY_BYTES`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1048576</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">request body limit; 413 above</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_SERVER_BATCH_MAX_ITEMS`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">100</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">maximum items in one `/v1/check/batch` request</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`KOTOSHU_OFFLINE`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">1 in Docker</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">never trigger downloads</td></tr>
     </tbody>
   </table></div>
 
   <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
-    Verified 2026-09-05 — server 0.1.0 from source (its lock pins kotoshu 0.6); health, check,
-    suggest, and detect all exercised. The empty-gem and Docker findings are real runs, not assumptions.
+    Verified 2027-01-02 — server 1.2.5 from source: batch checks, API-key auth, rate
+    limits, request ids and the Prometheus scrape were exercised on a local run; the
+    LanguageTool conformance suite passes against the 1.2.4 image (17 schema checks).
+    The 2026-09-05 note covers the first 0.1.0 run (health, check, suggest, detect);
+    the empty-gem and Docker findings are real runs, not assumptions.
     [kotoshu-server repo](https://github.com/kotoshu/kotoshu-server) ·
-    [OpenAPI 3.1 spec](https://github.com/kotoshu/kotoshu-server/blob/main/openapi.yaml)
+    [OpenAPI 3.1 spec](https://github.com/kotoshu/kotoshu-server/blob/main/openapi.yaml) ·
+    [LanguageTool migration](/docs/clients/migrate-from-languagetool)
   </p>
 </DocsLayout>

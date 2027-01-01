@@ -20,14 +20,14 @@ The check path reads only the local cache and makes no network request. Resource
       </tr>
     </thead>
     <tbody>
-      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">kotoshu-server</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The HTTP API on Rack, Sinatra and Puma: `/v1/*`, `/v2/check` and `/v2/languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`gem install kotoshu-server`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">kotoshu-server</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">The HTTP API on Rack, Sinatra and Puma: `/v1/*` (including `/v1/check/batch`), `/v2/check`, `/v2/languages`, `/metrics`; optional API-key auth, rate limits and structured request logs</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`gem install kotoshu-server`</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">kotoshu engine</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Ruby and Rust twins, the Hunspell-format engine, the rule-based grammar layer</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">installed with the server (`kotoshu ~> 1.0`)</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">onnxruntime</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Runs the neural grammar and semantic models; installed in the server image</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">RubyGems</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Spelling dictionaries</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">One staged language module per language</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu setup <lang>` from `kotoshu/dictionaries`</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Frequency lists</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Kelly frequency tiers per language</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu setup <lang>` from `kotoshu/frequency-list-kelly`</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Semantic models</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Optional FastText-to-ONNX embedding models</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu setup <lang> --want spelling,frequency,model` from `kotoshu/models-fasttext-onnx`</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Neural grammar models</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">One ONNX tagger per language, 0.2 to 0.85 GB</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`kotoshu grammar fetch <lang>` from `kotoshu/grammar-<code>`</td></tr>
-      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Helm chart</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Deployment, Service, optional cache PVC and ServiceAccount, `/v1/health` probes</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`deploy/helm/kotoshu-server` in kotoshu-server</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Helm chart</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Deployment, Service, optional cache PVC and ServiceAccount, `/v1/health` probes, optional API-key Secret, Prometheus annotations, `values-airgap.yaml` example</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`deploy/helm/kotoshu-server` in kotoshu-server</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5 text-[var(--color-text)]">Provenance records</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">CycloneDX 1.6 ML bill of materials (340 components) and the image SBOM</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`sbom/` in kotoshu, `/app/sbom.cdx.json` in the image</td></tr>
     </tbody>
   </table></div>
@@ -38,23 +38,23 @@ The server image builds from the repository Dockerfile. Build it on a connected 
 
 ```text
 docker build \
-  --build-arg KOTOSHU_SERVER_VERSION=1.2.4 \
+  --build-arg KOTOSHU_SERVER_VERSION=1.2.5 \
   --build-arg KOTOSHU_PREWARM_LANGS="en de" \
   --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
-  -t kotoshu-server:1.2.4 .
+  -t kotoshu-server:1.2.5 .
 
-docker save kotoshu-server:1.2.4 | gzip > kotoshu-server-1.2.4.tar.gz
-sha256sum kotoshu-server-1.2.4.tar.gz > kotoshu-server-1.2.4.tar.gz.sha256
+docker save kotoshu-server:1.2.5 | gzip > kotoshu-server-1.2.5.tar.gz
+sha256sum kotoshu-server-1.2.5.tar.gz > kotoshu-server-1.2.5.tar.gz.sha256
 # on the air-gapped host
-sha256sum -c kotoshu-server-1.2.4.tar.gz.sha256
-docker load < kotoshu-server-1.2.4.tar.gz
+sha256sum -c kotoshu-server-1.2.5.tar.gz.sha256
+docker load < kotoshu-server-1.2.5.tar.gz
 ```
 
 `KOTOSHU_PREWARM_LANGS` sets up the spelling dictionaries and frequency lists. `KOTOSHU_PREWARM_GRAMMAR_LANGS` fetches the neural grammar models and is optional, because each model is 0.2 to 0.85 GB. The build is the only step that touches the network; the container runs with `KOTOSHU_OFFLINE=1` and reports readiness on `/v1/health`.
 
 ## Helm chart
 
-The chart in `deploy/helm/kotoshu-server` installs the Deployment, a Service on port 9292, HTTP probes on `/v1/health`, and an optional cache volume (a PVC at `/root/.cache/kotoshu`).
+The chart in `deploy/helm/kotoshu-server` (chart 0.2.0) installs the Deployment, a Service on port 9292, HTTP probes on `/v1/health`, an optional cache volume (a PVC at `/root/.cache/kotoshu`), an optional API-key Secret and Prometheus scrape annotations. A ready-to-edit air-gapped example ships as `values-airgap.yaml`.
 
   <div class="overflow-x-auto mt-6"><table class="w-full text-sm">
     <thead>
@@ -71,24 +71,31 @@ The chart in `deploy/helm/kotoshu-server` installs the Deployment, a Service on 
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`grammarLangs`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">empty</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`KOTOSHU_SERVER_GRAMMAR_LANGS`, neural grammar models</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`modelLangs` / `modelTier`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">empty / `fluency`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Semantic models</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`offline`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`true`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`KOTOSHU_OFFLINE`</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`auth.enabled` / `auth.existingSecret`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`false` / empty</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">API-key auth on every API route; keys from an existing Secret (or `auth.apiKeys`, or let the chart create the Secret)</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`metrics.prometheusAnnotations` / `metrics.requireAuth`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`true` / `false`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Pod scrape annotations on `/metrics`; require an API key on it when auth is on</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`rateLimit.requestsPerSecond` / `burst`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`0` / `0`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Per-client token bucket; 0 disables</td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`limits.maxBodyBytes` / `batchMaxItems`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`1048576` / `100`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Request body and `/v1/check/batch` bounds</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`persistence.enabled` / `persistence.size`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">`false` / `2Gi`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Cache volume</td></tr>
     </tbody>
   </table></div>
 
 ```text
+kubectl create secret generic kotoshu-api-keys \
+  --from-literal=api-keys="$(openssl rand -hex 24)"
+
 helm install kotoshu deploy/helm/kotoshu-server \
-  --set image.repository=kotoshu-server \
-  --set image.tag=1.2.4 \
-  --set image.pullPolicy=Never \
-  --set languages="en de" \
-  --set grammarLangs="en"
+  -f deploy/helm/kotoshu-server/values-airgap.yaml
 ```
+
+`values-airgap.yaml` sets the loaded image (`pullPolicy: Never`), baked `languages` and `grammarLangs`, `offline: true`, auth from `kotoshu-api-keys`, Prometheus annotations, a rate limit, and a 6 GiB memory limit sized for the English large grammar model.
 
 Keep `persistence.enabled=false` with a baked image, because a fresh volume would hide the cache baked into the image. When the cache is not baked in, enable persistence and seed the volume from a connected host, or let the first boot download into it — that boot needs network.
 
-The chart is linted and rendered by `helm lint` and `helm template` in the server CI (the Helm chart job). The chart README in `deploy/helm/kotoshu-server` carries the full values table.
+The chart is linted and rendered by `helm lint` and `helm template` in the server CI (the Helm chart job, including `values-airgap.yaml` and an auth + rate-limit combination). The chart README in `deploy/helm/kotoshu-server` carries the full values table and upgrade notes.
 
 Verified on 2027-01-01 with kotoshu-server 1.2.4: the image built with these arguments (on an arm64 host with `--platform linux/amd64`), saved, checksummed, loaded and run with `--network none` answered `/v1/health` (`ready: {en, de}`), `/v1/check` with `grammar_model: true` returned `grammar_corrected` and `grammar_edits`, `/v2/check` answered, and `/app/sbom.cdx.json` listed the 117 installed gems. A live `helm install` against a Kubernetes cluster was not part of that run.
+
+kotoshu-server 1.2.5 adds `POST /v1/check/batch`, optional API-key auth, token-bucket rate limits, request body and batch limits, structured request logs with request ids, Prometheus `/metrics`, and the `/v2/check` rule/category filters and `preferredVariants`; the Helm chart 0.2.0 adds `auth`, `metrics`, `rateLimit` and `limits` values and `values-airgap.yaml`. The LanguageTool migration guide covers the option mapping, measured model memory and the air-gapped checklist.
 
 ## Provenance and licences
 
@@ -113,6 +120,10 @@ The grammar models are research models: most are CC-BY-NC-SA-4.0, and the model 
 **Does the server need internet access at runtime?** No, when the image was built with `KOTOSHU_PREWARM_LANGS` and, if you want neural grammar, `KOTOSHU_PREWARM_GRAMMAR_LANGS`. The container runs with `KOTOSHU_OFFLINE=1` and refuses any download.
 
 **What runtime does the server need?** Ruby 3.1 or newer; the server image builds on `ruby:3.4-slim`. No Python or Java runtime is required. The `onnxruntime` gem is installed in the image; a gem-installed server installs it separately with `gem install onnxruntime`.
+
+**How do I restrict access and monitor the server?** Set `KOTOSHU_SERVER_API_KEYS` for API-key auth on every API route (probes stay public), `KOTOSHU_SERVER_RATE_LIMIT` for per-client token-bucket limits, and `KOTOSHU_SERVER_MAX_BODY_BYTES` / `KOTOSHU_SERVER_BATCH_MAX_ITEMS` for request bounds. Every response carries `X-Request-Id` and each request writes one structured JSON log line; `GET /metrics` returns Prometheus text with request counts, latency histograms by route, model load time and process RSS. The Helm chart exposes all of these as `auth`, `rateLimit`, `limits` and `metrics` values.
+
+**How much memory does a grammar model take?** Measured on the shipped artifacts, 0.86–1.25 GB RSS per loaded model over 183–845 MB on disk; the English large-encoder model is 845 MB on disk and about 3.3 GB RSS. Budget per language per replica; the [LanguageTool migration guide](/docs/clients/migrate-from-languagetool) carries the per-model table and the air-gapped checklist.
 
 **Which licences apply?** The gem is BSD-2-Clause. The spelling dictionaries and the ML sources are listed with their licences in the [ML bill of materials](https://github.com/kotoshu/kotoshu/tree/main/sbom) and in `LICENSES-dictionaries.md`. The neural grammar models are mostly CC-BY-NC-SA-4.0 research models; the `grammar-en-cc` line is Apache-2.0. The Urdu model is not publicly distributed.
 
