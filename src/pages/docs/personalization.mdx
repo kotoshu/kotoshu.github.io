@@ -1,0 +1,110 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="personalization" title="Local personalization and opt-in ranking" description="Kotoshu suggestion ranking: the opt-in local learner that reranks accepted corrections and personal words on this machine, the Metaphone phonetic key switch, and the opt-in typo-retrieval layer — with off switches, storage, measured effects and limits.">
+<p class="docs-lead">Kotoshu can learn from your own spelling decisions on this machine, and it offers two ranking features behind switches. All three are off by default: when they are off, suggestions are the base pipeline unchanged and nothing is recorded.</p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">個人化</span>Personalization</p>
+
+## Local personalization (opt-in)
+
+Two local signals are learned and nothing else:
+
+- **Accepted suggestions** — when you accept a suggestion in `kotoshu check --interactive` (`[1-9]` accept), the `(typo → correction)` decision is recorded. The API entry point is `Kotoshu::Personalization.record_accept(typo, correction, language: "en")` or `Configuration#personalization`.
+- **Personal dictionary words** — words added with `kotoshu personal add`, `kotoshu personal import` or `Kotoshu::PersonalDictionary.add_word`, recorded through `Kotoshu::Personalization.record_word`.
+
+No surrounding text, file paths or document content is stored. Every entry is a word pair or a single word with a weight and a timestamp.
+
+### Off switch and storage
+
+| Setting | Effect |
+|---|---|
+| `KOTOSHU_PERSONALIZATION=true` (or `Configuration#personalization = true`) | enable recording and reranking |
+| default, or `KOTOSHU_PERSONALIZATION=false` | off: `suggest` is a passthrough, no decisions are recorded, no file is written |
+| `KOTOSHU_PERSONALIZATION_PATH` | override the learner file; the default is `~/.config/kotoshu/personalization.json` (`KOTOSHU_CONFIG_PATH` and `XDG_CONFIG_HOME` are honored) |
+
+The learner file is plain JSON, versioned (`version: 1`), grouped by language bucket; the `"*"` bucket holds language-neutral personal-dictionary words. It stays in the user's config directory. `Kotoshu::Personalization` performs no network I/O, and a missing or corrupt file is treated as "nothing learned", so it can never break a check.
+
+```json
+{
+  "version": 1,
+  "languages": {
+    "en": {
+      "pairs": {
+        "teh": { "ten": { "weight": 1.0, "at": "2027-01-02T00:00:00Z" } }
+      }
+    },
+    "*": {
+      "words": {
+        "kotoshu": { "weight": 1.0, "at": "2027-01-02T00:00:00Z" }
+      }
+    }
+  }
+}
+```
+
+### Ranking and decay
+
+When enabled, `Suggestions::Generator` output is reranked locally before it is returned:
+
+- a correction previously accepted for the exact typed word is boosted to the front, and re-inserted if the base pipeline returned a slate that did not contain it (a correctly spelled word returns no slate, so nothing is invented for it);
+- learned personal words present in the slate are boosted ahead of other candidates;
+- all other candidates keep their base order.
+
+Weights decay with a 30-day half-life: a decision made 30 days ago counts half as much. Repeated accepts accumulate up to a cap of 4.0. Entries that decay below 0.05 are pruned on the next write and ignored by the reranker.
+
+### Inspecting and resetting
+
+```bash
+kotoshu personal status    # whether enabled, file path, active signal counts
+kotoshu personal reset     # delete everything learned (prompts; --yes to skip)
+```
+
+From Ruby: `Kotoshu::Personalization.summary` and `Kotoshu::Personalization.reset!`. Resetting the learner does not touch `personal.dic`.
+
+### Measured effect (synthetic user-edit log)
+
+`scripts/bench_personalization.rb` measures the gain on the public English suggest splits (`en.suggest-nonword.json`, `en.suggest-realword.json`, first 200 pairs each) with the frozen dictionary and frequency list of the suggestion benchmark. For each pair it queries the base slate, simulates the user accepting `correction` once, and queries again. The log is synthetic, modelling a user who repeats a typo after accepting a correction once; it is not real user data.
+
+| Class | n | baseline top-1/3/5 | after one acceptance top-1/3/5 | delta top-1 | personal word added top-1/3/5 |
+|---|---:|---|---|---:|---|
+| nonword | 200 | 95.5 / 98.5 / 99.0% | 100 / 100 / 100% | +4.5 pp | 99.5 / 99.5 / 99.5% (+4.0 pp) |
+| realword | 200 | 26.5 / 28.5 / 28.5% | 29.5 / 29.5 / 29.5% | +3.0 pp | 28.5 / 28.5 / 28.5% (+2.0 pp) |
+
+- Accept-once signal: 9 of 9 nonword and 6 of 6 realword top-1 misses that had a non-empty base slate returned to top-1 after the simulated acceptance, and no pair's top-1 worsened. The remaining realword top-1 misses are correctly spelled words whose base slate is empty (141 of 200); nothing is invented for them.
+- Personal-word signal: all in-slate additions moved to top-1 (8/8 nonword, 4/4 realword); a word the base slate does not propose is not injected.
+- The conditional fix rate is 100% by construction, because every "fix" is a repeated typo accepted once before. The measurement shows the mechanism works end to end and how large the rerankable subset is; it is not a prediction of real-user accuracy.
+- Decay is covered by unit tests: the weight halves every 30 days and an entry decays out of the reranker below 0.05, about five half-lives.
+
+## Phonetic keys
+
+The phonetic suggestion strategy matches dictionary words that share a phonetic key. The default key is the 4-character Soundex code. Setting `KOTOSHU_PHONETIC_ALGORITHM=metaphone` selects the original Metaphone-class encoder (`Kotoshu::Algorithms::Metaphone`: Philips 1990 English rules, plus a German rule set selected by the language code). The encoder is available as a library API:
+
+```ruby
+Kotoshu::Algorithms::Metaphone.code("Smith") # => "SM0"
+```
+
+On the public English split (first 1,000 pairs per class), switching the key left top-1/3/5 unchanged: 0.901/0.953/0.960 nonword and 0.143/0.161/0.166 realword for both keys. Soundex therefore remains the default and Metaphone stays behind the switch.
+
+## Typo retrieval (opt-in)
+
+The typo-retrieval layer adds a 0.5 MB character bi-encoder to the suggestion pipeline: it retrieves the twenty vocabulary entries nearest a misspelling's character shape, and the language's full tier rescores them exactly. On the frozen real-pair benchmarks it lifts top-5 recall over the full tier alone (+6.3 points on English, +10 to +29 on de/es/ru).
+
+```bash
+kotoshu setup en --typo
+KOTOSHU_TYPO_RETRIEVAL=1 kotoshu check --interactive essay.txt
+```
+
+The layer arms only when `KOTOSHU_TYPO_RETRIEVAL=1` (or `Configuration#typo_retrieval = true`); without it, suggestions are byte-identical to the base pipeline. A prebuilt 26 MB retrieval matrix is served by the model registry, so arming is a download of about half a second instead of a 25-second derivation. The matrix rows pair with the language's full-tier vocabulary, so keep the full tier cached (`kotoshu setup en --typo` fetches it).
+
+Measured on the public English split (first 300 pairs per class, published 1.0.24 x86_64-linux with onnxruntime 0.11.9): with the layer on, nonword top-1/3/5 stayed 0.9467/0.9767/0.9800 and realword top-1/3/5 rose from 0.2267/0.2467/0.2467 to 0.3467/0.5267/0.6467 (+12.0/+28.0/+40.0 points).
+
+The layer stays opt-in in every language. Promoting it to the English default would make `suggest` answer correctly spelled words and emit out-of-dictionary tier candidates (for example "definately" to "definatly"), breaking the dictionary-grounding and empty-slate invariants, so the default is unchanged.
+
+## Limits
+
+- The personalization measurement uses a synthetic log; the mechanism and the rerankable subset are measured, not real-user accuracy.
+- The learner stores word pairs and single words only; it cannot learn corrections for words whose base slate is empty, and it never invents candidates outside the slate or the personal dictionary.
+- Metaphone is a key switch for the phonetic strategy, not a ranking gain: the measured effect on the public English splits was zero.
+
+See the [configuration page](/docs/configuration) for the full environment-variable table and the [performance page](/docs/performance) for the suggestion baselines.
+</DocsLayout>

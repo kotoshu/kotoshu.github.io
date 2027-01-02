@@ -1,0 +1,115 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="localization-qa" title="Localization QA" description="kotoshu l10n check and Kotoshu::L10n: checks for XLIFF, gettext PO, JSON i18n, Flutter ARB, Android XML and Apple .strings and .xcstrings catalogs — spelling, untranslated segments, glossary adherence, placeholder integrity, ICU MessageFormat syntax and locale punctuation.">
+<p class="docs-lead"><code>kotoshu l10n check</code> and <code>Kotoshu::L10n</code> check translation catalogs for spelling, untranslated segments, glossary adherence, placeholder integrity, ICU MessageFormat syntax and language-specific punctuation. Catalog files are read-only: checking never writes to or modifies a catalog.</p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">翻訳</span>Localization QA</p>
+
+## Quick start
+
+```text
+kotoshu setup de
+kotoshu l10n check locales/de --locale de
+kotoshu l10n check locales/de/messages.po --locale de --glossary glossary.yml --format json
+kotoshu l10n check locales --locale fr --format sarif
+```
+
+`PATH` may be one or more catalog files or directories. A directory walk recurses through the catalog extensions, skips hidden files, `.git`, `node_modules`, `vendor`, `target`, `build` and `dist`, and sniffs JSON and XML so files such as `package.json` or layout XML are ignored. `--locale` is the target locale; `--glossary` takes a YAML or CSV file; `--format` is `text`, `json` or `sarif`.
+
+Spelling runs through the Kotoshu engine and is cache-only: run `kotoshu setup LANG` for the target locale first.
+
+## Catalog formats
+
+Every reader returns segments with `id`, `source`, `target`, `locale`, `line` (1-based line in the file) and `state`. Formats that carry only target text return `source: nil`.
+
+| Format | Extensions | Segment id | Source | State |
+|---|---|---|---|---|
+| XLIFF 1.2 | `.xliff`, `.xlf` | `<trans-unit id>` | `<source>` | `<target state>` |
+| XLIFF 2.x | `.xliff`, `.xlf` | `<unit id>` (`<unit>/<segment>` when a unit has several segments) | `<source>` | `<segment state>` |
+| gettext PO | `.po`, `.pot` | `msgid`, prefixed with `msgctxt` when context is present; `msgid[N]` for plural forms | `msgid` / `msgid_plural` | `fuzzy` |
+| JSON i18n | `.json` | dotted path (`menu.title`, `items[0]`) | `nil`, or `source` in a `{ "source", "target" }` leaf object | — |
+| Flutter ARB | `.arb` | key (entries starting with `@` are metadata and skipped) | `nil` | — |
+| Android XML | `.xml` (`<resources>`) | `name`; `name[quantity]` for plurals; `name[index]` for arrays | `nil` | — |
+| Apple `.strings` | `.strings` | key string | key string | — |
+| Apple String Catalog | `.xcstrings` | key; `key[type:case]` for variations | key string | `stringUnit.state`, or `missing` / `new` |
+
+The locale comes from the catalog when it declares one (XLIFF `target-language` / `trgLang`, PO `Language:` header, ARB `@@locale`, Android `values-<locale>/`, Apple `<locale>.lproj/`, `.xcstrings` localization keys), and otherwise from the path (`de.po`, `app_de.arb`, `locales/de/messages.po`) or `--locale`. In a directory walk, files belonging to another locale are skipped, and Android `values/` source files are skipped when a target locale is requested. Locale-specific punctuation rules apply to the base language: `fr-CA` uses the French rules and `zh-Hans-CN` the Chinese rules.
+
+## Checks
+
+| Check | Rule ID | Severity | What it reports |
+|---|---|---|---|
+| spelling | `kotoshu/l10n/spelling` | warning | target text through `Kotoshu.check` for the target locale, with placeholders, HTML tags, URLs and ICU syntax masked and offsets kept aligned |
+| untranslated | `kotoshu/l10n/untranslated` | error | empty target, target identical to source, or prose detected as another language by `Kotoshu.detect_language` (`lid-176` when set up, heuristic fallback otherwise); targets under two words or six letters skip language detection |
+| glossary | `kotoshu/l10n/glossary-required`, `kotoshu/l10n/glossary-allowed`, `kotoshu/l10n/glossary-banned` | error, warning, error | required, allowed and banned terms from the glossary file |
+| placeholder | `kotoshu/l10n/placeholder` | error | printf specifiers (`%s`, `%d`, `%1$s`, `%@`, `%f`, `%{name}`), ICU argument names (`{name}`, including nested plural and select branches) and HTML tag structure (`<b>`, `</b>`, `<br/>`) that differ between source and target; segments without a source skip this check |
+| icu-syntax | `kotoshu/l10n/icu-syntax` | error | ICU MessageFormat syntax of the target: balanced braces, known argument types, the required `other` branch for plural and select, valid `=N` selectors and `offset:N`, and ICU apostrophe quoting; runs when the source or target contains an opening brace |
+| punctuation | `kotoshu/l10n/punctuation` | warning | `zh`/`ja`: ASCII `, . ; : ! ?` next to CJK text, suggesting the full-width mark (`，。；：！？`, and `、` for the Japanese comma); `fr`: a no-break space (U+00A0 or U+202F) before `: ; ! ?` and inside guillemets, never a regular space, with URLs and times ignored; `de`: straight double quotes, suggesting `„…“` |
+
+HTML attributes are not compared except placeholders inside them.
+
+## Glossary
+
+The glossary is a YAML file keyed by locale, or a list of objects carrying `locale`:
+
+```yaml
+de:
+  required:
+    - { source: "log in", target: "anmelden" }
+  allowed:
+    - { source: "sign in", targets: ["anmelden", "einloggen"] }
+  banned:
+    - { term: "Login", replacement: "Anmeldung" }
+    - { source: "log in", term: "Einloggen", replacement: "Anmelden" }
+```
+
+Or CSV with the header `locale,type,source,target,replacement,case_sensitive`:
+
+```csv
+locale,type,source,target,replacement,case_sensitive
+de,required,log in,anmelden,,
+de,allowed,sign in,anmelden,,
+de,allowed,sign in,einloggen,,
+de,banned,,Login,Anmeldung,
+```
+
+- `required`: when the source contains the source term, the target must contain the translation.
+- `allowed`: when the source contains the source term, the target must contain at least one approved translation; rows with the same source term are grouped.
+- `banned`: flags the banned term in the target; when `source` is given, only segments whose source contains it are checked. `replacement` is reported as the suggested term.
+
+Matching is case-insensitive by default; `case_sensitive: true` makes it exact. Latin-script terms match on Unicode word boundaries and CJK terms match as substrings.
+
+## Output and exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | no findings |
+| 1 | findings reported |
+| 2 | usage error: missing path or `--locale`, bad glossary, malformed catalog |
+| 3 | target-locale dictionary not set up — run `kotoshu setup LANG` |
+
+With `--format json` the payload carries the top-level counts (`success`, `locale`, `fileCount`, `segmentCount`, `findingCount`) and `files`, keyed by file path and then by segment id. Segments with no findings are omitted and a clean file maps to `{}`. Each finding carries `rule_id`, `check`, `severity`, `message`, `file`, `locale`, `segment_id`, `line`, `source`, `target` and a `details` object.
+
+With `--format sarif` the output is SARIF 2.1.0 with one run. `tool.driver.rules` lists every `kotoshu/l10n/*` rule; each result carries the rule id, level, message, `physicalLocation` with the catalog uri and `region.startLine`, `logicalLocations[0].name` set to the segment id, and `properties` with `segmentId`, `locale` and the check details.
+
+## Ruby API
+
+```ruby
+segments = Kotoshu::L10n.read("locales/de/messages.po")
+report = Kotoshu::L10n.check("locales/de", locale: "de", glossary: "glossary.yml")
+report.success?        # => false
+report.to_json         # JSON keyed by file and segment id
+report.to_sarif        # SARIF 2.1.0
+report.to_text         # human-readable
+report.findings.each { |f| puts "#{f.segment_id}: #{f.rule_id} #{f.message}" }
+```
+
+`Kotoshu::L10n::Checker` accepts `checks:` (any of `spelling`, `untranslated`, `glossary`, `placeholder`, `icu`, `punctuation`), `spellchecker:` (a callable overriding `Kotoshu.check`), `detector:` (a callable overriding `Kotoshu.detect_language`, or `false` to disable language detection) and `glossary:`. `Kotoshu::L10n::Reader` and `Kotoshu::L10n::Segment` are available for custom pipelines.
+
+## Limits
+
+- Spelling requires the target locale's dictionary in the cache; a missing dictionary raises `Kotoshu::ResourceNotSetupError`, which the CLI reports as exit code 3.
+- Without the `lid-176` model the heuristic detector covers fewer languages and can misclassify short Latin-script targets. `Kotoshu.setup_lid` sets up the model.
+- JSON i18n, ARB and Android XML carry no source text, so placeholder comparison and source-based glossary rules do not apply to them. Untranslated detection, spelling, ICU syntax, punctuation, banned terms and glossary allowed lists still run.
+- There is no fix mode: catalogs are never written.
+</DocsLayout>

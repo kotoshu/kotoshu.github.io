@@ -1,0 +1,119 @@
+import DocsLayout from '~/layouts/DocsLayout.astro'
+
+<DocsLayout slug="postcorrect" title="Post-correction for ASR and OCR" description="kotoshu postcorrect and Kotoshu::Postcorrect: non-word correction for ASR transcripts and OCR text with look-alike, diacritic, OCR confusion, join, split and dictionary edit-sweep rules, text, JSON and SARIF output, and the measured synthetic and RED-ACE results.">
+<p class="docs-lead"><code>kotoshu postcorrect</code> corrects non-word errors in automatic speech recognition (ASR) transcripts and optical character recognition (OCR) output. It is available as a CLI command, through <code>Kotoshu.postcorrect</code> and <code>Kotoshu::Postcorrect</code>, and on the HTTP server as <code>POST /v1/postcorrect</code>. It reports per-token edits with character and byte offsets as text, JSON or SARIF 2.1.0.</p>
+
+  <p class="eyebrow mb-3"><span class="jp" lang="ja">校正</span>Post-correction</p>
+
+## Usage
+
+```bash
+# OCR text from a file
+kotoshu postcorrect --source ocr --language en --file scan.txt
+
+# ASR transcript from a file; JSON with per-token edits
+kotoshu postcorrect --source asr --language en --format json --file transcript.txt
+
+# corrected text on stdout, from an argument or stdin
+kotoshu postcorrect --source ocr --language fr "eleve tres"
+
+# SARIF 2.1.0 with fixes
+kotoshu postcorrect --source ocr --language en --format sarif --file scan.txt
+```
+
+| Option | Meaning |
+|---|---|
+| `--source asr\|ocr` | required; selects the tokenisation mode and whether the OCR confusion table applies |
+| `--language LANG` | language code (default `en`; `auto` detects from the text with the character-set heuristic) |
+| `--format text\|json\|sarif` | output format (default `text`, which prints the corrected text) |
+| `--dictionary FILE` | plain word-list dictionary (one word per line); the default is the set-up language dictionary (`kotoshu setup LANG`) |
+| `--vocabulary FILE` | protected terms, one per line (or `#` comment); these tokens are never corrected |
+| `--file PATH` | read input from a file instead of `TEXT` or stdin, and record it as the SARIF artifact location |
+| `--max-edits N` | maximum edit distance for the dictionary edit sweep (default 2) |
+| `--no-edit-sweep` | limit to the table, look-alike and diacritic rules |
+| `--frequency-ranked` | treat the `--dictionary` word order as a frequency ranking (most frequent first) when breaking ties between OCR table candidates |
+
+Exit codes: `0` success, `2` usage error (missing or invalid `--source`, missing input or dictionary file), `3` language dictionary not set up.
+
+### Ruby API
+
+```ruby
+result = Kotoshu.postcorrect("rnodern 0ver", source: :ocr, language: "en")
+result.corrected              # => "modern over"
+result.edits.first.kind       # => :ocr_confusion
+result.edits.first.char_start # => 0
+result.edits.first.char_end   # => 7
+result.real_word_corrections  # => false
+```
+
+`Kotoshu::Postcorrect.correct(text, source:, language:, dictionary:, vocabulary:, max_edits:, edit_sweep:, frequency_ranked:)` takes the dictionary object directly, for example `Kotoshu::Dictionary::PlainText` or `Kotoshu::Dictionary::Hunspell`, and does not read the cache.
+
+## What it corrects
+
+Text is split into word, number, punctuation and space tokens with character and byte offsets. ASR text is whitespace-delimited and OCR text is line- or region-delimited: a join never crosses a line break. Han and Kana characters are emitted one per token and are not corrected in this version; Hangul eojeol are kept whole.
+
+For each word token that is not a dictionary word, candidates are tried in this order:
+
+1. **Cross-script look-alikes** (both sources): a token mixing Latin, Cyrillic and Greek letters is normalised towards its dominant script, so `pаsswоrd` with Cyrillic `а` and `о` becomes `password`. A token in a single script is never rewritten to another script.
+2. **Diacritic restoration** (`fr`, `de`, `es`, `vi`, `tr`, `pl`): the token is folded (NFD decomposition plus language-specific letters: `de` `ß` to `ss`, `pl` `ł` to `l`, `vi` `đ` to `d`, `tr` `ı` and `İ`, and the cedilla and breve letters) and matched against the folded dictionary. Examples: `eleve` to `élève`, `uber` to `über`, `nino` to `niño`, `zolw` to `żółw`, `tieng` to `tiếng`, `ogrenci` to `öğrenci`. A token that is itself a dictionary word is not changed, so accented and unaccented pairs such as Spanish `el` and `él` are left alone.
+3. **OCR confusion table** (`ocr` source only): an original table in `lib/kotoshu/postcorrect/confusions.rb` with `rn`/`m`, `vv`/`w`, `cl`/`d`, `li`/`h`, digit-for-letter reads `0`/`o`, `1`/`l`, `1`/`i`, `5`/`s`, `8`/`b`, `6`/`g`, `9`/`g`, `2`/`z`, Cyrillic `0`/`о`, `3`/`з` and Greek `0`/`ο`, `1`/`ι`. A candidate must be a dictionary word. With `--frequency-ranked`, a common word wins over a rare word when two entries both produce dictionary words.
+4. **Join** (both sources): two tokens separated by a single space whose concatenation is a dictionary word, when the pair is not itself two dictionary words (`mod ern` to `modern`). A join of two valid words such as `in to` is not attempted, because that is a contextual decision.
+5. **Dictionary edit sweep**: a SymSpell deletion index over the dictionary up to `--max-edits`, distance 1 first.
+6. **Split** (both sources): one token that is two dictionary words concatenated (`thequick` to `the quick`); the earliest split whose parts are both at least two characters wins. Tried after distance-1 edit-sweep candidates and before distance-2 candidates.
+7. **Distance-2 edit sweep** when no split applies.
+
+Confidence is a heuristic ranking score in `[0, 1]`, not a calibrated probability: look-alike 0.95; diacritic 0.9 for a single candidate down to 0.6; OCR table entries carry their table weight (0.55 to 0.86) plus a small frequency prior when `--frequency-ranked` is set; edit-sweep distance 1 is 0.6667 and distance 2 is 0.5; join and split are 0.7.
+
+### Output shapes
+
+With `--format json` the payload carries `source`, `language`, `input`, `corrected`, `changed`, `editCount`, `tokenCount`, `realWordCorrections`, `limits` and `edits`. Each edit carries `start` and `end` (character offsets, end-exclusive), `byteStart` and `byteEnd` (UTF-8 byte offsets), `line` and `column` (1-based), `before`, `after`, `kind`, `rule`, `confidence`, `distance` and up to three `alternatives` (`{text, confidence}`).
+
+With `--format sarif` the document is SARIF 2.1.0: one result per edit with a rule id per kind (`kotoshu/postcorrect-ocr-confusion`, `-homoglyph`, `-diacritic`, `-edit-sweep`, `-merge`, `-split`), a region (`startLine`, `startColumn`, `charOffset`, `charLength`) and a fix, plus run properties repeating `source`, `language`, `realWordCorrections` and `limits`.
+
+## What it does not do
+
+- **No real-word corrections.** A token that is a dictionary word is never changed. `realWordCorrections` is always `false` and every result states the reason: no calibrated contextual layer is shipped to decide real-word edits, so `their`/`there`, `to`/`too` and similar pairs are left alone.
+- **No punctuation restoration, sentence segmentation or capitalisation model.** The grammar rule engine is not wired into this command; case is only preserved on a replaced token.
+- **Apostrophe tokens are left unchanged**, and tokens containing only digits are never edited.
+- **The edit sweep is conservative.** Tokens shorter than four characters, all-uppercase tokens (treated as acronyms) and camelCase tokens skip the dictionary edit sweep and split rules; distance-2 sweep edits require a token of at least six characters. The look-alike, diacritic and OCR table rules still apply to them.
+- **The word-list contract.** Edits are proposed only when they form a dictionary word, so domain terms, product names and identifiers need to be passed in `--vocabulary` or covered by the dictionary.
+
+## Evaluation
+
+### Synthetic fixtures
+
+200 synthetic items (150 gold errors, 50 clean controls) across 10 fixtures, seed 20270102, with lexicons read from the public `kotoshu/frequency-list-kelly` lists and the `tr` Hunspell stems. The fixtures cover `en.asr`, `en.ocr` and one `*.ocr` fixture each for `fr`, `de`, `es`, `pl`, `vi`, `tr`, `ru` and `el`.
+
+| Metric | Value |
+|---|---|
+| overall precision / recall / F1 | 0.9933 / 0.9933 / 0.9933 |
+| exact corrected text | 0.9950 |
+| clean false positives | 0/50 |
+| top-3 candidate coverage | 150/150 |
+
+Recall by gold class: `asr_nonword` 9/10, `diacritic_drop` 48/48, `homoglyph` 16/16, `merge` 7/7, `ocr_confusion` 62/62, `split` 7/7. The single top-1 miss (`therr` to `ther`, with `there` third in the alternatives) is covered by the alternatives. Warm latency is 0.08 ms per item on average; the one-time index build is 20 to 4,520 ms depending on the lexicon size and whether the edit sweep is built. The fixtures are synthetic noise over lexicon words, so they measure recovery of the stated noise classes on in-lexicon vocabulary, not recognition of real transcription errors.
+
+### Public ASR corpus: RED-ACE
+
+`eval/postcorrect/public_asr_eval.rb` evaluates the ASR mode on RED-ACE (`google/red_ace_asr_error_detection_and_correction`, CC-BY-4.0): Google Cloud Speech-to-Text hypotheses on LibriSpeech with reference transcripts and word-level error labels, 22,172 items across `dev` and `test`. The corrector runs with the stock English dictionary (`kotoshu/dictionaries` `en/spelling`, dictionary-en 4.0.0, SCOWL en_US size 60, 48,262 stems, MIT AND BSD), `source: :asr`, defaults and no vocabulary.
+
+| Split | Items | In-scope gold | System edits | Matched | P | R | F0.5 | In-scope R | Exact | Clean FP (edits/items) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| dev | 11,073 | 594 | 1,244 | 73 | 0.0587 | 0.0028 | 0.0118 | 0.1229 | 0.2806 | 88/3,179 (86 items) |
+| test | 11,099 | 596 | 1,310 | 70 | 0.0534 | 0.0026 | 0.0109 | 0.1174 | 0.2720 | 95/3,104 (92 items) |
+| **overall** | 22,172 | 1,190 | 2,554 | 143 | 0.0560 | 0.0027 | 0.0113 | 0.1202 | 0.2763 | 183/6,283 (178 items) |
+
+Of 52,614 aligned gold edits, 1,190 (2.3%) fall in the corrector's non-word contract: 1,014 non-word substitutions, 173 splits and 3 merges. Recall on those classes is 0.1124 for non-word substitutions, 0.1676 for splits and 0 for merges (0/3, with 9 false positives). Precision is 0.0602 and F0.5 0.0664 for non-word substitutions, and 0.0446 and 0.0523 for splits. In-scope F0.5 is 0.0627. The majority of RED-ACE errors are real-word substitutions (33,328), missing words (5,486) and extra words (3,350), which this version does not correct.
+
+False positives are dominated by proper names and words absent from the dictionary, such as `Bartley` to `Barley` (32), `Anders` to `Andres` (17), `Murdock` to `Burdock` (17) and `Poyser` to `Poser` (16), and by splits of dictionary gaps such as `amongst` to `among st` (29) and `mastership` to `master ship` (14). Supplying a vocabulary for names and domain terms is the available mitigation.
+
+### Natural-text false-positive probe
+
+Over `README.adoc` (5,681 word tokens of English technical prose) with the English Hunspell dictionary and no vocabulary file, the corrector emits 188 edits in ASR mode (3.31%: 79 splits, 107 edit sweep, 2 merges) and 206 in OCR mode (3.63%: the same plus 18 OCR confusion edits). These are mostly technical terms and product names (`github`, `onnx`, `json`, `sarif`, `fasttext`) that the dictionary does not contain. The probe measures the boundary of the word-list contract, not accuracy.
+
+Method, scoring, provenance and the full per-class tables are in `eval/postcorrect/README.md` and `eval/postcorrect/results.json`.
+
+## Limits
+
+This is a non-word corrector. Real-word corrections, punctuation restoration, sentence segmentation and a capitalisation model are out of scope in this version, and on RED-ACE only 2.3% of aligned gold edits fall inside the non-word contract. Pass a vocabulary for names and domain terms, and use the language's full dictionary rather than a minimal word list.
+</DocsLayout>

@@ -280,6 +280,46 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     keywords: 'rule packs profile plain language readability flesch lix wcag a11y iso oiml legal metanorma asciidoc shall passive nominalisation acronym',
   },
   {
+    slug: 'localization-qa',
+    title: 'Localization QA',
+    nav: 'Localization QA',
+    section: 'reference',
+    description:
+      'kotoshu l10n check and Kotoshu::L10n: checks for XLIFF, gettext PO, JSON i18n, Flutter ARB, Android XML and Apple .strings and .xcstrings catalogs — spelling, untranslated segments, glossary adherence, placeholder integrity, ICU MessageFormat syntax and locale punctuation.',
+    keywords:
+      'localization l10n translation catalog xliff po gettext arb android strings xcstrings glossary untranslated placeholder icu messageformat punctuation sarif',
+  },
+  {
+    slug: 'postcorrect',
+    title: 'Post-correction for ASR and OCR',
+    nav: 'Post-correction',
+    section: 'reference',
+    description:
+      'kotoshu postcorrect and Kotoshu::Postcorrect: non-word correction for ASR transcripts and OCR text with look-alike, diacritic, OCR confusion, join, split and dictionary edit-sweep rules, text, JSON and SARIF output, and the measured synthetic and RED-ACE results.',
+    keywords:
+      'postcorrect post-correction asr ocr transcript speech recognition optical recognition confusion table homoglyph diacritic edit sweep join split red-ace sarif vocabulary',
+  },
+  {
+    slug: 'personalization',
+    title: 'Local personalization and opt-in ranking',
+    nav: 'Personalization',
+    section: 'reference',
+    description:
+      'Kotoshu suggestion ranking: the opt-in local learner that reranks accepted corrections and personal words on this machine, the Metaphone phonetic key switch, and the opt-in typo-retrieval layer — with off switches, storage, measured effects and limits.',
+    keywords:
+      'personalization personal learner accepted suggestions ranking rerank decay soundex metaphone phonetic typo retrieval bi-encoder opt-in kotoshu_personalization',
+  },
+  {
+    slug: 'cjk',
+    title: 'CJK lane',
+    nav: 'CJK lane',
+    section: 'reference',
+    description:
+      'Kotoshu for Chinese, Korean and Japanese: variant-pure Chinese pinyin and homophone candidate generation, the Korean spacing rule tier, spacing-aware dictionary lookups, the CJK spelling task builder, and the measured status of each piece.',
+    keywords:
+      'cjk chinese korean japanese pinyin homophone spacing 띄어쓰기 korean spacing han kana zh-hans zh-hant cscd lcsts jwtd candidate coverage',
+  },
+  {
     slug: 'configuration',
     title: 'Configuration',
     nav: 'Configuration',
