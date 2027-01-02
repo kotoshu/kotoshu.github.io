@@ -1,6 +1,6 @@
 import DocsLayout from '~/layouts/DocsLayout.astro'
 
-<DocsLayout slug="clients/nix" title="Nix flake" description="kotoshu/kotoshu-nix — a Nix flake providing the kotoshu CLI (1.0.24) and kotoshu-server (1.2.5) from pinned RubyGems packages with no network during the build.">
+<DocsLayout slug="clients/nix" title="Nix flake" description="kotoshu/kotoshu-nix — a Nix flake providing the kotoshu CLI (1.0.25) and kotoshu-server (1.2.5) from pinned RubyGems packages with no network during the build.">
 <p class="docs-lead">
     `kotoshu/kotoshu-nix` packages the `kotoshu` CLI and `kotoshu-server` as a Nix flake for
     `x86_64-linux`, `aarch64-linux`, `x86_64-darwin` and `arm64-darwin`. Every gem is fetched by
@@ -45,10 +45,10 @@ kotoshu check README.md
       </tr>
     </thead>
     <tbody>
-      <tr><td>`packages.&lt;system&gt;.kotoshu`</td><td>`kotoshu` 1.0.24 and its 27-gem runtime closure</td></tr>
+      <tr><td>`packages.&lt;system&gt;.kotoshu`</td><td>`kotoshu` 1.0.25 and its 27-gem runtime closure</td></tr>
       <tr><td>`packages.&lt;system&gt;.kotoshu-server`</td><td>`kotoshu-server` 1.2.5, `kotoshu` and the server-only gems (`sinatra`, `puma`, `nio4r`, `rack`, `rack-protection`, `mustermann`, `tilt`, `logger`)</td></tr>
       <tr><td>`apps.&lt;system&gt;`</td><td>`kotoshu` and `kotoshu-server` `nix run` entry points</td></tr>
-      <tr><td>`checks.&lt;system&gt;`</td><td>`kotoshu-version` (`kotoshu --version`) and `kotoshu-server-smoke` (boots the server, asserts `GET /` reports name, 1.2.5 and kotoshu_version 1.0.24)</td></tr>
+      <tr><td>`checks.&lt;system&gt;`</td><td>`kotoshu-version` (`kotoshu --version`) and `kotoshu-server-smoke` (boots the server, asserts `GET /` reports name, 1.2.5 and kotoshu_version 1.0.25)</td></tr>
       <tr><td>`formatter.&lt;system&gt;`</td><td>`nixfmt-rfc-style`</td></tr>
     </tbody>
   </table>
@@ -56,7 +56,7 @@ kotoshu check README.md
 ## How it is built
 
 `nix/gems.nix` lists every gem file with its RubyGems URL and SRI SHA-256,
-generated from resolved `Gemfile.lock` closures of `gem "kotoshu", "1.0.24"`
+generated from resolved `Gemfile.lock` closures of `gem "kotoshu", "1.0.25"`
 and `gem "kotoshu-server", "1.2.5"` for the four systems. Each package installs
 its gems with `gem install --local --ignore-dependencies --no-document` into
 its own gem home; nothing is fetched during the build. Native components

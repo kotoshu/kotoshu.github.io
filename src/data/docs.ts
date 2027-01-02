@@ -230,7 +230,7 @@ export const DOCS_PAGES: DocsPageMeta[] = [
     nav: 'Nix',
     section: 'clients',
     description:
-      'kotoshu/kotoshu-nix: a Nix flake providing the kotoshu CLI (1.0.24) and kotoshu-server (1.2.5) from pinned RubyGems packages with no network during the build.',
+      'kotoshu/kotoshu-nix: a Nix flake providing the kotoshu CLI (1.0.25) and kotoshu-server (1.2.5) from pinned RubyGems packages with no network during the build.',
     keywords: 'nix flake nixos kotoshu kotoshu-server devshell package pinned rubygems',
   },
   {
