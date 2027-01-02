@@ -2,7 +2,7 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
 
 <DocsLayout slug="clients/homebrew" title="Homebrew tap" description="kotoshu/homebrew-tap — Homebrew formulae for the kotoshu CLI and kotoshu-server: precompiled platform gems with pinned checksums, installed into Homebrew's own GEM_HOME.">
 <p class="docs-lead">
-    `kotoshu/homebrew-tap` packages the `kotoshu` CLI (1.0.24) and `kotoshu-server` (1.2.5)
+    `kotoshu/homebrew-tap` packages the `kotoshu` CLI (1.0.25) and `kotoshu-server` (1.2.5)
     as Homebrew formulae. Both install the gem's precompiled platform gem plus its runtime gem
     closure into Homebrew's `libexec` — no Rust toolchain and no changes to any system or user
     gem directory.
@@ -37,7 +37,7 @@ before install. On older Homebrew, `brew tap` alone is enough.
       </tr>
     </thead>
     <tbody>
-      <tr><td>`kotoshu`</td><td>`kotoshu` 1.0.24</td><td>the platform gem for `arm64-darwin`, `x86_64-darwin`, `aarch64-linux` or `x86_64-linux` plus its 27-gem runtime closure</td></tr>
+      <tr><td>`kotoshu`</td><td>`kotoshu` 1.0.25</td><td>the platform gem for `arm64-darwin`, `x86_64-darwin`, `aarch64-linux` or `x86_64-linux` plus its 27-gem runtime closure</td></tr>
       <tr><td>`kotoshu-server`</td><td>`kotoshu-server` 1.2.5</td><td>the server gem plus 8 server-only gems (`sinatra`, `puma`, `nio4r`, `rack`, `rack-protection`, `mustermann`, `tilt`, `logger`); `kotoshu` comes from the tap</td></tr>
     </tbody>
   </table>
@@ -50,7 +50,7 @@ Ruby during install.
 
 The formulae depend on `ruby@3.4` rather than Homebrew's default `ruby`:
 `ffi` 1.17.4's platform gems declare `ruby >= 3.0, < 4.1.dev`, and `kotoshu`
-1.0.24 supports Ruby 3.1–4.1, so Ruby 3.4 is the newest Homebrew Ruby that
+1.0.25 supports Ruby 3.1–4.1, so Ruby 3.4 is the newest Homebrew Ruby that
 every precompiled platform gem accepts. On macOS the `kotoshu` formula also
 rewrites the `leptris` platform gem's `libleptris.dylib` dependency from
 `@rpath/libutf8proc.3.dylib` to the bundled `@loader_path/libutf8proc.3.dylib`
@@ -86,12 +86,12 @@ Executed on macOS arm64 (Homebrew 7.0.25, `ruby@3.4` 3.4.13) on 2027-01-02:
 - `brew style Formula/kotoshu.rb Formula/kotoshu-server.rb`: 2 files, no offenses.
 - `brew audit --strict --tap=kotoshu/tap`: exit 0, no findings.
 - `brew install kotoshu`, `brew test kotoshu` (asserts `kotoshu --version` reports
-  `Kotoshu version 1.0.24` with Ruby 3.4.13), and a real
+  `Kotoshu version 1.0.25` with Ruby 3.4.13), and a real
   `kotoshu check --language en --format json` on a sample sentence giving
   `recieve` → `receive` and `teh` → `the`.
 - `brew install kotoshu-server`, `brew test kotoshu-server` (starts the server
   on a free port and asserts `GET /` returns the `kotoshu-server` name and
-  `1.2.5`), and a manual run: `GET /` returned `kotoshu_version` 1.0.24 and
+  `1.2.5`), and a manual run: `GET /` returned `kotoshu_version` 1.0.25 and
   `POST /v1/check` returned `recieve` (position 17) → `receive`.
 - `.github/workflows/ci.yml` (macos-latest): syntax, `brew style`,
   `brew tap` + `brew trust` + `brew audit --strict --tap=kotoshu/tap`,
