@@ -394,6 +394,21 @@ The language list is read dynamically, so newly registered languages complete
 without reinstalling the script.
 
   
+## Other commands
+
+| Command | What it does | Page |
+|---|---|---|
+| `kotoshu check --diff` / `--staged` / `--commit-msg` | check changed lines or a commit message | [Developer workflow](/docs/developer-workflow) |
+| `kotoshu check --profile NAME` | check against a rule pack (ISO, OIML, legal, plain) | [Rule packs](/docs/rule-packs) |
+| `kotoshu fix` | apply safe fixes above a confidence threshold | [Developer workflow](/docs/developer-workflow) |
+| `kotoshu explain` | report edits by error class with a why and vocabulary bands | [Explainable edits](/docs/explainable-edits) |
+| `kotoshu l10n check` | check translation catalogs for spelling, placeholders, glossary and ICU syntax | [Localization QA](/docs/localization-qa) |
+| `kotoshu postcorrect` | post-correct non-word errors in ASR transcripts and OCR text | [Post-correction](/docs/postcorrect) |
+| `kotoshu personal status` / `reset` | inspect or clear the local learner | [Personalization](/docs/personalization) |
+| `kotoshu grammar` | manage and run the neural grammar models | [Grammar correction](/docs/grammar) |
+| `kotoshu mcp` | run the Model Context Protocol server over stdio | [MCP server](/docs/clients/mcp) |
+
+  
 ## Exit codes
 
   <div class="overflow-x-auto mt-6"><table class="w-full text-sm">

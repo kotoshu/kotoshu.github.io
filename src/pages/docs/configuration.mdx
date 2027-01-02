@@ -102,6 +102,26 @@ the library. The commonly used set:
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">Personal dictionary file</td>
         <td class="px-3 py-2.5 text-[var(--color-text-2)]">config dir + personal.dic</td>
       </tr>
+      <tr class="border-t border-[var(--color-border)]">
+        <td class="px-3 py-2.5">`KOTOSHU_PERSONALIZATION`</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Enable the local learner: record accepted suggestions and rerank with them (see [Personalization](/docs/personalization))</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">off</td>
+      </tr>
+      <tr class="border-t border-[var(--color-border)]">
+        <td class="px-3 py-2.5">`KOTOSHU_PERSONALIZATION_PATH`</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Learner file location</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">config dir + personalization.json</td>
+      </tr>
+      <tr class="border-t border-[var(--color-border)]">
+        <td class="px-3 py-2.5">`KOTOSHU_PHONETIC_ALGORITHM`</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Phonetic key for the phonetic suggestion strategy: `soundex` or `metaphone`</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">soundex</td>
+      </tr>
+      <tr class="border-t border-[var(--color-border)]">
+        <td class="px-3 py-2.5">`KOTOSHU_TYPO_RETRIEVAL`</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">Arm the opt-in typo-retrieval bi-encoder layer (`1`); requires the native backend and the retrieval matrix from `kotoshu setup LANG --typo`</td>
+        <td class="px-3 py-2.5 text-[var(--color-text-2)]">off</td>
+      </tr>
     </tbody>
   </table></div>
 

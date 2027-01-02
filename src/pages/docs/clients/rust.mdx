@@ -98,6 +98,42 @@ the conformance vectors freeze.
   </table></div>
 
   
+## Query correction
+
+The `query` module turns the dictionary sweep into a typo-tolerant search-box corrector: `correct_query` returns the corrected query, per-token edits with offsets into the original query, and up to three runner-up "did you mean" queries. A plain-text domain vocabulary protects terms the dictionary does not know, and — behind the `model` feature — the typo bi-encoder hybrid or the semantic embedding tier can add candidates.
+
+```rust
+use kotoshu::dict::Dictionary;
+use kotoshu::query::{correct_query, QueryOptions, QueryVocabulary};
+
+let dictionary = Dictionary::load(Path::new("en.aff"), Path::new("en.dic"))?;
+let vocabulary = QueryVocabulary::from_path(Path::new("domain.txt")).ok();
+
+let result = correct_query(
+    &dictionary,
+    "hlelo wrld",
+    &QueryOptions { vocabulary: vocabulary.as_ref(), ..Default::default() },
+);
+// result.corrected == "hello world"; result.changed == true
+```
+
+Each `TokenEdit` carries `token`, `replacement`, UTF-8 byte offsets (`start`, `end`) and character offsets (`char_start`, `char_end`) into the original query, `distance`, `confidence`, `source` (`dictionary`, `vocabulary`, `typo_hybrid` or `semantic`) and up to three runner-up candidates. Tokens shorter than two characters, tokens the dictionary or vocabulary accepts, and anything between tokens are left untouched; adjacent tokens are never merged or split. The result is also exposed on the command line (`kotoshu-query --aff en.aff --dic en.dic "teh wrld"`, `--format json`, `--vocabulary FILE`, stdin) and in `@kotoshu/wasm` as `correctQuery` and `correctQueryJson`, whose canonical JSON is byte-identical to the CLI output.
+
+Measured on 2027-01-02 with the `dictionary-en` word list (48,262 words):
+
+| Set | Configuration | success@1 | MRR |
+|---|---|---:|---:|
+| synthetic keyboard-noise single tokens (n = 1,000; 21 real-word typos) | dictionary | 0.899 | 0.9303 |
+| synthetic multi-word queries (n = 250, one typo) | dictionary | 0.932 (offset exact 0.996) | 0.9520 |
+| GitHub Typo Corpus pairs (n = 2,000; 1,648 dictionary-flagged) | dictionary | 0.5965 flagged, 0.4915 all | 0.6371 flagged |
+| domain vocabulary typos (n = 200 over 28 terms) | dictionary only | 0.140 | 0.1600 |
+| domain vocabulary typos (n = 200 over 28 terms) | dictionary + vocabulary | 0.760 (28/28 clean terms protected) | 0.8246 |
+
+The typo hybrid and semantic providers left the synthetic sets within 0.003 of the dictionary row and did not move the GitHub-pair set (flagged success@1 0.5971 and 0.5959). The dictionary-only domain baseline leaves only half the clean terms untouched; the vocabulary raises protection to all 28.
+
+Limits: correction is word-level and never rewrites a query semantically. A real-word typo (a valid word typed for another valid word) is invisible to the dictionary gate unless a provider proposes the candidate within `max_edits`. Confidence is a ranking score, not a calibrated probability. The method, full tables and artifacts are in the [kotoshu-rs query correction note](https://github.com/kotoshu/kotoshu-rs/blob/main/docs/query-correction.md).
+
+  
 ## The batch format — KOSH
 
   
