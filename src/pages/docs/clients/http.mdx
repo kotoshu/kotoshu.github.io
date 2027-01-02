@@ -1,6 +1,6 @@
 import DocsLayout from '~/layouts/DocsLayout.astro'
 
-<DocsLayout slug="clients/http" title="HTTP API server" description="kotoshu-server: JSON endpoints over Rack, Sinatra, and Puma — check, suggest, detect, health, version, languages, plus the LanguageTool-compatible /v2/check and /v2/languages. The contract every SDK speaks.">
+<DocsLayout slug="clients/http" title="HTTP API server" description="kotoshu-server: JSON endpoints over Rack, Sinatra, and Puma — check, suggest, detect, post-correct, health, version, languages, plus the LanguageTool-compatible /v2/check and /v2/languages. The contract every SDK speaks.">
 <p class="docs-lead">
     `kotoshu-server` is the deployment
     surface for every SDK — Python, JavaScript, and Go all speak this contract, and an OpenAPI 3.1 spec
@@ -12,7 +12,7 @@ import DocsLayout from '~/layouts/DocsLayout.astro'
 
   
 `gem install kotoshu-server`
-installs the current release (1.2.5). The 0.1.0 gem was empty (an empty file list from a `git ls-files`
+installs the current release (1.2.6). The 0.1.0 gem was empty (an empty file list from a `git ls-files`
 gemspec built outside git) and stays listed because that version predates the 30-day window rubygems allows for yanking; 0.1.1 fixed the packaging, and every later release carries the fix. From source works too:
 
   
@@ -28,7 +28,7 @@ bundle exec exe/kotoshu-server
 
   
 The Docker image installs the gem from RubyGems unpinned, so it now pulls the
-current release (1.2.5) — only a build pinned to 0.1.0 inherits the empty gem. Languages are set up through the `kotoshu`
+current release (1.2.6) — only a build pinned to 0.1.0 inherits the empty gem. Languages are set up through the `kotoshu`
 gem underneath — `kotoshu setup en de` before
 boot, or `KOTOSHU_SERVER_LANGUAGES="en de"` to
 pre-warm on start.
@@ -54,6 +54,7 @@ pre-warm on start.
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/check/batch`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; texts: [string | object], ... &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; results: [...], count, failed &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/suggest`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; word, language?, max? &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; word, suggestions: [...] &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/detect`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; text &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; language, confidence, engine &#125;</code></td></tr>
+      <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v1/postcorrect`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; text, source: "asr" | "ocr", language?, vocabulary? &#125;</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; corrected, edits: [...], limits &#125;</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`GET`</td><td class="px-3 py-2.5">`/metrics`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">Prometheus text 0.0.4 (request counts, latency, model load, RSS)</td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`GET`</td><td class="px-3 py-2.5">`/v2/languages`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]">—</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">[ &#123; name, code, longCode, isVariant &#125; ]</code></td></tr>
       <tr class="border-t border-[var(--color-border)]"><td class="px-3 py-2.5">`POST`</td><td class="px-3 py-2.5">`/v2/check`</td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">text, language? (form or JSON)</code></td><td class="px-3 py-2.5 text-[var(--color-text-2)]"><code class="font-mono text-[13px]">&#123; software, language, matches, warnings &#125;</code></td></tr>
@@ -150,6 +151,32 @@ The batch is bounded by `KOTOSHU_SERVER_BATCH_MAX_ITEMS` (default 100 items; 400
 above). One batch request consumes one token from the rate limiter.
 
   
+## Post-correction for ASR and OCR
+
+`POST /v1/postcorrect` post-corrects an ASR transcript or OCR text with the language dictionary: script-aware tokenisation, the original OCR confusion table and cross-script look-alike table, dictionary-gated diacritic restoration (fr, de, es, vi, tr, pl), the dictionary edit sweep and dictionary-gated joins and splits. `source` is required — `asr` treats whitespace-delimited text; `ocr` treats line/region-delimited text and enables the OCR confusion table (`rn`/`m`, `0`/`o`, `1`/`l`/`i`, ...). `vocabulary` lists protected terms that are never corrected (inline strings over HTTP, not a file path); `language` defaults to the server default (`en`).
+
+Only tokens that are not dictionary words are changed: real-word corrections are disabled (no calibrated contextual layer ships), there is no punctuation restoration, apostrophe tokens are left unchanged and join/split are dictionary-gated. Every response carries a `limits` list stating this, and `realWordCorrections` is always `false`. The response has the same JSON shape as `kotoshu postcorrect --format json`: `source`, `language`, `input`, `corrected`, `changed`, `editCount`, `tokenCount`, `realWordCorrections`, `limits`, and `edits` with character and UTF-8 byte offsets, 1-based `line`/`column`, `before`, `after`, `kind` (`ocr_confusion`, `homoglyph`, `diacritic`, `edit_sweep`, `merge`, `split`), `rule`, heuristic `confidence`, `distance` and up to three `alternatives`.
+
+```text
+curl -X POST http://127.0.0.1:9292/v1/postcorrect \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"he11o wrold","source":"ocr","language":"en"}'
+```
+
+```text
+{"source":"ocr","language":"en","input":"he11o wrold","corrected":"hello world",
+"changed":true,"editCount":2,"tokenCount":2,"realWordCorrections":false,
+"limits":["real-word corrections are disabled: ...","no punctuation restoration",...],
+"edits":[{"start":0,"end":5,"byteStart":0,"byteEnd":5,"line":1,"column":1,
+"before":"he11o","after":"hello","kind":"ocr_confusion","rule":"ocr:1->l+ocr:1->l",
+"confidence":0.6052,"distance":2,"alternatives":[{"text":"hello","confidence":0.6052}]},
+{"start":6,"end":11,"byteStart":6,"byteEnd":11,"line":1,"column":7,
+"before":"wrold","after":"world","kind":"edit_sweep",...}]}
+```
+
+Missing or non-string `text`, a `source` other than `asr`/`ocr`, or a non-string `vocabulary`/`language` answers 400 `invalid_request`. An unset-up language answers 422 `resource_not_setup` with a hint; a kotoshu gem older than 1.0.25 (no `Kotoshu.postcorrect`) answers 422 `postcorrect_not_available`. The endpoint needs `kotoshu` >= 1.0.25; the method, synthetic fixtures and the RED-ACE public ASR evaluation are in the [kotoshu repository](https://github.com/kotoshu/kotoshu/tree/main/eval/postcorrect).
+
+  
 ## Auth, rate limits, logs and metrics
 
 All off by default; the server behaves as before until configured.
@@ -213,9 +240,10 @@ curl -H 'Authorization: Bearer secret-key' http://127.0.0.1:9292/metrics
   </table></div>
 
   <p class="dict-anno mt-10 border-t border-[var(--color-border-subtle)] pt-5">
-    Verified 2027-01-02 — server 1.2.5 from source: batch checks, API-key auth, rate
-    limits, request ids and the Prometheus scrape were exercised on a local run; the
-    LanguageTool conformance suite passes against the 1.2.4 image (17 schema checks).
+    Verified 2027-01-02 — server 1.2.6 from source: `POST /v1/postcorrect` was exercised
+    against the English dictionary (OCR and ASR edits, 400 and 422 hints); the 1.2.5 build
+    was run for batch checks, API-key auth, rate limits, request ids and the Prometheus
+    scrape; the LanguageTool conformance suite passes against the 1.2.4 image (17 schema checks).
     The 2026-09-05 note covers the first 0.1.0 run (health, check, suggest, detect);
     the empty-gem and Docker findings are real runs, not assumptions.
     [kotoshu-server repo](https://github.com/kotoshu/kotoshu-server) ·

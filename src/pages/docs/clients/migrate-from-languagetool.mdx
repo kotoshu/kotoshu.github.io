@@ -214,7 +214,7 @@ Sizing rules:
 
 ## Known gaps
 
-What LanguageTool has and kotoshu-server does not, as of server 1.2.5:
+What LanguageTool has and kotoshu-server does not, as of server 1.2.6:
 
 - **No n-gram language-model rules.** LanguageTool's confused-word rules (the ones
   that need n-gram data, roughly 8 GB per language) have no equivalent. Kotoshu's
@@ -252,10 +252,10 @@ What LanguageTool has and kotoshu-server does not, as of server 1.2.5:
 
    ```text
    docker build \
-     --build-arg KOTOSHU_SERVER_VERSION=1.2.5 \
+     --build-arg KOTOSHU_SERVER_VERSION=1.2.6 \
      --build-arg KOTOSHU_PREWARM_LANGS="en de" \
      --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
-     -t kotoshu-server:1.2.5 .
+     -t kotoshu-server:1.2.6 .
    ```
 
    On an arm64 host add `--platform linux/amd64` (the image targets x86-64 Linux).
@@ -263,11 +263,11 @@ What LanguageTool has and kotoshu-server does not, as of server 1.2.5:
 2. **Save, checksum, transfer and load:**
 
    ```text
-   docker save kotoshu-server:1.2.5 | gzip > kotoshu-server-1.2.5.tar.gz
-   sha256sum kotoshu-server-1.2.5.tar.gz > kotoshu-server-1.2.5.tar.gz.sha256
+   docker save kotoshu-server:1.2.6 | gzip > kotoshu-server-1.2.6.tar.gz
+   sha256sum kotoshu-server-1.2.6.tar.gz > kotoshu-server-1.2.6.tar.gz.sha256
    # on the air-gapped host
-   sha256sum -c kotoshu-server-1.2.5.tar.gz.sha256
-   docker load < kotoshu-server-1.2.5.tar.gz
+   sha256sum -c kotoshu-server-1.2.6.tar.gz.sha256
+   docker load < kotoshu-server-1.2.6.tar.gz
    ```
 
 3. **Create the API-key Secret** (never put keys in a committed values file):

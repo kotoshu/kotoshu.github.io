@@ -38,16 +38,16 @@ The server image builds from the repository Dockerfile. Build it on a connected 
 
 ```text
 docker build \
-  --build-arg KOTOSHU_SERVER_VERSION=1.2.5 \
+  --build-arg KOTOSHU_SERVER_VERSION=1.2.6 \
   --build-arg KOTOSHU_PREWARM_LANGS="en de" \
   --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
-  -t kotoshu-server:1.2.5 .
+  -t kotoshu-server:1.2.6 .
 
-docker save kotoshu-server:1.2.5 | gzip > kotoshu-server-1.2.5.tar.gz
-sha256sum kotoshu-server-1.2.5.tar.gz > kotoshu-server-1.2.5.tar.gz.sha256
+docker save kotoshu-server:1.2.6 | gzip > kotoshu-server-1.2.6.tar.gz
+sha256sum kotoshu-server-1.2.6.tar.gz > kotoshu-server-1.2.6.tar.gz.sha256
 # on the air-gapped host
-sha256sum -c kotoshu-server-1.2.5.tar.gz.sha256
-docker load < kotoshu-server-1.2.5.tar.gz
+sha256sum -c kotoshu-server-1.2.6.tar.gz.sha256
+docker load < kotoshu-server-1.2.6.tar.gz
 ```
 
 `KOTOSHU_PREWARM_LANGS` sets up the spelling dictionaries and frequency lists. `KOTOSHU_PREWARM_GRAMMAR_LANGS` fetches the neural grammar models and is optional, because each model is 0.2 to 0.85 GB. The build is the only step that touches the network; the container runs with `KOTOSHU_OFFLINE=1` and reports readiness on `/v1/health`.
@@ -95,7 +95,7 @@ The chart is linted and rendered by `helm lint` and `helm template` in the serve
 
 Verified on 2027-01-01 with kotoshu-server 1.2.4: the image built with these arguments (on an arm64 host with `--platform linux/amd64`), saved, checksummed, loaded and run with `--network none` answered `/v1/health` (`ready: {en, de}`), `/v1/check` with `grammar_model: true` returned `grammar_corrected` and `grammar_edits`, `/v2/check` answered, and `/app/sbom.cdx.json` listed the 117 installed gems. A live `helm install` against a Kubernetes cluster was not part of that run.
 
-kotoshu-server 1.2.5 adds `POST /v1/check/batch`, optional API-key auth, token-bucket rate limits, request body and batch limits, structured request logs with request ids, Prometheus `/metrics`, and the `/v2/check` rule/category filters and `preferredVariants`; the Helm chart 0.2.0 adds `auth`, `metrics`, `rateLimit` and `limits` values and `values-airgap.yaml`. The LanguageTool migration guide covers the option mapping, measured model memory and the air-gapped checklist.
+kotoshu-server 1.2.5 adds `POST /v1/check/batch`, optional API-key auth, token-bucket rate limits, request body and batch limits, structured request logs with request ids, Prometheus `/metrics`, and the `/v2/check` rule/category filters and `preferredVariants`; the Helm chart 0.2.0 adds `auth`, `metrics`, `rateLimit` and `limits` values and `values-airgap.yaml`. kotoshu-server 1.2.6 adds `POST /v1/postcorrect` for ASR transcripts and OCR text (kotoshu >= 1.0.25) and the chart appVersion is 1.2.6. The LanguageTool migration guide covers the option mapping, measured model memory and the air-gapped checklist.
 
 ## Provenance and licences
 
